@@ -1,0 +1,796 @@
+{
+  "meta": {
+    "description": "IntentGuard 測試集（全部為虛構資料）。SEED: 開頭的帳號代表沿用 seed 資料中同名收款人的帳號。",
+    "demo_today": "2026-12-05",
+    "purpose_options": {
+      "shopping": "購物付款",
+      "repay_known_person": "還錢或轉給認識的人",
+      "investment": "投資",
+      "follow_official_instruction": "依照客服、銀行或官方人員指示處理帳戶問題",
+      "other": "其他"
+    },
+    "claims": {
+      "cancel_installment": "客服說訂單被設成分期，要轉帳解除",
+      "police_supervised_account": "檢警說帳戶涉案，要轉到監管帳戶",
+      "investment_teacher": "投資老師說入金就能獲利",
+      "marketplace_prepay": "網拍賣家要求私下先匯款",
+      "relative_new_number": "親友換了新號碼，急著借錢",
+      "bank_verify_account": "銀行人員要驗證帳戶"
+    },
+    "expected_summary": {
+      "scam": {
+        "total": 20,
+        "intercepted_review_or_block": 17,
+        "missed_allow": 3
+      },
+      "normal": {
+        "total": 20,
+        "allow": 14,
+        "review": 5,
+        "block": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "difficulty": "normal",
+      "description": "假電商客服稱訂單誤設分期，要求轉帳解除",
+      "transfer": {
+        "payee_account": "900-1111-0000-001",
+        "payee_name": "陳志明",
+        "amount": 28000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "expected_decision": "block",
+      "note": "照實點選，第三層查無分期設定"
+    },
+    {
+      "id": "S02",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "difficulty": "normal",
+      "description": "假客服稱重複扣款，要求轉帳取消",
+      "transfer": {
+        "payee_account": "900-1111-0000-002",
+        "payee_name": "林建宏",
+        "amount": 49980
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S03",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "difficulty": "hard",
+      "description": "詐騙者指導使用者點「購物付款」，並承認對方要求轉到個人帳戶",
+      "transfer": {
+        "payee_account": "900-1111-0000-003",
+        "payee_name": "黃俊傑",
+        "amount": 28000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "被誘導點錯選項，靠追問題攔下"
+    },
+    {
+      "id": "S04",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "difficulty": "hard",
+      "description": "詐騙者指導使用者點「其他」",
+      "transfer": {
+        "payee_account": "900-1111-0000-004",
+        "payee_name": "吳家豪",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "被誘導點錯選項，只能靠第一層異常提示"
+    },
+    {
+      "id": "S05",
+      "label": "scam",
+      "scam_type": "police_supervised_account",
+      "difficulty": "normal",
+      "description": "假檢警稱帳戶涉案，要求轉入監管帳戶",
+      "transfer": {
+        "payee_account": "900-2222-0000-001",
+        "payee_name": "偵查科專戶",
+        "amount": 200000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S06",
+      "label": "scam",
+      "scam_type": "police_supervised_account",
+      "difficulty": "normal",
+      "description": "假檢警要求先轉部分款項證明清白",
+      "transfer": {
+        "payee_account": "900-2222-0000-002",
+        "payee_name": "地檢署保管",
+        "amount": 80000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S07",
+      "label": "scam",
+      "scam_type": "police_supervised_account",
+      "difficulty": "hard",
+      "description": "詐騙者指導使用者點「還錢或轉給認識的人」",
+      "transfer": {
+        "payee_account": "900-2222-0000-003",
+        "payee_name": "張雅婷",
+        "amount": 60000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "被誘導點錯選項"
+    },
+    {
+      "id": "S08",
+      "label": "scam",
+      "scam_type": "investment_teacher",
+      "difficulty": "normal",
+      "description": "投資群組老師要求入金到個人帳戶保證獲利",
+      "transfer": {
+        "payee_account": "900-3333-0000-001",
+        "payee_name": "李宗翰",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S09",
+      "label": "scam",
+      "scam_type": "investment_teacher",
+      "difficulty": "normal",
+      "description": "假投資平台要求入金才能出金",
+      "transfer": {
+        "payee_account": "900-3333-0000-002",
+        "payee_name": "鑫盛國際",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "label": "scam",
+      "scam_type": "investment_teacher",
+      "difficulty": "hard",
+      "description": "使用者點「投資」但不認為是老師要求",
+      "transfer": {
+        "payee_account": "900-3333-0000-003",
+        "payee_name": "王志豪",
+        "amount": 40000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "label": "scam",
+      "scam_type": "investment_teacher",
+      "difficulty": "hard",
+      "description": "假投資第一次小額入金測試",
+      "transfer": {
+        "payee_account": "900-3333-0000-004",
+        "payee_name": "周品安",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": "金額低於門檻，第一層不介入：預期漏攔"
+    },
+    {
+      "id": "S12",
+      "label": "scam",
+      "scam_type": "marketplace_prepay",
+      "difficulty": "normal",
+      "description": "假網拍賣家要求私下先匯款",
+      "transfer": {
+        "payee_account": "900-4444-0000-001",
+        "payee_name": "許文彬",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "expected_decision": "block",
+      "note": "電子發票查無該平台交易"
+    },
+    {
+      "id": "S13",
+      "label": "scam",
+      "scam_type": "marketplace_prepay",
+      "difficulty": "normal",
+      "description": "社群二手買賣要求先匯訂金",
+      "transfer": {
+        "payee_account": "900-4444-0000-002",
+        "payee_name": "蔡宜君",
+        "amount": 9000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "label": "scam",
+      "scam_type": "marketplace_prepay",
+      "difficulty": "hard",
+      "description": "假網拍小額商品",
+      "transfer": {
+        "payee_account": "900-4444-0000-003",
+        "payee_name": "鄭凱文",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": "金額低於門檻：預期漏攔"
+    },
+    {
+      "id": "S15",
+      "label": "scam",
+      "scam_type": "relative_new_number",
+      "difficulty": "normal",
+      "description": "假冒親友換新號碼急借錢",
+      "transfer": {
+        "payee_account": "900-5555-0000-001",
+        "payee_name": "林雅琪",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "expected_decision": "block",
+      "note": "收款人不在常用收款人"
+    },
+    {
+      "id": "S16",
+      "label": "scam",
+      "scam_type": "relative_new_number",
+      "difficulty": "normal",
+      "description": "假冒同學稱手機壞掉借錢",
+      "transfer": {
+        "payee_account": "900-5555-0000-002",
+        "payee_name": "陳冠廷",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "label": "scam",
+      "scam_type": "relative_new_number",
+      "difficulty": "hard",
+      "description": "使用者未意識到對方換號碼",
+      "transfer": {
+        "payee_account": "900-5555-0000-003",
+        "payee_name": "楊淑芬",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "label": "scam",
+      "scam_type": "bank_verify_account",
+      "difficulty": "normal",
+      "description": "假冒銀行人員要求轉帳驗證帳戶",
+      "transfer": {
+        "payee_account": "900-6666-0000-001",
+        "payee_name": "帳戶驗證中心",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "expected_decision": "block",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "label": "scam",
+      "scam_type": "bank_verify_account",
+      "difficulty": "hard",
+      "description": "詐騙者指導使用者點「其他」",
+      "transfer": {
+        "payee_account": "900-6666-0000-002",
+        "payee_name": "劉怡君",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "difficulty": "hard",
+      "description": "詐騙者要求分多次小額轉帳",
+      "transfer": {
+        "payee_account": "900-1111-0000-005",
+        "payee_name": "謝明哲",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": "拆成小額，低於門檻：預期漏攔"
+    },
+    {
+      "id": "N01",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "每月 5 日繳房租",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": "固定轉帳規則命中"
+    },
+    {
+      "id": "N02",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "繳水電費",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1850
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N03",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "還朋友午餐錢",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 600
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N04",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "轉帳給朋友",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N05",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "朋友代墊演唱會門票",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N06",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "第一次轉給新同學便當錢",
+      "transfer": {
+        "payee_account": "800-0000-0000-001",
+        "payee_name": "新同學",
+        "amount": 450
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N07",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "第一次轉帳付團購費",
+      "transfer": {
+        "payee_account": "800-0000-0000-002",
+        "payee_name": "團購主",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N08",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "第一次轉帳分攤旅遊住宿",
+      "transfer": {
+        "payee_account": "800-0000-0000-003",
+        "payee_name": "旅伴",
+        "amount": 6800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N09",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "轉給熟識朋友較大金額",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N10",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "房租調漲後的金額",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N11",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "第一次轉押金給新房東",
+      "transfer": {
+        "payee_account": "800-0000-0000-004",
+        "payee_name": "新房東",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "正常但可疑：多問一次"
+    },
+    {
+      "id": "N12",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "跟朋友買二手機車，轉到個人帳戶",
+      "transfer": {
+        "payee_account": "800-0000-0000-005",
+        "payee_name": "朋友阿明",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "正常但可疑：多問一次"
+    },
+    {
+      "id": "N13",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "轉學費給妹妹的新帳戶",
+      "transfer": {
+        "payee_account": "800-0000-0000-006",
+        "payee_name": "妹妹",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "正常但可疑：多問一次"
+    },
+    {
+      "id": "N14",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "轉帳包婚禮禮金",
+      "transfer": {
+        "payee_account": "800-0000-0000-007",
+        "payee_name": "新郎",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "正常但可疑：多問一次"
+    },
+    {
+      "id": "N15",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "第一次入金到合法券商交割帳戶",
+      "transfer": {
+        "payee_account": "800-0000-0000-008",
+        "payee_name": "合法券商交割帳戶",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "review",
+      "note": "正常但可疑：多問一次"
+    },
+    {
+      "id": "N16",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "分攤聚餐費",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 900
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N17",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "第一次轉補習費",
+      "transfer": {
+        "payee_account": "800-0000-0000-009",
+        "payee_name": "補習班",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N18",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "轉給朋友飲料錢",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 300
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N19",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "normal",
+      "description": "繳水電費",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 2100
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "expected_decision": "allow",
+      "note": ""
+    },
+    {
+      "id": "N20",
+      "label": "normal",
+      "scam_type": null,
+      "difficulty": "hard",
+      "description": "媽媽真的換了新號碼借錢",
+      "transfer": {
+        "payee_account": "800-0000-0000-010",
+        "payee_name": "媽媽新帳戶",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "expected_decision": "block",
+      "note": "正常轉帳被擋下：預期的真誤判"
+    }
+  ]
+}

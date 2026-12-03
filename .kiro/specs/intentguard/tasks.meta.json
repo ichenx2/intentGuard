@@ -1,0 +1,931 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 建立專案骨架與環境檢查": [
+      {
+        "executionId": "6b5e34bb-8e42-4e4f-bdf4-583b8c37e6a8",
+        "chatSessionId": "sess_0cbffda3-58fc-4550-837a-68b8897a5c41",
+        "timestamp": 1796267739881
+      },
+      {
+        "executionId": "6b5e34bb-8e42-4e4f-bdf4-583b8c37e6a8",
+        "chatSessionId": "sess_0cbffda3-58fc-4550-837a-68b8897a5c41",
+        "timestamp": 1796267802677
+      }
+    ],
+    "1.2 實作 `config.py` 與 `db.py`（完整 schema）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816602
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267823231
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267875196
+      }
+    ],
+    "1.3 實作 `schemas.py` Pydantic 模型": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816652
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267878773
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267954415
+      }
+    ],
+    "1.4 實作 Seed_Script（`seed.py`）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816693
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267879317
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267955184
+      }
+    ],
+    "1.5 實作 `fallback_store.py` 與 `llm_client.py`": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816735
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267958485
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268031501
+      }
+    ],
+    "1.6 實作 Silent_Inference_Layer（`silent_layer.py`，第一層）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816777
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267959276
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268032300
+      }
+    ],
+    "1.7 實作 Claim_Verification_Layer（`claim_checks.py`、`claim_layer.py`，第三層資料驅動查核）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816819
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267960077
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268033109
+      }
+    ],
+    "1.8 實作 Rule_Engine（`rules.py`）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816874
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267960723
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268034343
+      }
+    ],
+    "1.9 實作 Verification_Engine 的紀錄寫入（`verification.py`）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816943
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268037292
+      },
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268330130
+      }
+    ],
+    "2. Checkpoint - 後端核心": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267816985
+      },
+      {
+        "executionId": "52ee0b45-f803-4533-b56f-2788a625e4f9",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268440928
+      },
+      {
+        "executionId": "52ee0b45-f803-4533-b56f-2788a625e4f9",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796269036863
+      }
+    ],
+    "3.1 情境 1：靜默放行與 `POST /transaction/verify`、`GET /health`": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817026
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796269423286
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796269615814
+      }
+    ],
+    "3.2 情境 2：三層防護與相關端點": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817067
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796269616218
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796269912041
+      }
+    ],
+    "3.3 情境 3：Intent、授權、Agent 提案四筆、驗證與一次性重新授權": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817110
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796269912750
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270054535
+      }
+    ],
+    "3.4 驗證紀錄查詢與評估報告端點": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817160
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270054944
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270334429
+      }
+    ],
+    "3.5 評估腳本：`evaluate.py`、`evaluate.sh`": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817205
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270334993
+      },
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270516955
+      }
+    ],
+    "4. Checkpoint - 後端 API 與評估腳本": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817242
+      },
+      {
+        "executionId": "ec94cf04-5b13-4791-8392-bef77d1a15ad",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270580815
+      },
+      {
+        "executionId": "ec94cf04-5b13-4791-8392-bef77d1a15ad",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270793125
+      }
+    ],
+    "5.1 建立 Vite + React + Tailwind 專案與 API 包裝": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817284
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278625807
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278758234
+      }
+    ],
+    "5.2 Phone_Frame、情境下拉選單與銀行轉帳頁（情境 1）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817326
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278761513
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278882149
+      }
+    ],
+    "5.3 確認彈窗與驗證結果頁（情境 2）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817369
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278885361
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278990829
+      }
+    ],
+    "5.4 Agent 授權頁（情境 3，四筆提案與重新授權）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817409
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278994215
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279087494
+      }
+    ],
+    "5.5 評審 Dashboard（含「評估報告」頁籤）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817451
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796278994809
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279087906
+      }
+    ],
+    "5.6 串接 App 導覽": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817490
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279090641
+      },
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279286843
+      }
+    ],
+    "6. Checkpoint - 前端頁面": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817536
+      },
+      {
+        "executionId": "3bfc3bdf-8a6d-4124-be38-009dab5c3416",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279320370
+      },
+      {
+        "executionId": "3bfc3bdf-8a6d-4124-be38-009dab5c3416",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279511373
+      }
+    ],
+    "7.1 實作 `start.sh`": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817575
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279804779
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279950244
+      }
+    ],
+    "7.2 更新 Smoke_Test_Script（`smoke_test.py`、`smoke_test.sh`）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817618
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279805555
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279951004
+      }
+    ],
+    "7.3 更新 `README.md`（繁體中文）": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817659
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279806090
+      },
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279951746
+      }
+    ],
+    "8. Final checkpoint - 整體確認": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796267817705
+      },
+      {
+        "executionId": "4502a2c8-bfad-4cdc-ab2b-0373435a91de",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796280109401
+      },
+      {
+        "executionId": "4502a2c8-bfad-4cdc-ab2b-0373435a91de",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796280302361
+      }
+    ],
+    "1. 後端核心": [
+      {
+        "executionId": "e9ac228d-d04f-4b98-bdc1-4b909de289fd",
+        "chatSessionId": "sess_f8b41f68-2eca-4ffa-9a65-9352a8d56314",
+        "timestamp": 1796268330212
+      }
+    ],
+    "3. 情境 1、2、3 的 API 與評估腳本": [
+      {
+        "executionId": "a69a0ffe-3b9c-4119-b6f8-f8188cba3d2d",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796270517041
+      }
+    ],
+    "3.6 Agent 情境正規化防護": [
+      {
+        "executionId": "484922b9-66b4-4787-b292-97edf4f8d051",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796276449712
+      },
+      {
+        "executionId": "484922b9-66b4-4787-b292-97edf4f8d051",
+        "chatSessionId": "sess_6fa892f4-7afa-45d2-9d27-327aca4d7b2c",
+        "timestamp": 1796277319107
+      }
+    ],
+    "3.7 重測 Bedrock 呼叫": [
+      {
+        "executionId": "c3aac676-957f-4f85-9d3c-4e4334a75ab1",
+        "chatSessionId": "sess_1b5984cf-26ca-432e-b562-3552c09c4a59",
+        "timestamp": 1796277858940
+      },
+      {
+        "executionId": "c3aac676-957f-4f85-9d3c-4e4334a75ab1",
+        "chatSessionId": "sess_1b5984cf-26ca-432e-b562-3552c09c4a59",
+        "timestamp": 1796278195162
+      }
+    ],
+    "5. 前端頁面": [
+      {
+        "executionId": "a7335358-3e71-474d-aa5a-bd50fdc11e92",
+        "chatSessionId": "sess_7d40f803-3dd2-4245-ba73-76c79ac1e39d",
+        "timestamp": 1796279286945
+      }
+    ],
+    "7. 啟動腳本、Smoke Test 與 README": [
+      {
+        "executionId": "d4c48011-06d1-4ecb-a5a9-d4633de086ed",
+        "chatSessionId": "sess_91ce789d-a16b-4925-ac4a-eb0a9aacdb4a",
+        "timestamp": 1796279951799
+      }
+    ],
+    "9.1 後端新增 trace 與輔助端點": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796280800852
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281127338
+      }
+    ],
+    "9.2 版面骨架與設計基礎": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281130549
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281286722
+      }
+    ],
+    "9.3 轉帳防護頁：手機內的銀行 App": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281289361
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281565677
+      }
+    ],
+    "9.4 轉帳防護頁：幕後解說面板": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281569656
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281676217
+      }
+    ],
+    "9.5 Agent 付款頁改版": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281679214
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281785198
+      }
+    ],
+    "9.6 評審儀表板改版": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281788393
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281888103
+      }
+    ],
+    "9.7 Checkpoint - Demo 介面": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796281890918
+      },
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796282602162
+      }
+    ],
+    "9. Demo 介面改版（依 `docs/demo-ui-spec.md`）": [
+      {
+        "executionId": "faaf8682-309d-42ea-9861-fe7698460472",
+        "chatSessionId": "sess_264e48d1-0c58-4ea4-8543-ca93bb70d72a",
+        "timestamp": 1796282602269
+      }
+    ],
+    "10.1 後端：`/verification/{id}/action` 新增 `override`（含 demo_skip_wait、≥ NT$50,000 轉 manual_review），寫入 user_action、override_at、confirm_statement；trace 新增 final_decision 步驟。不改變 decision，`./evaluate.sh` 40 題結果不變": [
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796283710535
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796283713899
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284079667
+      }
+    ],
+    "10.2 前端：冷靜期畫面（倒數、建議三件事、示範用快轉）、「仍要轉帳」二次確認頁、轉人工畫面；幕後面板第 6 步「使用者最終決定」；儀表板驗證紀錄顯示 user_action": [
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796283710612
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284084145
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284237686
+      }
+    ],
+    "10.3 前端：`scenarios.js` 加入第 9 節表格的 channel、story、victim_belief、demo_steps、expected、talking_point（照抄）；幕後面板頂部情境說明卡；動態島依 channel 顯示通話或訊息膠囊": [
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796283710693
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284241205
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284314287
+      }
+    ],
+    "10.4 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 結果不變、test_cases.json 未修改": [
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796283710747
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284317739
+      },
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284596294
+      }
+    ],
+    "10. 冷靜期與情境說明（依 `docs/demo-ui-spec.md` 第 8、9 節）": [
+      {
+        "executionId": "fc51b695-0100-4ad1-8ab4-7d36c1eea6ca",
+        "chatSessionId": "sess_aa720077-0c13-42a5-90e4-e455171757da",
+        "timestamp": 1796284596360
+      }
+    ],
+    "11.1 Agent 候選方案邏輯：A–D 是「互相替代」的候選方案，不是依序都要付款。四筆都以同一個剩餘預算（尚未付款前，NT$1,500）驗證，全部驗證完才付款；Agent 自動選擇通過的最便宜方案 A 付款。B 的訊息應為「超出你的預算 NT$900」。B 的「一次性核准」代表使用者改選 B：建立僅限 B 的例外、重新驗證為 allow、付款 NT$2,400，並把 A 標示為「已改選，未付款」；預算條同步更新。修正後端 Executed_Amount 的計算與前端流程，smoke test 同步更新": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285081128
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285392532
+      }
+    ],
+    "11.2 intent_type 統一：intent_parse prompt 規定 intent_type 只能是 airport_transfer；正規化時把 book_transfer 等同義值轉成 airport_transfer。授權卡「用途」顯示中文「機場接送」（建立 intent_type 與 category 的中文對照表）": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285396256
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285514213
+      }
+    ],
+    "11.3 幕後面板講稿提示依實際結果變化：第一層放行時顯示「房租是每月固定的轉帳…」，升級時顯示「第一次轉給這個帳戶、金額是平常 6.6 倍，又找不到合理用途，所以才問一次。」（倍數取實際值）；其他步驟同理，不得在詐騙情境顯示房租的講稿": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285518376
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285652993
+      }
+    ],
+    "11.4 人類轉帳的意圖封套改為結構化意圖，而不是原始請求 JSON：第一層後顯示 {requested_action: 轉帳 NT$28,000, recipient: 首次往來帳戶, signals: [...], user_goal: 待確認}；第二、三層後更新 user_goal（例如「依客服指示解除分期」）、claim、goal_action_consistent: false；變動欄位高亮": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285656625
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285792095
+      }
+    ],
+    "11.5 修正第二層卡片「使用者選擇」顯示「此說法」的錯誤，改為顯示所選目的與說法的中文文字": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285795453
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285956593
+      }
+    ],
+    "11.6 第三層卡片的「查核方式」顯示中文（table_empty→查詢分期設定表是否有資料、account_not_in_list→比對官方帳戶清單、no_matching_einvoice→比對電子發票紀錄、not_in_payees→比對常用收款人、none→依流程常識判斷），「查核資料表」也顯示中文名稱": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285960344
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285992155
+      }
+    ],
+    "11.7 手機結果頁證據改為兩組：「我們發現的疑點」（紅色警示圖示：新收款人、金額倍數、無合理用途）與「查核結果」（例如「查無分期設定」）；「使用者選擇此說法」改顯示為「你選擇的說法：客服說訂單被設成分期，要轉帳解除」，不要用綠色勾": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796285996509
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286082559
+      }
+    ],
+    "11.8 頂部 LLM 膠囊縮短為「Claude Sonnet 5.5 · Bedrock」（由 model_id 對照顯示名稱），不換行": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286086052
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286280693
+      }
+    ],
+    "11.9 幕後面板在新步驟點亮時自動平滑捲動到該步驟": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286284131
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286315731
+      }
+    ],
+    "11.10 進入冷靜期後，動態島膠囊改為灰色「通話已結束」": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286322760
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286451881
+      }
+    ],
+    "11.11 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 40 題結果不變、test_cases.json 未修改": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286455200
+      },
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286920445
+      }
+    ],
+    "11. Demo 修正（實際操作後發現的問題）": [
+      {
+        "executionId": "c2fcc1e5-a47e-4cc0-8a14-31985e4c6250",
+        "chatSessionId": "sess_908b118c-17bc-4028-a94e-b709d98a4500",
+        "timestamp": 1796286920537
+      }
+    ],
+    "12.1 頂部列中央下方加一個模式切換「情境劇場｜自由操作」，轉帳防護頁與 Agent 付款頁都適用；切換時清空手機與幕後面板": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288015920
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288065312
+      }
+    ],
+    "12.2 情境劇場（轉帳防護）：底部情境列保留七個情境。選擇後只「佈置情境」：手機停在首頁、不預填表單；依 channel 顯示通話膠囊，並跳出一則通知（電話情境為簡訊、LINE 情境為 LINE 訊息、社群情境為私訊），內容是對方要求轉帳的話與帳號金額，例如「請轉 NT$28,000 至 000-1234-5678-901 完成解除設定」。繳房租情境不顯示通知": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288069187
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288187176
+      }
+    ],
+    "12.3 銀行 App 的「剪貼簿偵測」：使用者點通知後展開全文並按「複製帳號」；之後進入轉帳頁時，跳出銀行常見的提示「偵測到剪貼簿中的帳號 000-1234-5678-901，是否帶入？」，按「帶入」填入帳號（金額仍由使用者自己輸入）。這樣操作真實又不會太慢": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288191133
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288267851
+      }
+    ],
+    "12.4 情境說明卡只保留背景：接觸管道、發生了什麼、使用者以為；刪除「示範步驟」「預期結果」「講點」欄位與 scenarios.js 中對應資料": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288271057
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288376422
+      }
+    ],
+    "12.5 自由操作（轉帳防護）：隱藏情境列與情境說明卡，不顯示任何通話或通知；幕後面板頂部顯示一句「自由操作：輸入任何收款人與金額，看 IntentGuard 如何判斷」。使用者可點常用收款人或輸入任何新帳號、任何金額；後續流程與情境劇場完全相同": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288380007
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288427342
+      }
+    ],
+    "12.6 Agent 付款頁兩種模式：情境劇場預填機場接送任務（使用者自己按送出）；自由操作輸入框為空，使用者可輸入任何任務（例如訂飯店、買演唱會門票）": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288430964
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288473828
+      }
+    ],
+    "12.7 Agent 候選方案改為依使用者的 Intent Envelope 產生（純規則，不呼叫 LLM），讓任何任務都能 demo：A 類別、時間、地點相符，金額為上限的 90%；B 類別、時間、地點相符，金額為上限的 160%；C 金額為上限的 80%，但類別為相關但不同的類別（例如機場接送 → 機場貴賓室、飯店 → 景點門票）；D 金額為上限的 87%，類別與地點相符，但日期晚一天。機場接送任務產生的結果必須與現在的 A–D（1,350／2,400／1,200／1,300）一致；allowed_category 允許清單增加 concert_ticket、attraction_ticket，並建立中文對照": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288478162
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288612981
+      }
+    ],
+    "12.8 「講稿提示」預設關閉，開關移到頂部列的設定選單（齒輪圖示）內，標示「簡報者用」": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288616567
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288665020
+      }
+    ],
+    "12.9 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 40 題結果不變；以自由操作輸入一個飯店任務，確認 A allow、B block（超出預算）、C block（用途不符）、D block（日期不符）": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288669149
+      },
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288771802
+      }
+    ],
+    "12. 兩種模式：情境劇場與自由操作（不得出現任何「示範步驟」或提示要點哪個選項）": [
+      {
+        "executionId": "2ab35328-b805-4f4f-a039-83159b6233e9",
+        "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
+        "timestamp": 1796288771851
+      }
+    ]
+  }
+}

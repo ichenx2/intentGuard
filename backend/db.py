@@ -1,0 +1,211 @@
+"""sqlite3 連線與 schema（無 ORM）。"""
+import os
+import sqlite3
+from contextlib import contextmanager
+
+import config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  account TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payees (
+  account TEXT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  category TEXT NOT NULL,
+  purpose_label TEXT
+);
+
+CREATE TABLE IF NOT EXISTS transfers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  payee_account TEXT NOT NULL,
+  payee_name TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  transfer_date TEXT NOT NULL,
+  memo TEXT
+);
+
+CREATE TABLE IF NOT EXISTS einvoice_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  merchant TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  invoice_date TEXT NOT NULL,
+  is_installment INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS installments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  merchant TEXT NOT NULL,
+  monthly_amount INTEGER NOT NULL,
+  remaining_months INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS gov_accounts (
+  account TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '模擬資料'
+);
+
+CREATE TABLE IF NOT EXISTS licensed_broker_accounts (
+  account TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '模擬資料'
+);
+
+CREATE TABLE IF NOT EXISTS claim_rules (
+  claim_key TEXT PRIMARY KEY,
+  option_text TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  knowledge_full TEXT NOT NULL,
+  knowledge_short TEXT NOT NULL,
+  check_type TEXT NOT NULL,
+  check_target TEXT,
+  check_hit_text TEXT NOT NULL,
+  check_miss_text TEXT NOT NULL,
+  sort_order INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS hotlines (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '模擬資料'
+);
+
+CREATE TABLE IF NOT EXISTS intents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  envelope_json TEXT NOT NULL,
+  approved INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS agent_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  intent_id INTEGER NOT NULL,
+  proposal_code TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  status TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS one_time_exceptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  intent_id INTEGER NOT NULL,
+  proposal_code TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  source_verification_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (intent_id, proposal_code)
+);
+
+CREATE TABLE IF NOT EXISTS verification_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  scenario TEXT NOT NULL,
+  source TEXT NOT NULL,
+  request_json TEXT NOT NULL,
+  intent_json TEXT,
+  decision TEXT NOT NULL,
+  risk_level TEXT NOT NULL,
+  intent_match_json TEXT NOT NULL,
+  evidence_json TEXT NOT NULL,
+  recommended_action TEXT NOT NULL,
+  llm_source TEXT NOT NULL,
+  llm_calls INTEGER NOT NULL DEFAULT 0,
+  multiple REAL,
+  typical_amount REAL,
+  context_question TEXT,
+  purpose TEXT,
+  follow_up_personal_account INTEGER,
+  claim TEXT,
+  knowledge TEXT,
+  conclusion TEXT,
+  block_reason TEXT,
+  proposal_code TEXT,
+  parent_verification_id INTEGER,
+  user_action TEXT,
+  postponed_until TEXT,
+  cancelled_at TEXT,
+  override_at TEXT,
+  confirm_statement INTEGER
+);
+"""
+
+# 既有資料庫補欄位（CREATE TABLE IF NOT EXISTS 不會更新舊表）
+_MIGRATIONS = (
+    ("verification_logs", "override_at", "TEXT"),
+    ("verification_logs", "confirm_statement", "INTEGER"),
+)
+
+
+def get_connection() -> sqlite3.Connection:
+    """開啟連線（Row 工廠、啟用 busy timeout）。呼叫端負責關閉。
+
+    check_same_thread=False：FastAPI 同步端點在 thread pool 執行。
+    每次呼叫都建立新連線，不跨執行緒共用。
+    """
+    parent = os.path.dirname(config.DB_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    conn = sqlite3.connect(config.DB_PATH, timeout=10, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+@contextmanager
+def connect():
+    """with db.connect() as conn: 成功時 commit，例外時 rollback，離開時關閉。"""
+    conn = get_connection()
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def init_schema() -> None:
+    """建立所有資料表（已存在則略過）。"""
+    conn = get_connection()
+    try:
+        conn.executescript(SCHEMA)
+        for table, column, coltype in _MIGRATIONS:
+            cols = {r["name"] for r in conn.execute(f'PRAGMA table_info("{table}")')}
+            if column not in cols:
+                conn.execute(f'ALTER TABLE "{table}" ADD COLUMN "{column}" {coltype}')
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def ensure_db() -> bool:
+    """資料庫檔不存在時自動建立 schema。回傳是否為新建立。"""
+    created = not os.path.exists(config.DB_PATH)
+    init_schema()
+    return created
+
+
+def reset_schema() -> None:
+    """刪除所有資料表後重建（供 seed.reset_and_seed 使用）。"""
+    conn = get_connection()
+    try:
+        names = [
+            r["name"]
+            for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )
+        ]
+        for name in names:
+            conn.execute(f'DROP TABLE IF EXISTS "{name}"')
+        conn.commit()
+    finally:
+        conn.close()
+    init_schema()
