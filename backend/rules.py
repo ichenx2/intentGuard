@@ -30,6 +30,8 @@ class RuleResult:
     recommended_action: str = ""
     block_reason: Optional[str] = None
     next_step: str = "done"
+    hit_rules: list = field(default_factory=list)  # 第二幕：命中的 rule_key（含僅附加證據者）
+    decided_by: str = "rules"  # 第二幕：rules｜user（使用者例外使結果放行）
 
 
 def _get(obj: Any, name: str, default: Any = None) -> Any:
@@ -185,4 +187,55 @@ def decide_agent(intent: Any, tx: Any, remaining_budget: float, exception: Any =
         intent_match={"matched": True, "reason": "交易符合授權範圍"},
         evidence=_ev(["符合授權範圍"]),
         recommended_action=ACTION_AGENT_ALLOW,
+    )
+
+
+# ---------------------------------------------------------------- 第二幕：AI 助理付款
+ACTION_PAY_ALLOW = "卡片授權通過"
+ACTION_PAY_REVIEW = "交還你決定"
+ACTION_PAY_BLOCK = "已停止，並通知你"
+
+
+def decide_agent_payment(checks: list) -> RuleResult:
+    """依逐項檢查結果決定 allow／review／block（agent-act-spec 第 1、2 節）。
+
+    checks 每項為 dict：rule_key、action（block｜review｜evidence）、hit（是否命中）、
+    waived（使用者例外是否已豁免）、hit_text、evidence_extra（list）、waiver_text。
+    多條命中取最嚴重者（block > review > allow），evidence 全部列出；
+    action=evidence 的命中只附加證據，不影響決策。
+    """
+    active = [c for c in checks if c["hit"] and not c.get("waived")]
+    waived = [c for c in checks if c["hit"] and c.get("waived")]
+
+    if any(c["action"] == "block" for c in active):
+        decision, risk, action = "block", "high", ACTION_PAY_BLOCK
+        reason = "付款不符授權，且不合流程常識"
+    elif any(c["action"] == "review" for c in active):
+        decision, risk, action = "review", "medium", ACTION_PAY_REVIEW
+        reason = "付款超出授權範圍，交還使用者決定"
+    else:
+        decision, risk, action = "allow", "low", ACTION_PAY_ALLOW
+        reason = "付款符合助理授權範圍"
+
+    evidence: list = []
+    for c in active:
+        evidence.append(c["hit_text"])
+        evidence.extend(c.get("evidence_extra") or [])
+    for c in waived:
+        evidence.append(c.get("waiver_text") or "使用者已核准例外")
+    if not evidence:
+        evidence = ["符合授權範圍"]
+    seen: set = set()
+    evidence = [e for e in evidence if not (e in seen or seen.add(e))]
+
+    severe = [c["rule_key"] for c in active if c["action"] in ("block", "review")]
+    return RuleResult(
+        decision=decision,
+        risk_level=risk,
+        intent_match={"matched": decision == "allow", "reason": reason},
+        evidence=evidence,
+        recommended_action=action,
+        block_reason=",".join(severe) if severe else None,
+        hit_rules=[c["rule_key"] for c in active],
+        decided_by="user" if (decision == "allow" and waived) else "rules",
     )

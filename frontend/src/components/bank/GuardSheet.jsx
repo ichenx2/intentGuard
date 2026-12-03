@@ -171,7 +171,7 @@ function groupEvidence(evidence, claimText) {
   return { suspicions: list.filter((e) => !isCheck(e)), chosen: null, checks: list.filter(isCheck) }
 }
 
-export function ResultSheet({ result, amount, claimText, onClose, onCall, onFinal, onCooldown }) {
+export function ResultSheet({ result, amount, claimText, onClose, onCall, onFinal, onCooldown, onExecuted }) {
   const [hotline, setHotline] = useState(null)
   const [stage, setStage] = useState('result') // result | cooldown | confirm | done | cancelled | manual
   const [remaining, setRemaining] = useState(COOLDOWN_SECONDS)
@@ -382,7 +382,10 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
                 act(
                   'override',
                   { demo_skip_wait: skipped || cooldownOver, confirm_statement: true, confirm_amount: Number(amountInput.replace(/,/g, '')) },
-                  (res) => setStage(res.manual_review ? 'manual' : 'done'),
+                  (res) => {
+                    if (!res.manual_review) onExecuted?.()
+                    setStage(res.manual_review ? 'manual' : 'done')
+                  },
                 )
               }
               className="w-full rounded-xl bg-block py-3 text-sm font-bold text-white disabled:opacity-40"

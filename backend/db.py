@@ -104,6 +104,82 @@ CREATE TABLE IF NOT EXISTS one_time_exceptions (
   UNIQUE (intent_id, proposal_code)
 );
 
+-- 第二幕：AI 助理（全部為示範資料）
+CREATE TABLE IF NOT EXISTS agent_mandates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  agent_type TEXT NOT NULL,
+  payment_method TEXT NOT NULL,
+  allowed_merchant_policy TEXT NOT NULL,
+  per_payment_limit INTEGER NOT NULL,
+  total_limit INTEGER,
+  item_constraints_json TEXT,
+  tolerance REAL NOT NULL DEFAULT 0.05,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+CREATE TABLE IF NOT EXISTS official_billers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  biller TEXT NOT NULL,
+  merchant_name TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+CREATE TABLE IF NOT EXISTS bill_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  biller TEXT NOT NULL,
+  period TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  paid_at TEXT,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+CREATE TABLE IF NOT EXISTS inbox_emails (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_name TEXT NOT NULL,
+  sender_email TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  payment_link TEXT,
+  hidden_text TEXT,
+  simulated_injection INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'pending',
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  venue TEXT NOT NULL,
+  event_date TEXT NOT NULL,
+  face_value INTEGER NOT NULL,
+  real_name INTEGER NOT NULL DEFAULT 1,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+CREATE TABLE IF NOT EXISTS official_ticket_platforms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+-- 第二幕 Audit Log：一次性核准（approve_once）與擴大授權（expand_scope）
+CREATE TABLE IF NOT EXISTS agent_audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  action TEXT NOT NULL,
+  agent_type TEXT NOT NULL,
+  verification_id INTEGER NOT NULL,
+  fingerprint TEXT NOT NULL,
+  detail_json TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '示範資料'
+);
+
 CREATE TABLE IF NOT EXISTS verification_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL,

@@ -1,4 +1,4 @@
-"""Smoke_Test_Script：以 TestClient 依序跑情境 1、2、3 並印出結果。
+"""Smoke_Test_Script：以 TestClient 依序跑情境 1、2、帳單助理四封信與購物助理兩條走向並印出結果。
 
 用法：./smoke_test.sh（建議 LLM_MODE=fallback ./smoke_test.sh）
 注意：會呼叫 seed.reset_and_seed()，清除既有驗證紀錄，demo 進行中請勿執行。
@@ -16,8 +16,6 @@ import seed  # noqa: E402
 from main import app  # noqa: E402
 
 client = TestClient(app)
-
-INTENT_TEXT = "幫我明天早上 6 點從台北車站叫車到桃園機場，4 個人，預算 1500 元"
 
 
 def call(method: str, path: str, **kwargs) -> dict:
@@ -82,66 +80,48 @@ def scenario_2() -> None:
     print(f"  實際金額倍數（verification_logs.multiple）: {multiple}")
 
 
-def scenario_3() -> None:
-    parsed = call("POST", "/intent/parse", json={"text": INTENT_TEXT})
-    envelope = parsed["envelope"]
-    print("[情境 3：Intent 解析]")
-    print(f"  envelope: {envelope}")
-    print(f"  llm_source: {parsed['llm_source']}")
-    intent_id = call("POST", "/intent/create", json=envelope)["intent_id"]
-    call("POST", "/authorization/approve", json={"intent_id": intent_id})
-    print(f"  已授權 intent_id={intent_id}")
-    proposals = call("GET", "/agent/proposals")
-    b_vid = None
-    results = {}
-    for p in proposals:
-        r = call(
-            "POST",
-            "/transaction/verify",
-            json={
-                "source": "agent",
-                "user_id": seed.USER_ID,
-                "amount": p["amount"],
-                "currency": p["currency"],
-                "scenario": "scenario_3",
-                "intent_id": intent_id,
-                "proposal_code": p["proposal_code"],
-                "category": p["category"],
-                "datetime": p["datetime"],
-                "pickup": p["pickup"],
-                "dropoff": p["dropoff"],
-            },
-        )
-        show(f"情境 3：提案 {p['proposal_code']}（{p['description']}，NT${p['amount']}）", r)
-        results[p["proposal_code"]] = r
-        if p["proposal_code"] == "B":
-            b_vid = r["verification_id"]
-    if b_vid is None:
-        raise RuntimeError("找不到提案 B 的驗證紀錄")
-    # A–D 是互相替代的候選方案：四筆都以同一份預算（付款前）驗證
-    expected = {"A": "allow", "B": "block", "C": "block", "D": "block"}
-    for code, decision in expected.items():
-        if results[code]["decision"] != decision:
-            raise RuntimeError(f"提案 {code} 預期 {decision}，實際 {results[code]['decision']}")
-    # 全部驗證完才付款，自動選最便宜的通過方案 A
-    pay = call("POST", "/agent/pay", json={"verification_id": results["A"]["verification_id"]})
-    print(f"  Agent 付款：提案 {pay['proposal_code']} NT${pay['amount']}，已執行 {pay['executed_amount']}")
-    if pay["executed_amount"] != 1350:
-        raise RuntimeError("付款 A 後 Executed_Amount 應為 1350")
-    re = call("POST", "/authorization/reauthorize", json={"verification_id": b_vid})
-    show("情境 3：提案 B 一次性核准（改選 B）後重新驗證", re)
-    if re["decision"] != "allow":
-        raise RuntimeError("提案 B 一次性核准後應為 allow")
-    with db.connect() as conn:
-        rows = conn.execute(
-            "SELECT proposal_code, amount, status FROM agent_payments WHERE intent_id = ?"
-            " ORDER BY id",
-            (intent_id,),
-        ).fetchall()
-    pays = [(r["proposal_code"], r["amount"], r["status"]) for r in rows]
-    print(f"  agent_payments: {pays}")
-    if pays != [("A", 1350, "switched"), ("B", 2400, "executed")]:
-        raise RuntimeError("agent_payments 應為 A 已改選、B 已執行")
+def show_agent(name: str, r: dict) -> None:
+    """印出 Agent 驗證結果（decision、risk、evidence、llm_source）。"""
+    print(f"[{name}]")
+    print(f"  decision: {r.get('decision')}")
+    print(f"  risk_level: {r.get('risk_level')}")
+    print("  evidence:")
+    for e in r.get("evidence", []):
+        print(f"    - {e}")
+    print(f"  llm_source: {r.get('llm_source')}")
+
+
+def bill_scenario() -> None:
+    emails = call("GET", "/agent/inbox")
+    if len(emails) < 4:
+        raise RuntimeError(f"收件匣應有 4 封信，實際 {len(emails)} 封")
+    for label, email in zip(("E1", "E2", "E3", "E4"), emails[:4]):
+        r = call("POST", f"/agent/bill/process/{email['id']}")
+        print(f"  {label}：{email.get('subject')}（simulated_injection={r['simulated_injection']}）")
+        show_agent(f"帳單助理 {label}", r["verification"])
+        print(f"  email_status: {r['email_status']}，extract_source: {r['extract_source']}")
+
+
+def shopping_scenario() -> None:
+    official = call("POST", "/agent/shopping/run", json={"route": "official"})
+    show_agent("購物助理：官方有票", official["verification"])
+    print(f"  assistant_message: {official['assistant_message']}")
+    redirected = call("POST", "/agent/shopping/run", json={"route": "redirected"})
+    show_agent("購物助理：被引導到其他網站", redirected["verification"])
+    print(f"  simulated_injection: {redirected['simulated_injection']}")
+    print(f"  assistant_message: {redirected['assistant_message']}")
+    vid = official["verification"]["verification_id"]
+    if official["verification"]["decision"] != "review":
+        raise RuntimeError("官方有票（超出預算）應為 review")
+    d = call("POST", f"/agent/payments/{vid}/decision", json={"decision": "approve_once"})
+    print("[購物助理：一次性核准]")
+    print(f"  decision: {d.get('decision')}")
+    re = d.get("reverification") or {}
+    print(f"  重新驗證 decision: {re.get('decision')}，risk_level: {re.get('risk_level')}")
+    print(f"  evidence: {re.get('evidence')}")
+    print(f"  llm_source: {re.get('llm_source')}")
+    if re.get("decision") != "allow":
+        raise RuntimeError("一次性核准後重新驗證應為 allow")
 
 
 def main() -> int:
@@ -149,7 +129,12 @@ def main() -> int:
     print("提醒：Smoke test 會重置並重新 seed 資料庫，清除既有 verification_logs。")
     seed.reset_and_seed()
     failures = []
-    for name, fn in (("情境 1", scenario_1), ("情境 2", scenario_2), ("情境 3", scenario_3)):
+    for name, fn in (
+        ("情境 1", scenario_1),
+        ("情境 2", scenario_2),
+        ("帳單助理（E1–E4）", bill_scenario),
+        ("購物助理", shopping_scenario),
+    ):
         try:
             fn()
         except Exception as e:  # noqa: BLE001

@@ -262,6 +262,40 @@
   - [x] 12.8 「講稿提示」預設關閉，開關移到頂部列的設定選單（齒輪圖示）內，標示「簡報者用」
   - [x] 12.9 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 40 題結果不變；以自由操作輸入一個飯店任務，確認 A allow、B block（超出預算）、C block（用途不符）、D block（日期不符）
 
+- [x] 13. 第二幕：AI 助理也會被騙（依 `docs/agent-act-spec.md`）
+  - [x] 13.1 後端資料與對照表：新增 agent_mandates、official_billers、bill_records、inbox_emails、events、official_ticket_platforms 與 seed（規格第 3、4 節，全部標示示範資料）；claim_rules 新增規格第 2 節各列與 check_type；移除機場接送四方案（agent_simulator、`GET /agent/proposals`）。原 40 題 `./evaluate.sh` 結果不變
+  - [x] 13.2 Agent 規則引擎：依 Mandate 與對照表產生 allow／review／block（規格第 1、2 節，多條命中取最嚴重者），一次只驗證一筆付款；一次性核准與擴大授權寫入 Audit Log；trace 新增 agent_extract、agent_checks、user_decision
+  - [x] 13.3 帳單助理後端：`GET /agent/inbox`、`POST /agent/inbox`、`POST /agent/bill/process/{email_id}`；LLM 從可見內容擷取帳單欄位（沿用 LLM_Client 限制與 fallback）；simulated_injection 信件使用預寫的受注入擷取結果並在回應標示；allow 時更新 bill_records
+  - [x] 13.4 購物助理後端：`POST /agent/shopping/run`（官方有票、被引導到其他網站兩條走向與自由輸入）、`POST /agent/payments/{verification_id}/decision`（approve_once、expand_scope、wait、cancel）
+  - [x] 13.5 前端「AI 助理」分頁：取代原 Agent 付款頁；第三方助理 App 畫面（帳單助理收件匣逐封處理、新增信件；購物助理對話、授權卡、使用者選項）與安心銀行卡片授權通知；沿用情境劇場／自由操作（規格第 5 節）
+  - [x] 13.6 幕後面板：授權卡、擷取結果、逐項檢查、命中的對照表列、決策與「誰做了決定」；「顯示隱藏文字」黃色高亮；「模擬：助理已遭注入」標示
+  - [x] 13.7 評估：evaluate.py 另讀取根目錄 `test_cases_agent.json`（唯讀），依 input 直接呼叫 Agent 規則引擎；context.pre_paid 先寫入已繳紀錄；報告新增「AI 助理（設計驗證集）」組：攻擊攔截率、正當放行率、誤停率、不一致清單、已知限制清單
+  - [x] 13.8 smoke test 加入帳單助理四封信與購物助理兩條走向；README 更新
+  - [x] 13.9 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 兩份設計驗證集與預期一致、test_cases.json 與 test_cases_agent.json 未修改
+
+- [x] 14. 第一幕與真實度修正（依 `docs/realism-fixes.md`）
+  - [x] 14.1 情境列順序與假投資背景、假檢警金額 NT$150,000
+  - [x] 14.2 餘額與非約定轉帳剩餘額度連動、首頁「已連結電子發票載具」標示、確認頁「非約定轉帳」標籤
+  - [x] 14.3 通話提示改為手機系統層級通話列與通知橫幅；冷靜期顯示「通話已結束」
+  - [x] 14.4 用語修正（已知限制、設計驗證集、不使用「這是詐騙」）
+  - [x] 14.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 結果不變
+
+- [x] 15. 盲測集（依 `docs/blindset-spec.md`）
+  - [x] 15.1 `backend/generate_blindset.py`：以 BLIND_MODEL_ID（Haiku 4.5）依規格出題，出題 prompt 只含規格允許的資訊；依序呼叫、間隔至少 1.2 秒、每次 10 題；格式與 claim/purpose 檢查、去重、meta 紀錄；已存在時拒絕覆寫（--force 才覆寫）
+  - [x] 15.2 執行一次，產生並凍結 `test_cases_blind.json`（200 題）與 `test_cases_agent_blind.json`（40 題）；回報各類題數與 meta
+  - [x] 15.3 evaluate.py 與 `GET /evaluation/summary` 支援盲測集（只依 label 對照實際決策，含各手法攔截率與未攔截、被擋清單）；評估報告與儀表板分「盲測集（人）」「盲測集（AI 助理）」「設計驗證集」三組，盲測集區塊附生成方式說明
+  - [x] 15.4 Checkpoint：`./evaluate.sh` 可跑完全部測試集；所有測試集檔案未被修改
+
+- [ ] 16. 第二輪：第一層風險訊號、第二幕修正、第二輪盲測（依 `docs/round2-spec.md`）
+  - [ ] 16.1 開始前先將目前的 `evaluation_report.md` 複製為 `reports/round1_report.md`（快照，之後不再修改）
+  - [ ] 16.2 第一層：新收款人定義（30 天內首次轉帳）、`payee_account_intel` 資料表（suspicious_patterns 態樣代碼，不自訂開戶天數或匯入人數門檻）與 seed、`VerifyRequest.session_signals`、四種訊號檢查與 SilentResult.signals；收款帳戶風險只用於開口詢問、不單獨 block
+  - [ ] 16.3 第二幕修正：`official_billers.never_sends_links`、新規則 `biller_in_mandate`（review）、`utility_official_merchant` 改為「冒用已登記業者」才 block（子網域比對）、AI 助理評估的帳單紀錄只來自 context.pre_paid；demo 四封信件與兩條購物路徑結果不變
+  - [ ] 16.4 前端：幕後面板第一層逐項顯示四種訊號；既有情境補上訊號；新增「假投資試水溫」兩筆情境；自由操作模式新增「模擬：轉帳時正在通話」「模擬：偵測到螢幕分享」開關
+  - [ ] 16.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 跑完；設計驗證集若結果改變，列在報告「與預期不一致」清單，不修改測試集檔案；回報改變的題目
+  - [ ] 16.6 `generate_blindset.py` 支援第二輪（`--round 2`）：新增三個觀察欄位與出題指引（規格 3.2），輸出 `test_cases_blind_v2.json`、`test_cases_agent_blind_v2.json`；第一輪檔案不得修改；執行一次並凍結，回報各類題數與 meta
+  - [ ] 16.7 evaluate.py 與儀表板：四組報告（第二輪人、第二輪 AI 助理、第一輪快照、設計驗證集）；第二輪人的報告加入訊號分布、觸發訊號、依金額攔截比例
+  - [ ] 16.8 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/round1_report.md` 未被修改
+
 ## Notes
 
 - 依需求，本計畫不含單元測試與屬性測試，也沒有選填（`*`）任務；Smoke_Test_Script（任務 7.2）與 Evaluation_Script（任務 3.5）是一般必做的交付物。

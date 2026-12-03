@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 dist/
 .DS_Store
+key.txt
+*.key

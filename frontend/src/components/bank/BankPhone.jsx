@@ -27,7 +27,8 @@ export function BankLogo({ size = 28 }) {
   )
 }
 
-function CallPill({ caller }) {
+// 手機系統層級通話列（位於狀態列下方，不屬於銀行 App）
+function CallBar({ caller }) {
   const [sec, setSec] = useState(192) // 03:12
   useEffect(() => {
     const t = setInterval(() => setSec((s) => s + 1), 1000)
@@ -36,34 +37,37 @@ function CallPill({ caller }) {
   const mm = String(Math.floor(sec / 60)).padStart(2, '0')
   const ss = String(sec % 60).padStart(2, '0')
   return (
-    <div className="flex h-[30px] items-center gap-1.5 rounded-full bg-black px-3 text-[11px] text-white">
-      <Phone size={11} className="text-green-400" />
-      <span className="text-green-400">通話中 {mm}:{ss}</span>
-      <span className="text-white/80">{caller}</span>
+    <div data-testid="system-call-bar" className="flex h-[26px] items-center justify-center gap-1.5 bg-green-500 text-[12px] font-medium text-white">
+      <Phone size={12} />
+      <span>通話中 {mm}:{ss}・{caller}</span>
     </div>
   )
 }
 
-function EndedPill() {
+function EndedBar() {
   return (
-    <div data-testid="call-ended-pill" className="flex h-[30px] items-center gap-1.5 rounded-full bg-slate-600 px-3 text-[11px] text-white">
-      <PhoneOff size={11} className="text-slate-300" />
+    <div data-testid="call-ended-pill" className="flex h-[26px] items-center justify-center gap-1.5 bg-slate-500 text-[12px] font-medium text-white">
+      <PhoneOff size={12} />
       <span>通話已結束</span>
     </div>
   )
 }
 
-function MsgPill({ label, name }) {
+// 系統通知橫幅（LINE／社群情境）
+function NotifBanner({ label, name }) {
   return (
-    <div className="flex h-[30px] items-center gap-1.5 rounded-full bg-black px-3 text-[11px] text-white">
-      <MessageCircle size={11} className="text-green-400" />
-      <span className="text-green-400">{label}</span>
-      <span className="text-white/80">{name}</span>
+    <div
+      data-testid="system-notif-banner"
+      className="pointer-events-none absolute inset-x-3 top-[52px] z-40 flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 text-[12px] shadow-lg ring-1 ring-black/5"
+    >
+      <MessageCircle size={16} className="shrink-0 text-green-600" />
+      <span className="font-semibold text-slate-800">{label}</span>
+      <span className="truncate text-slate-500">{name}</span>
     </div>
   )
 }
 
-// 手機外框 390×844：圓角、動態島、狀態列（14:32）
+// 手機外框 390×844：圓角、狀態列（14:32）、系統通話列／通知橫幅
 export default function BankPhone({ channel, callEnded, children }) {
   const scale = useScale()
   return (
@@ -80,18 +84,9 @@ export default function BankPhone({ channel, callEnded, children }) {
             <BatteryFull size={16} />
           </span>
         </div>
-        <div className="absolute left-1/2 top-2 z-40 -translate-x-1/2">
-          {channel && callEnded ? (
-            <EndedPill />
-          ) : channel?.type === 'call' ? (
-            <CallPill caller={channel.name} />
-          ) : channel ? (
-            <MsgPill label={channel.label} name={channel.name} />
-          ) : (
-            <div className="h-[28px] w-[110px] rounded-full bg-black" />
-          )}
-        </div>
+        {channel && channel.type !== 'call' && <NotifBanner label={channel.label} name={channel.name} />}
         <div className="absolute inset-0 flex flex-col pt-[50px] bg-bank-navy">
+          {channel?.type === 'call' && (callEnded ? <EndedBar /> : <CallBar caller={channel.name} />)}
           <div className="relative flex min-h-0 flex-1 flex-col bg-slate-50">{children}</div>
         </div>
         <span className="pointer-events-none absolute bottom-1 right-4 z-30 text-[10px] text-slate-400">示範資料</span>

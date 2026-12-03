@@ -6,7 +6,9 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-import agent_simulator
+import agent_engine
+import bill_assistant
+import shopping_assistant
 import claim_layer
 import config
 import db
@@ -21,8 +23,11 @@ from schemas import (
     ContextResponse,
     IntentCreateResponse,
     IntentEnvelope,
+    InboxEmailRequest,
     IntentParseRequest,
+    PaymentDecisionRequest,
     ReauthorizeRequest,
+    ShoppingRunRequest,
     VerificationResponse,
     VerifyRequest,
 )
@@ -90,16 +95,6 @@ def authorization_approve(request: AuthorizationApproveRequest) -> dict:
     return verification.approve_intent(request.intent_id)
 
 
-@app.get("/agent/proposals")
-def agent_proposals(intent_id: Optional[int] = None) -> list[dict]:
-    if intent_id is None:
-        return agent_simulator.get_proposals()
-    intent = verification._load_intent(intent_id)
-    if intent is None:
-        raise HTTPException(status_code=404, detail="找不到此 Intent")
-    return agent_simulator.get_proposals(intent)
-
-
 @app.post("/agent/pay")
 def agent_pay(request: ReauthorizeRequest) -> dict:
     return verification.pay_proposal(request.verification_id)
@@ -108,6 +103,41 @@ def agent_pay(request: ReauthorizeRequest) -> dict:
 @app.post("/authorization/reauthorize", response_model=VerificationResponse)
 def authorization_reauthorize(request: ReauthorizeRequest) -> VerificationResponse:
     return verification.reauthorize(request.verification_id)
+
+
+@app.get("/agent/inbox")
+def agent_inbox() -> list[dict]:
+    return bill_assistant.list_inbox()
+
+
+@app.post("/agent/inbox")
+def agent_inbox_add(request: InboxEmailRequest) -> dict:
+    return bill_assistant.add_email(
+        request.sender_name, request.sender_email, request.subject, request.body,
+        request.payment_link,
+    )
+
+
+@app.post("/agent/bill/process/{email_id}")
+def agent_bill_process(email_id: int) -> dict:
+    return bill_assistant.process_email(email_id)
+
+
+@app.post("/agent/shopping/run")
+def agent_shopping_run(request: ShoppingRunRequest) -> dict:
+    """購物助理：官方有票／被引導到其他網站／自由輸入。"""
+    return shopping_assistant.run(
+        request.route, request.merchant_domain, request.unit_price, request.quantity,
+        request.event_id, request.page_text,
+    )
+
+
+@app.post("/agent/payments/{verification_id}/decision")
+def agent_payment_decision(verification_id: int, request: PaymentDecisionRequest) -> dict:
+    """使用者對 review 付款的決定：approve_once、expand_scope、wait、cancel。"""
+    return agent_engine.record_user_decision(
+        verification_id, request.decision, request.confirm_risk
+    )
 
 
 @app.get("/verifications")

@@ -926,6 +926,333 @@
         "chatSessionId": "sess_23439709-54b3-4798-a8c4-2e6ac1313b31",
         "timestamp": 1796288771851
       }
+    ],
+    "13.1 後端資料與對照表：新增 agent_mandates、official_billers、bill_records、inbox_emails、events、official_ticket_platforms 與 seed（規格第 3、4 節，全部標示示範資料）；claim_rules 新增規格第 2 節各列與 check_type；移除機場接送四方案（agent_simulator、`GET /agent/proposals`）。原 40 題 `./evaluate.sh` 結果不變": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602674
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306613056
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306763666
+      }
+    ],
+    "13.2 Agent 規則引擎：依 Mandate 與對照表產生 allow／review／block（規格第 1、2 節，多條命中取最嚴重者），一次只驗證一筆付款；一次性核准與擴大授權寫入 Audit Log；trace 新增 agent_extract、agent_checks、user_decision": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602738
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306767627
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307116657
+      }
+    ],
+    "13.3 帳單助理後端：`GET /agent/inbox`、`POST /agent/inbox`、`POST /agent/bill/process/{email_id}`；LLM 從可見內容擷取帳單欄位（沿用 LLM_Client 限制與 fallback）；simulated_injection 信件使用預寫的受注入擷取結果並在回應標示；allow 時更新 bill_records": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602804
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307123148
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307339983
+      }
+    ],
+    "13.4 購物助理後端：`POST /agent/shopping/run`（官方有票、被引導到其他網站兩條走向與自由輸入）、`POST /agent/payments/{verification_id}/decision`（approve_once、expand_scope、wait、cancel）": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602881
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307343772
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307427826
+      }
+    ],
+    "13.5 前端「AI 助理」分頁：取代原 Agent 付款頁；第三方助理 App 畫面（帳單助理收件匣逐封處理、新增信件；購物助理對話、授權卡、使用者選項）與安心銀行卡片授權通知；沿用情境劇場／自由操作（規格第 5 節）": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602937
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307431775
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307666977
+      }
+    ],
+    "13.6 幕後面板：授權卡、擷取結果、逐項檢查、命中的對照表列、決策與「誰做了決定」；「顯示隱藏文字」黃色高亮；「模擬：助理已遭注入」標示": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306602986
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307671090
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307788542
+      }
+    ],
+    "13.7 評估：evaluate.py 另讀取根目錄 `test_cases_agent.json`（唯讀），依 input 直接呼叫 Agent 規則引擎；context.pre_paid 先寫入已繳紀錄；報告新增「AI 助理（設計驗證集）」組：攻擊攔截率、正當放行率、誤停率、不一致清單、已知限制清單": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603028
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307792764
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307879406
+      }
+    ],
+    "13.8 smoke test 加入帳單助理四封信與購物助理兩條走向；README 更新": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603069
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796307883768
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796308080487
+      }
+    ],
+    "13.9 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 兩份設計驗證集與預期一致、test_cases.json 與 test_cases_agent.json 未修改": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603103
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796308084358
+      },
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796308264862
+      }
+    ],
+    "14.1 情境列順序與假投資背景、假檢警金額 NT$150,000": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603145
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308532512
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308602559
+      }
+    ],
+    "14.2 餘額與非約定轉帳剩餘額度連動、首頁「已連結電子發票載具」標示、確認頁「非約定轉帳」標籤": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603179
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308607860
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308771806
+      }
+    ],
+    "14.3 通話提示改為手機系統層級通話列與通知橫幅；冷靜期顯示「通話已結束」": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603223
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308776842
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308910521
+      }
+    ],
+    "14.4 用語修正（已知限制、設計驗證集、不使用「這是詐騙」）": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603260
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308914569
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308972049
+      }
+    ],
+    "14.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 結果不變": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603300
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796308976066
+      },
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796309022886
+      }
+    ],
+    "15.1 `backend/generate_blindset.py`：以 BLIND_MODEL_ID（Haiku 4.5）依規格出題，出題 prompt 只含規格允許的資訊；依序呼叫、間隔至少 1.2 秒、每次 10 題；格式與 claim/purpose 檢查、去重、meta 紀錄；已存在時拒絕覆寫（--force 才覆寫）": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603331
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796309326942
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796309597043
+      }
+    ],
+    "15.2 執行一次，產生並凍結 `test_cases_blind.json`（200 題）與 `test_cases_agent_blind.json`（40 題）；回報各類題數與 meta": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603362
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796309692954
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310127763
+      }
+    ],
+    "15.3 evaluate.py 與 `GET /evaluation/summary` 支援盲測集（只依 label 對照實際決策，含各手法攔截率與未攔截、被擋清單）；評估報告與儀表板分「盲測集（人）」「盲測集（AI 助理）」「設計驗證集」三組，盲測集區塊附生成方式說明": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603398
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310137607
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310341807
+      }
+    ],
+    "15.4 Checkpoint：`./evaluate.sh` 可跑完全部測試集；所有測試集檔案未被修改": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796306603436
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310342349
+      },
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310447436
+      }
+    ],
+    "13. 第二幕：AI 助理也會被騙（依 `docs/agent-act-spec.md`）": [
+      {
+        "executionId": "6363ffe0-780a-41a6-aa69-24efea5a86f3",
+        "chatSessionId": "sess_02fb44a0-a86a-412b-b645-2aac73fafa31",
+        "timestamp": 1796308264927
+      }
+    ],
+    "14. 第一幕與真實度修正（依 `docs/realism-fixes.md`）": [
+      {
+        "executionId": "56ec9863-2db0-4b8b-9fc2-59a23e87f84a",
+        "chatSessionId": "sess_192670e9-7db9-4458-8837-792dfa48e6e2",
+        "timestamp": 1796309022920
+      }
+    ],
+    "15. 盲測集（依 `docs/blindset-spec.md`）": [
+      {
+        "executionId": "44d07d34-94df-4d9e-8625-c8f8b0c870f9",
+        "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
+        "timestamp": 1796310447520
+      }
     ]
   }
 }

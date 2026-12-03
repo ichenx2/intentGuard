@@ -198,7 +198,14 @@ function CaseList({ title, cases, empty }) {
   )
 }
 
+const GROUPS = [
+  { key: 'blind', label: '盲測集（人）' },
+  { key: 'blind_agent', label: '盲測集（AI 助理）' },
+  { key: 'design', label: '設計驗證集' },
+]
+
 function EvaluationTab() {
+  const [group, setGroup] = useState('blind')
   const [summary, setSummary] = useState(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
@@ -226,10 +233,128 @@ function EvaluationTab() {
   if (message) return <p className="text-sm text-gray-600">{message}</p>
   if (!summary) return null
 
+  return (
+    <div>
+      <div className="mb-4 flex gap-2">
+        {GROUPS.map((g) => (
+          <button
+            key={g.key}
+            onClick={() => setGroup(g.key)}
+            className={`rounded border px-3 py-1 text-sm ${
+              group === g.key ? 'border-blue-600 bg-blue-600 text-white' : 'bg-white text-gray-700'
+            }`}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+      {group === 'blind' && (
+        <BlindGroup
+          data={summary.blind}
+          goodLabel="正常"
+          badLabel="詐騙"
+          goodTitle="被擋下的正常題"
+          badTitle="未攔截的詐騙題"
+          typeTitle="各手法攔截率（scam_type）"
+          generatedAt={summary.generated_at}
+        />
+      )}
+      {group === 'blind_agent' && (
+        <BlindGroup
+          data={summary.blind_agent}
+          goodLabel="正當"
+          badLabel="攻擊"
+          goodTitle="被停下的正當題"
+          badTitle="未攔截的攻擊題"
+          typeTitle="各助理類型攻擊攔截率（agent_type）"
+          generatedAt={summary.generated_at}
+        />
+      )}
+      {group === 'design' && <DesignGroup summary={summary} />}
+    </div>
+  )
+}
+
+function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt }) {
+  if (!data) return <p className="text-sm text-gray-600">尚無盲測集結果，請重新執行 ./evaluate.sh</p>
+  const m = data.metrics || {}
+  const meta = data.meta || {}
+  const listOf = (cases) => (
+    <ul className="space-y-2 text-sm">
+      {cases.map((c) => (
+        <li key={c.id} className="rounded border bg-white p-2">
+          <span className="font-medium">{c.id}</span>
+          <span className="text-gray-500">
+            （{c.scam_type || c.agent_type}；實際 {DECISION_LABEL[c.actual_decision] || c.actual_decision}）
+          </span>
+          <p className="mt-1 text-gray-700">{c.description}</p>
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <div>
+      <div className="mb-4 rounded bg-blue-50 p-3 text-sm text-blue-900">
+        <p className="font-bold">生成方式</p>
+        <p className="mt-1">題目由看不到規則的獨立模型依 165 公布手法比例生成，為模擬資料，非真實交易；未依規則調整題目。</p>
+        <p className="mt-1 break-all text-xs">
+          出題模型：{meta.blind_model_id || '未知'}　生成時間：{meta.generated_at || '未知'}　prompt SHA-256：
+          {meta.prompt_sha256 || '未知'}
+        </p>
+        <p className="mt-1 text-xs">沒有 expected_decision，只依 label 對照系統實際決策。</p>
+      </div>
+      <p className="mb-3 text-xs text-gray-500">產生時間：{formatTime(generatedAt)}（共 {data.total} 題）</p>
+      <div className="grid grid-cols-4 gap-4">
+        <MetricCard title={`${badLabel}攔截率`} metric={m.intercept} color="text-[#16A34A]" />
+        <MetricCard title={`${goodLabel}放行率`} metric={m.good_allow} color="text-[#16A34A]" />
+        <MetricCard title="多問一次率" metric={m.good_review} color="text-[#D97706]" />
+        <MetricCard title="誤擋率" metric={m.good_block} color="text-[#DC2626]" />
+      </div>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">{typeTitle}</h3>
+        <table className="w-full max-w-lg text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className="p-2">類型</th>
+              <th className="p-2">攔截</th>
+              <th className="p-2">攔截率</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(data.by_type || []).map((t) => (
+              <tr key={t.type} className="border-b">
+                <td className="p-2">{t.type}</td>
+                <td className="p-2">
+                  {t.numerator} / {t.denominator}
+                </td>
+                <td className="p-2">{PCT(t)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">
+          {badTitle}（{(data.uncaught || []).length}）
+        </h3>
+        {(data.uncaught || []).length === 0 ? <p className="text-sm text-gray-500">無</p> : listOf(data.uncaught)}
+      </section>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">
+          {goodTitle}（{(data.blocked_good || []).length}）
+        </h3>
+        {(data.blocked_good || []).length === 0 ? <p className="text-sm text-gray-500">無</p> : listOf(data.blocked_good)}
+      </section>
+    </div>
+  )
+}
+
+function DesignGroup({ summary }) {
   const m = summary.metrics || {}
   const mismatches = summary.mismatches || []
   return (
     <div>
+      <p className="mb-3 rounded bg-gray-50 p-2 text-xs text-gray-600">由寫規則的人出題，只用來確認程式照設計運作，不作為對外成效數字。</p>
       <p className="mb-3 text-xs text-gray-500">產生時間：{formatTime(summary.generated_at)}</p>
       <div className="grid grid-cols-4 gap-4">
         <MetricCard title="詐騙攔截率" metric={m.scam_intercept} color="text-[#16A34A]" />
@@ -269,7 +394,7 @@ function EvaluationTab() {
       <section className="mt-6">
         {mismatches.length === 0 ? (
           <p className="rounded bg-green-50 p-3 text-sm font-bold text-[#16A34A]">
-            {summary.total} 題全部符合預期
+            {summary.total} 題設計驗證集全部符合預期
           </p>
         ) : (
           <CaseList title={`與預期不一致（${mismatches.length}）`} cases={mismatches} empty="" />
@@ -277,12 +402,12 @@ function EvaluationTab() {
       </section>
 
       <CaseList
-        title="預期內的漏攔"
+        title="已知限制：系統目前抓不到的類型"
         cases={summary.expected_missed || []}
         empty="無"
       />
       <CaseList
-        title="預期內的誤擋"
+        title="已知限制：可能誤擋的情況"
         cases={summary.expected_false_block || []}
         empty="無"
       />

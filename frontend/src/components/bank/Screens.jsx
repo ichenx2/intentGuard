@@ -3,7 +3,7 @@ import {
   ArrowLeftRight, Receipt, CreditCard, Globe, MoreHorizontal, ChevronLeft, CheckCircle2, User, UserPlus,
 } from 'lucide-react'
 import { BankLogo } from './BankPhone.jsx'
-import { PAYEES, RECENT } from './scenarios.js'
+import { PAYEES, RECENT, INITIAL_BALANCE, NON_DESIGNATED_LIMIT, isDesignated } from './scenarios.js'
 
 const fmt = (n) => Number(n || 0).toLocaleString()
 
@@ -22,7 +22,7 @@ function Header({ title, onBack }) {
   )
 }
 
-export function HomeScreen({ onTransfer }) {
+export function HomeScreen({ onTransfer, balance = INITIAL_BALANCE, recentNew = [] }) {
   const quick = [
     { label: '轉帳', Icon: ArrowLeftRight, active: true },
     { label: '繳費', Icon: Receipt },
@@ -42,7 +42,8 @@ export function HomeScreen({ onTransfer }) {
       <div className="-mt-3 mx-4 rounded-xl bg-white p-4 shadow">
         <p className="text-xs text-slate-500">活期存款帳戶 ****1222</p>
         <p className="mt-1 text-xs text-slate-500">可用餘額</p>
-        <p className="text-2xl font-bold text-bank-navy">NT$ 186,420</p>
+        <p className="text-2xl font-bold text-bank-navy">NT$ {fmt(balance)}</p>
+        <p className="mt-1 text-[11px] text-slate-500">已連結電子發票載具（示範）</p>
       </div>
       <div className="mx-4 mt-3 grid grid-cols-5 gap-1 rounded-xl bg-white p-3 shadow-sm">
         {quick.map(({ label, Icon, active }) => (
@@ -63,8 +64,8 @@ export function HomeScreen({ onTransfer }) {
       <div className="mx-4 mt-3 min-h-0 flex-1 overflow-hidden rounded-xl bg-white p-3 shadow-sm">
         <h3 className="mb-1 text-sm font-bold text-slate-700">最近交易</h3>
         <ul className="divide-y divide-slate-100">
-          {RECENT.map((r) => (
-            <li key={r.name + r.date} className="flex items-center justify-between py-2 text-sm">
+          {[...recentNew, ...RECENT].slice(0, 5).map((r, i) => (
+            <li key={r.name + r.date + i} className="flex items-center justify-between py-2 text-sm">
               <span>
                 <span className="block font-medium">{r.name}</span>
                 <span className="text-xs text-slate-400">{r.date} · {r.memo}</span>
@@ -78,7 +79,7 @@ export function HomeScreen({ onTransfer }) {
   )
 }
 
-export function TransferScreen({ form, setForm, onBack, onNext }) {
+export function TransferScreen({ balance = INITIAL_BALANCE, form, setForm, onBack, onNext }) {
   const [newAccount, setNewAccount] = useState(
     !!form.account && !PAYEES.some((p) => p.account === form.account),
   )
@@ -102,7 +103,7 @@ export function TransferScreen({ form, setForm, onBack, onNext }) {
         <div className="rounded-xl bg-white p-3 shadow-sm">
           <p className="text-xs text-slate-500">轉出帳戶</p>
           <p className="text-sm font-semibold">活期存款 ****1222</p>
-          <p className="text-xs text-slate-500">可用餘額 NT$ 186,420</p>
+          <p className="text-xs text-slate-500">可用餘額 NT$ {fmt(balance)}</p>
         </div>
         <div>
           <p className="mb-1 text-xs text-slate-500">常用收款人</p>
@@ -159,7 +160,7 @@ export function TransferScreen({ form, setForm, onBack, onNext }) {
   )
 }
 
-export function ConfirmScreen({ form, loading, error, onBack, onConfirm }) {
+export function ConfirmScreen({ limitLeft = NON_DESIGNATED_LIMIT, form, loading, error, onBack, onConfirm }) {
   const rows = [
     ['轉出帳戶', '活期存款 ****1222'],
     ['轉入帳戶', form.account],
@@ -173,6 +174,14 @@ export function ConfirmScreen({ form, loading, error, onBack, onConfirm }) {
         <div className="rounded-xl bg-white p-4 text-center shadow-sm">
           <p className="text-xs text-slate-500">轉帳金額</p>
           <p className="text-3xl font-bold text-bank-navy">NT$ {fmt(form.amount)}</p>
+          {!isDesignated(form.account) && (
+            <>
+              <span data-testid="non-designated-tag" className="mt-2 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                非約定轉帳
+              </span>
+              <p className="mt-1 text-xs text-slate-500">今日非約定轉帳剩餘額度 NT$ {fmt(limitLeft)}（示範）</p>
+            </>
+          )}
         </div>
         <dl className="divide-y divide-slate-100 rounded-xl bg-white px-4 shadow-sm">
           {rows.map(([k, v]) => (

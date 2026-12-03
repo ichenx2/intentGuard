@@ -33,7 +33,8 @@ assert (env["pickup"], env["dropoff"], env["datetime"]) == ("台北車站", "桃
 
 intent_id = client.post("/intent/create", json=raw).json()["intent_id"]
 client.post("/authorization/approve", json={"intent_id": intent_id})
-proposal_a = client.get("/agent/proposals").json()[0]
+proposal_a = {"amount": 1350, "proposal_code": "A", "category": "airport_transfer",
+              "datetime": "2026-12-20T06:00", "pickup": "台北車站", "dropoff": "桃園機場"}
 body = {"source": "agent", "user_id": "u1", "amount": proposal_a["amount"], "scenario": "scenario_3",
         "intent_id": intent_id, "proposal_code": proposal_a["proposal_code"], "category": proposal_a["category"],
         "datetime": proposal_a["datetime"], "pickup": proposal_a["pickup"], "dropoff": proposal_a["dropoff"]}

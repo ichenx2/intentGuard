@@ -639,6 +639,10 @@ def verify(request: VerifyRequest) -> VerificationResponse:
         if request.verification_id is None:
             return _verify_human_first_layer(request)
         return _verify_human_claim_layer(request)
+    if request.agent_type is not None:
+        import agent_engine  # 第二幕 Agent 規則引擎（延遲載入避免循環匯入）
+
+        return agent_engine.verify_payment(request)
     return _verify_agent(request)
 
 

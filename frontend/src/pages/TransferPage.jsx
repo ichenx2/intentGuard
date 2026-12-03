@@ -7,7 +7,7 @@ import { HomeScreen, TransferScreen, ConfirmScreen, SuccessScreen } from '../com
 import { ContextSheet, ResultSheet } from '../components/bank/GuardSheet.jsx'
 import Notification from '../components/bank/Notification.jsx'
 import TransferExplainer from '../components/TransferExplainer.jsx'
-import { SCENARIOS, parseChannel } from '../components/bank/scenarios.js'
+import { SCENARIOS, parseChannel, INITIAL_BALANCE, NON_DESIGNATED_LIMIT, isDesignated } from '../components/bank/scenarios.js'
 
 const USER_ID = 'lin_xiaomei'
 const EMPTY_FORM = { account: '', name: '', amount: '', memo: '', scenario: 'scenario_2', caller: undefined }
@@ -15,7 +15,7 @@ const EMPTY_FORM = { account: '', name: '', amount: '', memo: '', scenario: 'sce
 export default function TransferPage({ mode = 'theater', showHints = false }) {
   const [screen, setScreen] = useState('home') // home | transfer | confirm | success
   const [form, setForm] = useState(EMPTY_FORM)
-  const [picked, setPicked] = useState('')
+  const [picked, setPicked] = useState(mode === 'theater' ? 'investment' : '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [first, setFirst] = useState(null) // 第一層回應（含 trace，供 9.4 幕後面板使用）
@@ -28,13 +28,24 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
   const [userAction, setUserAction] = useState(null) // 使用者最終決定（final_decision trace 步驟）
   const [pickedPurpose, setPickedPurpose] = useState(null) // 使用者在第二層選的目的 key
   const [claimText, setClaimText] = useState(null) // 使用者所選說法的 option_text
-  const [callEnded, setCallEnded] = useState(false) // 進入冷靜期後動態島顯示「通話已結束」
+  const [callEnded, setCallEnded] = useState(false) // 進入冷靜期後系統通話列顯示「通話已結束」
   const [ctxSnap, setCtxSnap] = useState(null) // 保留第二層回應，畫面關閉 sheet 後面板仍可顯示
 
   const [noticeOpen, setNoticeOpen] = useState(false) // 通知是否展開全文
   const [noticeGone, setNoticeGone] = useState(false) // 通知已收起
   const [clipboard, setClipboard] = useState('') // 使用者複製的帳號
   const [clipAsked, setClipAsked] = useState(false) // 剪貼簿提示已處理（帶入或不用）
+  // 示範帳務：成功轉出後扣減餘額、非約定轉帳剩餘額度，並加入最近交易（重置 Demo 時頁面重新掛載而恢復）
+  const [balance, setBalance] = useState(INITIAL_BALANCE)
+  const [limitLeft, setLimitLeft] = useState(NON_DESIGNATED_LIMIT)
+  const [recentNew, setRecentNew] = useState([])
+  function recordTransfer() {
+    const amt = Number(form.amount)
+    if (!Number.isFinite(amt) || amt <= 0) return
+    setBalance((b) => b - amt)
+    if (!isDesignated(form.account)) setLimitLeft((l) => l - amt)
+    setRecentNew((r) => [{ name: form.name || form.account, date: '12/05', amount: amt, memo: form.memo || '轉帳' }, ...r])
+  }
   const logCall = (method, path, status) => setCalls((c) => [...c, { method, path, status }])
 
   const scenario = SCENARIOS.find((s) => s.key === picked)
@@ -105,6 +116,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
   }
 
   function succeed(id) {
+    recordTransfer()
     setSerial(`TX20261205${String(id).padStart(6, '0')}`)
     setContext(null)
     setResult(null)
@@ -155,7 +167,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
       <SplitLayout
         left={
           <BankPhone callEnded={callEnded} channel={scenario && screen !== 'success' && (mode === 'theater' || screen !== 'home') ? parseChannel(scenario.channel) : null}>
-            {screen === 'home' && <HomeScreen onTransfer={() => setScreen('transfer')} />}
+            {screen === 'home' && <HomeScreen balance={balance} recentNew={recentNew} onTransfer={() => setScreen('transfer')} />}
             {mode === 'theater' && screen === 'home' && scenario?.notice && !noticeGone && (
               <Notification
                 key={scenario.key}
@@ -170,7 +182,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
               />
             )}
             {screen === 'transfer' && (
-              <TransferScreen form={form} setForm={setForm} onBack={goHome} onNext={() => setScreen('confirm')} />
+              <TransferScreen balance={balance} form={form} setForm={setForm} onBack={goHome} onNext={() => setScreen('confirm')} />
             )}
             {screen === 'transfer' && clipboard && !clipAsked && !form.account && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 px-6">
@@ -196,6 +208,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
             )}
             {screen === 'confirm' && (
               <ConfirmScreen
+                limitLeft={limitLeft}
                 form={form}
                 loading={loading}
                 error={error}
@@ -214,6 +227,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
                 onClose={goHome}
                 onCall={logCall}
                 onCooldown={() => setCallEnded(true)}
+                onExecuted={recordTransfer}
                 onFinal={(r) => setUserAction(r?.trace?.find((t) => t.step === 'final_decision') || null)}
               />}
           </BankPhone>

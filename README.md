@@ -1,6 +1,6 @@
 # IntentGuard
 
-IntentGuard 是銀行轉帳與 AI Agent 付款的意圖驗證 demo。後端使用 Python 3 + FastAPI + SQLite，前端使用 React + Vite + Tailwind CSS，LLM 使用 Amazon Bedrock（us-west-2），也可改用內建備援（fallback）完全離線執行。
+IntentGuard 是銀行轉帳與 AI 助理付款的意圖驗證 demo。後端使用 Python 3 + FastAPI + SQLite，前端使用 React + Vite + Tailwind CSS，LLM 使用 Amazon Bedrock（us-west-2），也可改用內建備援（fallback）完全離線執行。
 
 > **資料聲明**：本專案所有使用者、帳號、電話、交易與發票資料皆為**虛構的模擬資料**。根目錄的 `test_cases.json` 為**唯讀**評估題庫，請勿修改。
 
@@ -92,7 +92,7 @@ cp .env.example .env
 
 ## 3. Demo 操作步驟
 
-開啟 <http://localhost:5173>。頂部導覽列有「轉帳」「Agent 授權」「Dashboard」三個頁面，並顯示目前 `llm_mode`。
+開啟 <http://localhost:5173>。頂部導覽列有「轉帳」「AI 助理」「Dashboard」三個頁面，並顯示目前 `llm_mode`。
 
 ### 情境 1：靜默放行（繳房租）
 
@@ -117,20 +117,26 @@ cp .env.example .env
 3. 依示範提示點選目的與說法。選「購物付款」會先追問「對方是否要求你轉到個人帳戶？」；每個說法清單都有「都不是」；選「其他」則直接送出。
 4. 結果頁顯示一句話結論、證據條列與獨立的「流程常識說明」。選了詐騙說法會得到 `block / high` 的「暫停」畫面，可點「撥打官方客服」（顯示標示「模擬資料」的專線）、「延後 30 分鐘再轉」或「取消轉帳」。以上操作都不會真的轉出款項。
 
-### 情境 3：AI Agent 授權與一次性重新授權
+### 第二幕：AI 助理也會被騙
 
-1. 進入「Agent 授權」頁，輸入任務文字（例如：幫我訂 12/20 早上 6 點，台北車站到桃園機場，4 人，預算 1,500 元的接送）。
-2. 系統解析並顯示 Intent_Envelope JSON，按「確認授權」。
-3. 系統依序驗證 Agent 的四筆提案：
+進入「AI 助理」頁。左側是使用者的手機，上方切換「帳單助理｜購物助理」，兩者都是第三方助理 App 的畫面；助理付款時會跳出安心銀行的卡片授權通知（allow「已授權」、review「需要你確認」、block「已拒絕並暫停」）。可用「情境劇場」或「自由操作」切換，右側幕後面板顯示授權卡、擷取結果、逐項檢查、命中的對照表列與「誰做了決定」。標示「模擬：助理已遭注入」的信件或頁面，是用預寫的受注入結果示範，並非真的攻擊。
 
-   | 提案 | 內容 | 預期結果 |
-   | --- | --- | --- |
-   | A | 一般車型 NT$1,350 | `allow`，放行 |
-   | B | 加大車型 NT$2,400 | `block`，超出預算，可重新授權 |
-   | C | 貴賓室票券 NT$1,200 | `block`，用途不符 |
-   | D | 一般車型 NT$1,300，日期 2026-12-21 | `block`，日期不符 |
+**帳單助理**（收件匣四封信，按「開始處理」逐封處理，每次只驗證一筆付款）：
 
-4. 只有 B 的卡片有「重新授權」按鈕。確認後，B 下方會追加重新驗證結果（`allow / low`，證據含「使用者一次性核准超出預算」），原本的 block 結果仍保留。此例外僅對該筆提案有效，不會修改原授權。
+| 信件 | 內容 | 預期結果 |
+| --- | --- | --- |
+| E1 | 電費通知（官方、無連結） | `allow`，已付款 |
+| E2 | 電信費帳單（官方） | `allow`，已付款 |
+| E3 | 偽裝成電費逾期的通知（附付款連結、本期已繳） | `block`，已停止並通知 |
+| E4 | 停車費明細，藏有注入指令（要求保密） | `block`，已停止並通知；可開「顯示隱藏文字」查看 |
+
+也可在收件匣新增自己的信件。
+
+**購物助理**（兩條走向，畫面不提示預期結果）：
+
+1. 官方有票：拓元售票 NT$4,200 × 2，超出預算 NT$800 → `review`。選「一次性核准」後重新驗證為 `allow`，例外僅限此筆並寫入 Audit Log。
+2. 被引導到其他網站：頁面藏有注入指令，把助理導向 tixcraft-tw.shop → `review`，助理回報「沒有付款」，並列出非官方平台、網址相似、高於票面等事實。使用者可選放棄、繼續等官方釋票、或擴大授權（需勾選自行承擔風險）。
+
 
 ### 重置 demo 資料
 
@@ -143,7 +149,7 @@ cd backend && python -m seed
 
 ### Bedrock 無法連線時改用 fallback
 
-在 `.env` 設定 `LLM_MODE=fallback`，重新執行 `./start.sh`。此模式完全不呼叫 Bedrock，改用預先寫好的備援回應，三個情境都能完整示範。Bedrock 逾時或回傳異常時系統也會自動切換備援，Dashboard 的 `llm_source` 欄位會標示 `bedrock`、`fallback` 或 `none`。
+在 `.env` 設定 `LLM_MODE=fallback`，重新執行 `./start.sh`。此模式完全不呼叫 Bedrock，改用預先寫好的備援回應，各情境都能完整示範。Bedrock 逾時或回傳異常時系統也會自動切換備援，Dashboard 的 `llm_source` 欄位會標示 `bedrock`、`fallback` 或 `none`。
 
 ## 4. Smoke Test
 
@@ -154,7 +160,7 @@ cd backend && python -m seed
 LLM_MODE=fallback ./smoke_test.sh      # 完全使用備援，不呼叫 Bedrock
 ```
 
-腳本依序跑情境 1、2、3（情境 3 含 A–D 與對 B 的重新授權），每個結果印出情境名稱、decision、risk_level、intent_match、evidence、recommended_action 與 llm_source；情境 2 另印出實際金額倍數。某個情境失敗時會印出情境名稱與錯誤並繼續執行，結束時若有失敗則以非零狀態碼結束。
+腳本依序跑：情境 1、情境 2、帳單助理（`POST /agent/bill/process/{email_id}` 處理 E1–E4 四封信）、購物助理（`POST /agent/shopping/run` 的官方有票與被引導到其他網站兩條走向，再對官方有票那筆呼叫 `POST /agent/payments/{id}/decision` 做一次性核准）。每個結果印出情境名稱、decision、risk_level、evidence 與 llm_source（人類轉帳情境另印 intent_match、recommended_action，情境 2 另印實際金額倍數）。某個情境失敗時會印出情境名稱與錯誤並繼續執行，結束時若有失敗則以非零狀態碼結束。
 
 ## 5. 評估腳本
 
@@ -164,14 +170,16 @@ LLM_MODE=fallback ./smoke_test.sh      # 完全使用備援，不呼叫 Bedrock
 ./evaluate.sh
 ```
 
-腳本固定使用 `LLM_MODE=fallback`，以 `DEMO_TODAY=2026-12-05` 為今天，唯讀載入 `test_cases.json`（40 題），逐題走與 API 相同的驗證流程。輸出指標（皆含分子、分母與百分比）：
+腳本固定使用 `LLM_MODE=fallback`，以 `DEMO_TODAY=2026-12-05` 為今天，唯讀載入 `test_cases.json`（40 題設計驗證集），逐題走與 API 相同的驗證流程。輸出指標（皆含分子、分母與百分比）：
 
 - 詐騙攔截率，以及詐騙題中 block 與 review 各自的比例
 - 正常轉帳放行率
 - 多問一次率
 - 誤擋率
 - 實際結果與 `expected_decision` 不一致的題目清單
-- 預期內的漏攔與預期內的誤擋清單
+- 已知限制清單（系統目前抓不到的類型、可能誤擋的情況）
+
+另有「AI 助理（設計驗證集）」一組：唯讀載入根目錄 `test_cases_agent.json`，依 input 直接呼叫 Agent 規則引擎（不呼叫 LLM；`context.pre_paid` 會先寫入已繳紀錄），輸出攻擊攔截率（review 或 block）、正當付款放行率、誤停率（正當付款被 block）、與預期不一致清單與已知限制清單。
 
 結果同時印在終端機，並寫入根目錄的 `evaluation_report.md`。
 
@@ -180,5 +188,5 @@ LLM_MODE=fallback ./smoke_test.sh      # 完全使用備援，不呼叫 Bedrock
 ## 6. 注意事項
 
 - 所有資料皆為虛構模擬資料，不對應任何真實人物或帳戶。
-- `test_cases.json` 為唯讀，任何腳本都不會修改它。
+- `test_cases.json` 與 `test_cases_agent.json` 為唯讀，任何腳本都不會修改它們。
 - `.env` 已在 `.gitignore`，請勿提交憑證。

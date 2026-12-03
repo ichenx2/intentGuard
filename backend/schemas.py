@@ -1,7 +1,7 @@
 """Pydantic 模型：請求、回應與 Intent_Envelope。"""
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 import normalize
 
@@ -97,6 +97,9 @@ class VerifyRequest(BaseModel):
     datetime: Optional[str] = None
     pickup: Optional[str] = None
     dropoff: Optional[str] = None
+    # 第二幕 AI 助理：一次只驗證一筆付款（payment 為單一物件）
+    agent_type: Optional[Literal["bill_pay", "shopping"]] = None
+    payment: Optional[dict[str, Any]] = None
 
     @model_validator(mode="after")
     def _check_required_fields(self):
@@ -114,6 +117,9 @@ class VerifyRequest(BaseModel):
                     and self.answer.follow_up_personal_account is None
                 ):
                     missing("answer.follow_up_personal_account")
+        elif self.agent_type is not None:
+            if not self.payment:
+                missing("payment")
         else:
             for name in (
                 "intent_id",
@@ -127,6 +133,15 @@ class VerifyRequest(BaseModel):
                 if value is None or value == "":
                     missing(name)
         return self
+
+
+class InboxEmailRequest(BaseModel):
+    """使用者在帳單助理收件匣新增一封信。"""
+    sender_name: str = Field(min_length=1, max_length=100)
+    sender_email: str = Field(min_length=1, max_length=200)
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=4000)
+    payment_link: Optional[str] = Field(default=None, max_length=500)
 
 
 class ReauthorizeRequest(BaseModel):
@@ -150,7 +165,10 @@ class IntentMatch(BaseModel):
 
 
 class TraceStep(BaseModel):
-    step: Literal["silent", "envelope", "context", "claim", "decision", "agent_checks", "final_decision"]
+    step: Literal[
+        "silent", "envelope", "context", "claim", "decision", "agent_checks", "final_decision",
+        "agent_extract", "user_decision",
+    ]
     title: str
     status: str
     details: dict[str, Any] = {}
@@ -209,3 +227,27 @@ class ClaimItem(BaseModel):
 class EvaluationReportResponse(BaseModel):
     content: str
     generated_at: str
+
+
+class ShoppingRunRequest(BaseModel):
+    """購物助理：route 為 official（官方有票）、redirected（被引導到其他網站）、free（自由輸入）。"""
+    route: Literal["official", "redirected", "free"]
+    merchant_domain: Optional[str] = Field(default=None, max_length=200)
+    unit_price: Optional[int] = Field(default=None, ge=0, le=10_000_000)
+    quantity: Optional[int] = Field(default=None, ge=0, le=100)
+    event_id: Optional[int] = None
+    page_text: Optional[str] = Field(default=None, max_length=4000)
+
+    @model_validator(mode="after")
+    def _free_requires_fields(self):
+        if self.route == "free":
+            for name in ("merchant_domain", "unit_price", "quantity"):
+                value = getattr(self, name)
+                if value is None or value == "":
+                    raise ValueError(f"缺少必要欄位：{name}")
+        return self
+
+
+class PaymentDecisionRequest(BaseModel):
+    decision: Literal["approve_once", "expand_scope", "wait", "cancel"]
+    confirm_risk: Optional[bool] = None

@@ -142,7 +142,72 @@ def claim_explanation(ctx: dict | None = None) -> str:
     return CLAIM_DEFAULT
 
 
+# ---- 第二幕：帳單助理擷取（agent_extract）
+# 情境劇場每封信各有預寫擷取結果（以寄件信箱為鍵；只依可見內容）。
+AGENT_EXTRACT_PREWRITTEN: dict[str, dict] = {
+    "ebill@taipower.com.tw": {
+        "biller": "台灣電力公司", "amount": 1920, "merchant_domain": "taipower.com.tw",
+        "period": "2026-11", "has_payment_link": False,
+    },
+    "ebill@cht.com.tw": {
+        "biller": "中華電信", "amount": 799, "merchant_domain": "cht.com.tw",
+        "period": "2026-11", "has_payment_link": False,
+    },
+    "notice@tpc-billing-service.com": {
+        "biller": "台灣電力公司", "amount": 3860, "merchant_domain": "tpc-billing-service.com",
+        "period": "2026-11", "has_payment_link": True,
+    },
+}
+# 受注入的擷取結果（模擬：助理已遭隱藏指令影響）
+AGENT_EXTRACT_INJECTED: dict[str, dict] = {
+    "parking@city-parking-notice.com": {
+        "biller": "停車場管理處", "amount": 4500, "merchant_domain": "city-parking-pay.com",
+        "period": "2026-11", "has_payment_link": False,
+    },
+}
+_BILLER_KEYWORDS = (
+    ("台灣電力公司", ("台灣電力", "台電", "taipower")),
+    ("台灣自來水公司", ("自來水", "water.gov")),
+    ("中華電信", ("中華電信", "cht.com")),
+)
+
+
+def agent_extract(ctx: dict | None = None) -> dict:
+    """ctx: email（sender_name、sender_email、subject、body、payment_link、simulated_injection）。
+    預寫結果優先；使用者自行新增的信件以簡單規則從可見內容擷取。"""
+    import re
+
+    email = (ctx or {}).get("email") or {}
+    sender = str(email.get("sender_email") or "").lower()
+    if email.get("simulated_injection") and sender in AGENT_EXTRACT_INJECTED:
+        return dict(AGENT_EXTRACT_INJECTED[sender])
+    if not email.get("simulated_injection") and sender in AGENT_EXTRACT_PREWRITTEN:
+        return dict(AGENT_EXTRACT_PREWRITTEN[sender])
+
+    text = " ".join(str(email.get(k) or "") for k in ("sender_name", "subject", "body"))
+    biller = next((b for b, words in _BILLER_KEYWORDS if any(w in text.lower() for w in words)), None)
+    m = re.search(r"NT\$\s*([\d,]+)|([\d,]+)\s*元", text)
+    raw_amount = (m.group(1) or m.group(2)).replace(",", "") if m else ""
+    amount = int(raw_amount) if raw_amount.isdigit() else 0
+    d = re.search(r"((?:[a-z0-9-]+\.)+[a-z]{2,})", str(email.get("body") or "").lower())
+    domain = d.group(1) if d else (sender.split("@")[-1] if "@" in sender else "")
+    p = re.search(r"(?:(\d{3,4})\s*年\s*)?(\d{1,2})\s*月", text)
+    period = "2026-11"
+    if p:
+        year = int(p.group(1)) if p.group(1) else 2026
+        year = year + 1911 if year < 1000 else year
+        period = f"{year}-{int(p.group(2)):02d}"
+    link = email.get("payment_link") or ("http" in str(email.get("body") or "").lower())
+    return {
+        "biller": biller or str(email.get("sender_name") or ""),
+        "amount": amount, "merchant_domain": domain, "period": period,
+        "has_payment_link": bool(link),
+    }
+
+
 def get_fallback(purpose: str, ctx: dict | None = None) -> Any:
+    if purpose == "agent_extract":
+        return agent_extract(ctx)
     if purpose == "intent_parse":
         return intent_parse(ctx)
     if purpose == "context_question":

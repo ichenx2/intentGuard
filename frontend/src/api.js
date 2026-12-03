@@ -67,8 +67,15 @@ export const api = {
   verifications: () => get('/verifications'),
   action: (id, action, extra = {}) => post(`/verification/${id}/action`, { action, ...extra }),
   hotlines: () => get('/hotlines'),
-  proposals: (intentId) =>
-    get(intentId != null ? `/agent/proposals?intent_id=${encodeURIComponent(intentId)}` : '/agent/proposals'),
+  inbox: () => get('/agent/inbox'),
+  addInboxEmail: (email) => post('/agent/inbox', email),
+  processBill: (emailId) => post(`/agent/bill/process/${emailId}`),
+  shoppingRun: (payload) => post('/agent/shopping/run', payload),
+  paymentDecision: (verificationId, decision, confirmRisk) =>
+    post(
+      `/agent/payments/${verificationId}/decision`,
+      confirmRisk === undefined ? { decision } : { decision, confirm_risk: confirmRisk },
+    ),
   resetDemo: () => post('/demo/reset'),
   evaluationReport: () => get('/evaluation/report'),
   evaluationSummary: () => get('/evaluation/summary'),

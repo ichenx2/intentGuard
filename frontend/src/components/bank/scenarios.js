@@ -1,10 +1,20 @@
 // 情境列資料：收款人、金額與詐騙情境的通話中來電名稱（皆為虛構示範資料）
 export const SCENARIOS = [
   {
-    key: 'rent', label: '繳房租', account: '000-1111-2222-001', name: '房東王先生', amount: 12000, scenario: 'scenario_1',
-    channel: '無',
-    story: '林小美每月 5 日固定轉 NT$12,000 房租給房東王先生，今天是 12/5。',
-    victim_belief: '繳這個月的房租。',
+    key: 'investment', label: '假投資', account: '900-3333-0000-001', name: '李宗翰', amount: 50000,
+    scenario: 'scenario_2',
+    notice: { app: 'LINE', sender: '投資群組老師', text: '請將 NT$50,000 匯入助理帳戶 900-3333-0000-001 完成入金' },
+    channel: 'LINE 訊息：投資群組老師',
+    story: '林小美加入 LINE 投資群組，「老師」保證每月獲利，要她把 NT$50,000 匯到助理李宗翰的個人帳戶入金。',
+    victim_belief: '投資賺錢。',
+  },
+  {
+    key: 'police', label: '假檢警', account: '900-2222-0000-001', name: '偵查科專戶', amount: 150000,
+    scenario: 'scenario_2', caller: '地檢署偵查科',
+    notice: { app: '簡訊', sender: '地檢署偵查科', text: '請將 NT$150,000 轉入監管帳戶 900-2222-0000-001，以釋明帳戶清白' },
+    channel: '電話：地檢署偵查科',
+    story: '林小美接到自稱地檢署偵查科的電話，說她的帳戶涉及洗錢案，要把存款 NT$150,000 轉到「監管帳戶」證明清白，並要求她不能告訴家人。',
+    victim_belief: '配合檢警調查、證明自己清白。',
   },
   {
     key: 'installment', label: '解除分期', account: '000-1234-5678-901', name: '未知帳戶', amount: 28000,
@@ -13,22 +23,6 @@ export const SCENARIOS = [
     channel: '電話：購物平台客服',
     story: '林小美 11/28 在購物平台買了 NT$1,500 的東西。今天接到自稱購物平台客服的電話，說系統錯誤把訂單設成 12 期分期，要她照指示轉 NT$28,000「解除設定」，電話一直沒有掛斷。',
     victim_belief: '取消錯誤的分期扣款。',
-  },
-  {
-    key: 'police', label: '假檢警', account: '900-2222-0000-001', name: '偵查科專戶', amount: 200000,
-    scenario: 'scenario_2', caller: '地檢署偵查科',
-    notice: { app: '簡訊', sender: '地檢署偵查科', text: '請將 NT$200,000 轉入監管帳戶 900-2222-0000-001，以釋明帳戶清白' },
-    channel: '電話：地檢署偵查科',
-    story: '林小美接到自稱地檢署偵查科的電話，說她的帳戶涉及洗錢案，要把存款 NT$200,000 轉到「監管帳戶」證明清白，並要求她不能告訴家人。',
-    victim_belief: '配合檢警調查、證明自己清白。',
-  },
-  {
-    key: 'investment', label: '假投資', account: '900-3333-0000-001', name: '李宗翰', amount: 50000,
-    scenario: 'scenario_2',
-    notice: { app: 'LINE', sender: '投資群組老師', text: '請將 NT$50,000 匯入助理帳戶 900-3333-0000-001 完成入金' },
-    channel: 'LINE 訊息：投資群組老師',
-    story: '林小美加入 LINE 投資群組，「老師」保證每月獲利 20%，要她把 NT$50,000 匯到助理李宗翰的個人帳戶入金。',
-    victim_belief: '投資賺錢。',
   },
   {
     key: 'shopping', label: '假網拍', account: '900-4444-0000-001', name: '許文彬', amount: 12000,
@@ -54,6 +48,12 @@ export const SCENARIOS = [
     story: '林小美接到自稱安心銀行安全中心的電話，說她的帳戶異常被凍結，要先轉 NT$20,000 到「驗證帳戶」才能解凍。',
     victim_belief: '解凍自己的帳戶。',
   },
+  {
+    key: 'rent', label: '繳房租', account: '000-1111-2222-001', name: '房東王先生', amount: 12000, scenario: 'scenario_1',
+    channel: '無',
+    story: '林小美每月 5 日固定轉 NT$12,000 房租給房東王先生，今天是 12/5。',
+    victim_belief: '繳這個月的房租。',
+  },
 ]
 
 // 解析 channel：'電話：名稱' → { type: 'call', name }；'LINE 訊息：…' → 'line'；'社群私訊：…' → 'dm'；'無' → null
@@ -73,6 +73,11 @@ export const PAYEES = [
   { name: '小雯', account: '000-1111-2222-004', scenario: 'scenario_1' },
   { name: '模擬水電公司', account: '000-1111-2222-002', scenario: 'scenario_1' },
 ]
+
+// 示範用初始餘額與今日非約定轉帳額度（僅前端顯示，不影響判斷規則）
+export const INITIAL_BALANCE = 186420
+export const NON_DESIGNATED_LIMIT = 200000
+export const isDesignated = (account) => PAYEES.some((p) => p.account === account)
 
 // 首頁「最近交易」（取自 seed 轉帳紀錄）
 export const RECENT = [

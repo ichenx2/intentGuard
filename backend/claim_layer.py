@@ -26,6 +26,8 @@ def list_claims(conn: sqlite3.Connection, purpose: Optional[str] = None) -> list
     if purpose:
         sql += " WHERE purpose = ?"
         params = (purpose,)
+    else:
+        sql += " WHERE purpose != 'agent'"  # 第二幕 Agent 規則不列入人類說法清單
     sql += " ORDER BY sort_order, claim_key"
     return [dict(r) for r in conn.execute(sql, params)]
 

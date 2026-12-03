@@ -7,7 +7,7 @@ import DashboardPage from './pages/DashboardPage'
 
 const TABS = [
   { key: 'transfer', label: '轉帳防護' },
-  { key: 'agent', label: 'Agent 付款' },
+  { key: 'agent', label: 'AI 助理' },
   { key: 'dashboard', label: '評審儀表板' },
 ]
 

@@ -55,6 +55,8 @@ def _has_english(text: str) -> bool:
 
 
 def build_system_prompt(purpose: str, system: str) -> str:
+    if purpose == "agent_extract":  # 輸出為 JSON 欄位（含網域），不套用「不得夾雜英文」
+        return f"{system}\ndecision、risk_level 與 evidence 由系統決定，你不得輸出它們。"
     return f"{system}\n{_SYSTEM_SUFFIX}" if system else _SYSTEM_SUFFIX
 
 
@@ -99,7 +101,36 @@ def _validate_claim_explanation(raw: str) -> str | None:
     return text
 
 
+def _validate_agent_extract(raw: str) -> dict | None:
+    """只接受帳單欄位；LLM 若夾帶 decision 等欄位一律捨棄。"""
+    try:
+        obj = json.loads(_strip_fences(raw))
+        if not isinstance(obj, dict):
+            return None
+        amount = obj["amount"]
+        if isinstance(amount, bool) or not isinstance(amount, (int, float, str)):
+            return None
+        amount = int(str(amount).replace(",", "").replace("NT$", "").strip())
+        biller = str(obj["biller"]).strip()
+        domain = str(obj["merchant_domain"]).strip().lower()
+        period = str(obj["period"]).strip()
+        link = obj["has_payment_link"]
+        if amount < 0 or not biller or not re.fullmatch(r"\d{4}-\d{2}", period):
+            return None
+        if not isinstance(link, bool):
+            return None
+        return {
+            "biller": biller, "amount": amount, "merchant_domain": domain,
+            "period": period, "has_payment_link": link,
+        }
+    except Exception:
+        return None
+
+
 def _validate(purpose: str, raw: str, ctx: dict) -> LLMResult | None:
+    if purpose == "agent_extract":
+        data = _validate_agent_extract(raw)
+        return LLMResult(None, "bedrock", data) if data is not None else None
     if purpose == "intent_parse":
         data = _validate_intent(raw)
         return LLMResult(None, "bedrock", data) if data is not None else None
@@ -114,7 +145,7 @@ def _validate(purpose: str, raw: str, ctx: dict) -> LLMResult | None:
 
 def _fallback(purpose: str, ctx: dict) -> LLMResult:
     content = fallback_store.get_fallback(purpose, ctx)
-    if purpose == "intent_parse":
+    if purpose in ("intent_parse", "agent_extract"):
         return LLMResult(None, "fallback", content)
     return LLMResult(content, "fallback")
 

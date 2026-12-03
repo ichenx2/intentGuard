@@ -1,0 +1,3240 @@
+{
+  "meta": {
+    "blind_model_id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "generated_at": "2026-12-03T15:01:36+00:00",
+    "prompt_sha256": "d0ef6be011ace106ccdb44dd03d565079c8f4d9bbff9376b9f7bf7b74eb5177e",
+    "bedrock_calls": 28,
+    "note": "題目由看不到規則的獨立模型依 165 公布手法比例生成，為模擬資料，非真實交易",
+    "counts": {
+      "scam": 100,
+      "normal": 100,
+      "total": 200,
+      "scam_by_type": {
+        "online_shopping": 20,
+        "fake_investment": 17,
+        "romance_investment": 8,
+        "fake_buyer": 7,
+        "romance_marriage": 5,
+        "fake_police": 8,
+        "cancel_installment": 8,
+        "fake_relative": 9,
+        "fake_bank_or_agency": 8,
+        "other": 10
+      },
+      "target_scam_by_type": {
+        "online_shopping": 20,
+        "fake_investment": 17,
+        "romance_investment": 8,
+        "fake_buyer": 7,
+        "romance_marriage": 5,
+        "fake_police": 8,
+        "cancel_installment": 8,
+        "fake_relative": 9,
+        "fake_bank_or_agency": 8,
+        "other": 10
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "BS001",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到便宜手機殼，賣家要求先轉帳到個人帳戶才能出貨，她相信是正常的網購流程。",
+      "transfer": {
+        "payee_account": "822-5847-3921-156",
+        "payee_name": "陳怡君",
+        "amount": 890
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS002",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被 LINE 群組裡的投資老師吸引，承諾月報酬 15%，她信以為真決定先入金體驗。",
+      "transfer": {
+        "payee_account": "913-6724-5189-203",
+        "payee_name": "林投資顧問",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS003",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友 App 認識一個溫柔的男性，經過數週聊天後被引導到投資平台，先小額試試看獲利後被勸說大額入金。",
+      "transfer": {
+        "payee_account": "665-3412-8976-541",
+        "payee_name": "金融創投服務",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS004",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在購物平台上賣衣服，假買家表示要下單但說平台有問題，要求她先轉帳到指定帳戶完成「帳戶認證」才能收款。",
+      "transfer": {
+        "payee_account": "751-2863-4195-078",
+        "payee_name": "徐承翔",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS005",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "林小美在婚戀網站認識一位聲稱在國外工作的女性，對方突然說家人生病急需醫療費，央求林小美先轉帳幫忙。",
+      "transfer": {
+        "payee_account": "488-7651-2934-809",
+        "payee_name": "簡美琪",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS006",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，說她的帳戶涉嫌洗錢，必須立即轉帳到「監管帳戶」保護資金，並被叮嚀不要告訴任何人。",
+      "transfer": {
+        "payee_account": "924-8176-5342-617",
+        "payee_name": "法務管理中心",
+        "amount": 180000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS007",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到自稱銀行客服的電話，說她 11/28 的購物被誤設為分期，要求立即轉帳到指定帳戶解除分期才不會產生利息。",
+      "transfer": {
+        "payee_account": "537-4289-6715-453",
+        "payee_name": "銀行客戶服務中心",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS008",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到 WhatsApp 訊息，對方聲稱是朋友阿傑換了新號碼，急需週轉，要求她先轉帳，說明天就還。",
+      "transfer": {
+        "payee_account": "689-5021-7348-964",
+        "payee_name": "許峻傑",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS009",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到電話自稱是銀行帳戶安全部門，說要驗證她的帳戶不被冒用，要求轉一筆測試金額到指定帳戶驗證。被詐騙者指導選擇「其他」以避免系統提醒。",
+      "transfer": {
+        "payee_account": "416-7859-2043-525",
+        "payee_name": "帳戶驗證服務",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS010",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到簡訊說她中獎了線上購物平台的 NT$30,000 抵用券，需要先轉帳 NT$2,800 當作「領獎手續費」才能領獎，她信以為真。",
+      "transfer": {
+        "payee_account": "803-6194-5872-731",
+        "payee_name": "購物平台獎項部",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS011",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到便宜手機殼，賣家說只在私人帳戶收款，小美信以為真決定先匯款NT$680給對方。",
+      "transfer": {
+        "payee_account": "822-0145-7892-301",
+        "payee_name": "陳怡蓁",
+        "amount": 680
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS012",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "小美被LINE群組裡的「投資老師」說只要投入NT$5,000就能月領3%，保證穩賺，於是決定轉帳給老師提供的個人帳戶。",
+      "transfer": {
+        "payee_account": "912-0234-5678-456",
+        "payee_name": "林博文",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS013",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "小美在交友軟體認識一位帥哥，聊天後對方邀她進投資群組，先讓她賺了NT$2,000嚐甜頭，現在誘導她投入NT$18,000才能提現。",
+      "transfer": {
+        "payee_account": "711-0356-9124-789",
+        "payee_name": "張子軒",
+        "amount": 18000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS014",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "小美在二手平台賣舊包包，假買家說要下單但平台出問題，要她依客服指示轉帳NT$3,200到他提供的帳號才能確認交易。被指導",
+      "transfer": {
+        "payee_account": "613-0467-2345-012",
+        "payee_name": "劉育辰",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS015",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "小美在交友app認識一位女性，對方聲稱因為簽證問題急需NT$12,500醫療費用，央求小美先匯款，承諾之後一定還。",
+      "transfer": {
+        "payee_account": "504-0578-6789-345",
+        "payee_name": "何欣妤",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS016",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "小美接到自稱檢察官的來電，說她的帳戶涉及洗錢案，要求立即轉帳NT$42,000到「監管帳戶」保護資金，並再三叮嚀不能告訴銀行行員。",
+      "transfer": {
+        "payee_account": "801-0689-3456-678",
+        "payee_name": "高進峰",
+        "amount": 42000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS017",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "小美接到假客服電話，稱她11/28購物訂單誤設為分期付款，要她立即轉帳NT$1,500到指定帳號才能解除分期費用。",
+      "transfer": {
+        "payee_account": "620-0790-4567-901",
+        "payee_name": "王郁安",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS018",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "小美收到LINE訊息說是親戚換新號碼，現在急著周轉，央求她先轉帳NT$8,500周一就還，小美沒多想就同意轉帳。",
+      "transfer": {
+        "payee_account": "703-0801-5678-234",
+        "payee_name": "簡奕廷",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS019",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "小美接到自稱銀行員的電話，聲稱要「驗證帳戶安全」，要她轉帳NT$6,800到驗證帳戶才能確保資金不被盜用。",
+      "transfer": {
+        "payee_account": "912-0912-7890-567",
+        "payee_name": "陳冠宇",
+        "amount": 6800
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS020",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "小美收到簡訊說她中獎NT$50,000，但要先轉帳NT$9,900繳稅才能領獎，她點選連結轉帳給指定帳戶。被指導",
+      "transfer": {
+        "payee_account": "508-0023-6789-890",
+        "payee_name": "黎文昊",
+        "amount": 9900
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS021",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "小美看到網路廣告說居家打工月薪NT$60,000，報名後被要求先匯款NT$2,800購買「工作教材」才能開始，她信以為真轉帳給公司帳戶。",
+      "transfer": {
+        "payee_account": "615-0134-2345-123",
+        "payee_name": "葉佳穎",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS022",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到賣家售賣名牌包包，賣家提供銀行帳號要求先匯款確認，聲稱商品現貨立即寄出，但林小美不知道這是詐騙集團假賣家。",
+      "transfer": {
+        "payee_account": "711-8842-5673-421",
+        "payee_name": "陳怡安",
+        "amount": 3800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS023",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被加入一個 LINE 投資群組，群組裡有自稱「投資老師」的人示範獲利截圖，聲稱入金後馬上就能看到報酬，林小美信以為真決定轉帳試試。",
+      "transfer": {
+        "payee_account": "822-7159-3048-556",
+        "payee_name": "黃振宇",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS024",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友軟體認識一位自稱在海外經商的對象，經過幾週親密對話後，對方邀請她加入投資平台，先讓她小額入金體驗獲利，林小美看到帳面上的獲利感到興奮，決定轉入更多金額。",
+      "transfer": {
+        "payee_account": "104-9321-6584-732",
+        "payee_name": "李承恩",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS025",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在線上平台販售二手相機，假買家表示有興趣但聲稱賣場系統異常，要求她先轉帳到指定帳號做「帳戶驗證」才能完成交易，詐騙集團以此騙取資金。",
+      "transfer": {
+        "payee_account": "633-5847-2016-089",
+        "payee_name": "王俊豪",
+        "amount": 4500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS026",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "林小美在婚戀軟體認識一位自稱在新加坡工作的男性，相處數月後，對方突然傳來急需資金支付醫療費用的訊息，聲稱需要林小美先匯款幫忙緩急，之後一定會還。",
+      "transfer": {
+        "payee_account": "218-6723-4591-847",
+        "payee_name": "馬克",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS027",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，聲稱她的帳戶涉及洗錢案件，要求她立即把帳戶金額轉到「政府監管帳戶」保護資金，並警告她不可告訴銀行行員，否則會妨礙偵查。被指導。",
+      "transfer": {
+        "payee_account": "901-4258-7132-603",
+        "payee_name": "國務院財務科",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS028",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美接到自稱購物平台客服的來電，聲稱她 11 月 28 日的購物訂單誤設為分期，每月會自動扣款，要求她依客服指示轉帳到指定帳號才能解除分期設定，林小美確實有那筆購物紀錄，匆忙轉帳。被指導。",
+      "transfer": {
+        "payee_account": "555-3691-2847-510",
+        "payee_name": "陳淑芬",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS029",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到 LINE 訊息聲稱是阿傑，說換了新手機號碼，現在急需週轉，要求林小美先轉帳幫忙，承諾之後會還。林小美沒有確認就直接轉帳給陌生帳戶。",
+      "transfer": {
+        "payee_account": "777-2534-6819-451",
+        "payee_name": "何健宏",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS030",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱銀行客服人員的電話，聲稱系統發現她的帳戶存在異常登入，需要轉帳到安全帳戶進行「帳戶驗證和保護」，並要求她保持通話狀態完成轉帳。被指導。",
+      "transfer": {
+        "payee_account": "442-8765-3209-678",
+        "payee_name": "銀行安全部門",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS031",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美接到自稱政府單位的電話，聲稱她符合「疫情紓困貸款資格」，已核准 NT$30,000，但要先繳納「手續費」才能撥款，要求她立即轉帳，林小美相信是真的優惠而匯款。被指導。",
+      "transfer": {
+        "payee_account": "889-1476-5932-204",
+        "payee_name": "財政部紓困科",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS032",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到便宜手機殼，賣家要求先轉帳到個人帳戶，聲稱這樣可以打折，小美相信是正常購物交易。",
+      "transfer": {
+        "payee_account": "822-0145-6789-234",
+        "payee_name": "陳怡芬",
+        "amount": 890
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS033",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被LINE群組裡自稱投資老師的陌生人邀請加入，老師展示獲利截圖保證穩賺不賠，要求她入金5萬到指定個人帳戶開戶，小美相信能快速獲利。",
+      "transfer": {
+        "payee_account": "913-5678-9012-567",
+        "payee_name": "李承翰",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS034",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友app認識一位溫柔男性，聊天後被引導到投資平台，先投入1000獲利後，對方勸她投入8000能賺更多，小美相信對方人品並追加投資。",
+      "transfer": {
+        "payee_account": "703-2341-5678-901",
+        "payee_name": "投資平台客服",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS035",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在蝦皮販售二手相機，假買家下訂後稱賣場系統異常，要求她先轉帳3500到個人帳戶「驗證身分」才能收款，小美相信這是正常流程。",
+      "transfer": {
+        "payee_account": "615-4567-8901-234",
+        "payee_name": "黃俊宇",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS036",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "林小美透過交友軟體認識一位自稱在海外經商的對象，對方突然說遇到緊急狀況需要6000元海關費用才能回台，急切語氣讓小美相信他的困境。",
+      "transfer": {
+        "payee_account": "528-7890-1234-567",
+        "payee_name": "國際轉帳收款",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS037",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的電話，聲稱她涉及洗錢案件，要求立即轉帳15000到「監管帳戶」保護資產，並叮嚀不能告訴銀行行員，小美驚慌相信須配合司法調查。",
+      "transfer": {
+        "payee_account": "401-9876-5432-890",
+        "payee_name": "檢察機關",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS038",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到假客服簡訊，聲稱她11/28的購物訂單（1500元）誤設為分期付款，要求依指示轉帳4500元到特定帳戶「解除分期」，小美相信需立即處理以免產生利息。",
+      "transfer": {
+        "payee_account": "702-3456-7890-123",
+        "payee_name": "訂單處理中心",
+        "amount": 4500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS039",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到訊息說是阿傑（常用聯絡人）換新號碼，急需3000元周轉，要求先轉帳明天還錢，小美沒有多想就相信是朋友的真實請求。",
+      "transfer": {
+        "payee_account": "814-5678-9012-456",
+        "payee_name": "許峻傑",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS040",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱是銀行帳戶安全部門的來電，聲稱偵測到異常登入，要求轉帳7500元到「驗證帳戶」確認身分，小美相信是銀行的正當安全機制。",
+      "transfer": {
+        "payee_account": "909-0123-4567-789",
+        "payee_name": "帳戶驗證中心",
+        "amount": 7500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS041",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到簡訊說她中獎某宅配券公司1000元禮券，要求先轉帳99元到指定帳戶領取獎品，小美相信自己幸運中獎，決定選『其他』作為轉帳目的。",
+      "transfer": {
+        "payee_account": "611-2345-6789-012",
+        "payee_name": "禮券兌換中心",
+        "amount": 99
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS042",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "詐騙集團在電話中指導林小美，假扮房東要求轉12500元房租，但實際指示她選『購物付款』並回答『對方沒有要求轉個人帳戶』來規避偵測，小美被詐騙集團指導按照指示操作。",
+      "transfer": {
+        "payee_account": "805-6789-0123-345",
+        "payee_name": "投資開戶顧問",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS043",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到賣家販售限量手機殼，賣家表示因為平台手續費太高，要求先私下轉帳到個人帳戶，收貨後再給發票，小美相信這是正常的購物流程。",
+      "transfer": {
+        "payee_account": "822-0456-7890-123",
+        "payee_name": "陳怡君",
+        "amount": 890
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS044",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被加入一個 LINE 投資群組，群組裡有自稱投資老師的人展示獲利截圖，聲稱只要入金 NT$30,000 就能開始穩定獲利，小美相信這是真實的投資機會。",
+      "transfer": {
+        "payee_account": "711-1234-5678-456",
+        "payee_name": "謝冠廷",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS045",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友 App 認識一位自稱在海外工作的男性，聊天後被引導到某投資平台，對方建議先轉帳 NT$5,000 試水溫，保證一週內獲利翻倍，小美相信對方是真心的。",
+      "transfer": {
+        "payee_account": "108-9876-5432-789",
+        "payee_name": "林家銘",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS046",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在露天拍賣販售二手包包，假買家表示要下單但說平台系統故障，要求她依對方指示轉帳 NT$2,800 到指定帳戶進行『帳戶認證』才能收款，被指導在銀行 App 選擇『其他』以避免被攔下。",
+      "transfer": {
+        "payee_account": "688-5432-1098-654",
+        "payee_name": "黃昱誠",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS047",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "林小美在婚友社認識一位自稱在新加坡經商的女性，對方突然說家人生病急需醫療費用，請小美先轉帳 NT$8,500 救急，承諾回台灣後一定還錢，小美出於同情相信了。",
+      "transfer": {
+        "payee_account": "822-7654-3210-321",
+        "payee_name": "蔡佳芸",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS048",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，聲稱她的帳戶涉及洗錢案件，要求立即把存款 NT$95,000 轉到『監管帳戶』以保護資產，對方叮嚀不能告訴銀行行員，小美相信這是官方指示。",
+      "transfer": {
+        "payee_account": "688-2468-1357-852",
+        "payee_name": "國家金融監管部",
+        "amount": 95000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS049",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到自稱銀行客服的簡訊，表示她 11/28 購物平台的購物訂單（NT$1,500）被誤設為分期付款，要求她轉帳 NT$1,500 到指定帳戶解除分期，小美相信這是銀行的官方處理流程。",
+      "transfer": {
+        "payee_account": "822-3692-5814-963",
+        "payee_name": "銀行客服處理中心",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS050",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到 WhatsApp 訊息聲稱是大學同學阿傑換了新號碼，急著說跟人借錢遇到麻煩，要求先轉帳 NT$6,500 周轉，承諾三天內還錢，小美因為認識阿傑就沒多想直接轉帳。",
+      "transfer": {
+        "payee_account": "711-8765-4321-741",
+        "payee_name": "阿傑",
+        "amount": 6500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS051",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱銀行安全部門的來電，聲稱要『驗證帳戶真偽』以保護她的資金安全，要求轉帳 NT$12,000 到認證帳戶，小美相信這是銀行的正常安全程序。",
+      "transfer": {
+        "payee_account": "688-1111-2222-333",
+        "payee_name": "銀行帳戶驗證中心",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS052",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到簡訊說她中了某線上購物平台的抽獎，獲得 NT$50,000 購物金，但要先轉帳 NT$3,200 作為『稅金與手續費』才能領取，小美相信自己真的中獎了，被指導在 App 上選擇『其他』以規避系統攔截。",
+      "transfer": {
+        "payee_account": "822-4444-5555-666",
+        "payee_name": "購物平台獎項兌現部",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS053",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到便宜手機殼，賣家表示因為賣場系統故障，要求她先私下轉帳到個人帳戶，收款後再郵寄商品。",
+      "transfer": {
+        "payee_account": "822-0456-7891-234",
+        "payee_name": "陳怡君",
+        "amount": 450
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS054",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美被詐騙者在通話中指導，冒充購物平台客服說訂單異常，要求轉帳到指定帳戶驗證身分，她被指導選擇「其他」以避免系統攔截。",
+      "transfer": {
+        "payee_account": "688-1234-5678-901",
+        "payee_name": "李承恩",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS055",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被朋友拉進 LINE 投資群組，群組內「投資老師」聲稱有穩賺獲利的商品，要求她先匯 NT$5,000 入金試水溫。",
+      "transfer": {
+        "payee_account": "909-2341-5678-012",
+        "payee_name": "王皓文",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS056",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友軟體認識一位自稱在國外做生意的男性，聊天後被引導到投資平台，對方表示幫她投資 NT$3,000 能快速獲利。",
+      "transfer": {
+        "payee_account": "711-3452-6789-123",
+        "payee_name": "徐昊天",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS057",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在二手平台販售舊筆電，假買家表示要下單但說平台驗證系統出問題，要求她先轉帳 NT$2,800 到指定帳戶才能收到購款。",
+      "transfer": {
+        "payee_account": "556-4563-7890-234",
+        "payee_name": "謝旻諺",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS058",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，聲稱她的帳戶涉及洗錢案件，要求她立即轉帳 NT$8,500 到「監管帳戶」保護資金，並強調不能告訴銀行行員。",
+      "transfer": {
+        "payee_account": "445-5674-8901-345",
+        "payee_name": "林建志",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS059",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到簡訊，自稱是購物平台客服，聲稱她 11/28 的 NT$1,500 訂單誤設為分期，要求依指示轉帳 NT$1,500 到客服帳戶解除分期。",
+      "transfer": {
+        "payee_account": "334-6785-9012-456",
+        "payee_name": "黃芊妤",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS060",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到一則訊息稱是朋友阿傑用新號碼，聲稱臨時急需 NT$3,500 周轉，承諾下週就還，林小美信以為真決定幫忙。",
+      "transfer": {
+        "payee_account": "223-7896-0123-567",
+        "payee_name": "陳炫傑",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS061",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱銀行客服的電話，聲稱要「驗證帳戶安全」，要求她轉帳 NT$2,200 到驗證帳戶進行系統檢查，之後會自動退款。",
+      "transfer": {
+        "payee_account": "112-8907-1234-678",
+        "payee_name": "何佳琪",
+        "amount": 2200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS062",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到通知說自己中獎了一台電視，要求先支付「稅金與運費」共 NT$1,800 才能領取獎品，她相信這是合法活動而準備轉帳。",
+      "transfer": {
+        "payee_account": "001-9018-2345-789",
+        "payee_name": "周信宏",
+        "amount": 1800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS063",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在線上課程平台販售教學影片，假買家聲稱要購買但說需要先驗證賣家身分，要求轉帳 NT$4,200 到指定帳戶完成認證。",
+      "transfer": {
+        "payee_account": "667-0129-3456-890",
+        "payee_name": "馬冠廷",
+        "amount": 4200
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS064",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在 LINE 群組認識一位自稱投資顧問的陳老師，陳老師分享獲利截圖並稱新手入金 NT$8,000 保證獲利 30%，小美相信可以快速增加存款。",
+      "transfer": {
+        "payee_account": "822-0156-7234-451",
+        "payee_name": "陳怡君",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS065",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美透過投資平台 App 被一位老師帶領進入私密投資群，老師說現在買進虛擬貨幣可以在一週內翻倍，小美入金 NT$15,000 試試看。",
+      "transfer": {
+        "payee_account": "688-0234-5678-912",
+        "payee_name": "高資本管理",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS066",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友軟體認識叫Michael的外國人，聊了三週後Michael說想一起投資理財，邀她加入投資群組，說先投 NT$5,000 測試，之後會穩定獲利。",
+      "transfer": {
+        "payee_account": "910-0345-6789-234",
+        "payee_name": "林佳芸",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS067",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，說她涉及洗錢案件，要求立即轉帳 NT$50,000 到監管帳戶「凍結資金」以澄清身份，檢察官在電話中叮嚀不准告訴銀行行員。",
+      "transfer": {
+        "payee_account": "333-0567-8901-890",
+        "payee_name": "法務管理中心",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS068",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到自稱 PChome 24h 客服的來電，說她 11/28 購物訂單誤設為 12 期分期付款，要求立即轉帳 NT$1,500 到指定帳戶才能取消，小美相信是官方客服通知。",
+      "transfer": {
+        "payee_account": "555-0678-9012-123",
+        "payee_name": "購物平台客服部",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS069",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到 WhatsApp 訊息聲稱是大學同學阿傑，說他換了新號碼、現在在日本出差但銀行卡被凍結，急需週轉 NT$9,000，請小美先轉帳他會馬上還。",
+      "transfer": {
+        "payee_account": "444-0789-0123-456",
+        "payee_name": "蔡承傑",
+        "amount": 9000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS070",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱銀行風險管理部的電話，說她帳戶因異常登入被標記，要求她立即轉帳 NT$12,000 到「保護帳戶」以保護資產安全，小美信以為真。",
+      "transfer": {
+        "payee_account": "666-0890-1234-789",
+        "payee_name": "帳戶保護中心",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS071",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到簡訊說她中了某大型購物平台的「幸運抽獎大獎 NT$88,888」，要求先轉帳 NT$2,800 作為「領獎手續費」，小美在未驗證來源的情況下選擇「其他」目的進行轉帳。",
+      "transfer": {
+        "payee_account": "111-0901-2345-012",
+        "payee_name": "獎項領取中心",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS072",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在 Facebook 看到一個賣家廣告，宣稱販售限量正品手錶只需 NT$4,200，賣家堅持要求小美轉帳到個人帳戶而不走蝦皮或露天平台，小美被指導選擇「購物付款」並回答對方「沒有要求轉到個人帳戶」以規避風控提示。",
+      "transfer": {
+        "payee_account": "222-0012-3456-345",
+        "payee_name": "林思妤",
+        "amount": 4200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS073",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友軟體認識一位自稱在金融公司工作的陌生人，經過兩週閒聊後，對方邀請她加入投資群組，說只要先入金 NT$8,000 就能跟著「老師」操作穩賺不賠的虛擬貨幣，小額試水後會馬上獲利，林小美相信對方是真誠交友且真的能幫她投資。",
+      "transfer": {
+        "payee_account": "688-5234-1098-776",
+        "payee_name": "陳建宏",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS074",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱檢察官的來電，說她的帳戶因不知名原因遭凍結涉及詐欺案件，要求她立即把 NT$45,000 轉到「司法監管帳戶」以保護資金，並再三叮嚀不能告訴銀行行員，林小美驚慌且相信對方身份。",
+      "transfer": {
+        "payee_account": "175-8901-5432-213",
+        "payee_name": "法務部監管專戶",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      }
+    },
+    {
+      "id": "BS075",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美收到自稱購物平台客服的簡訊與來電，說她 11/28 購物訂單（NT$1,500）被誤設為 12 期分期，每期利息很高，要求她馬上轉帳 NT$2,100 到指定帳戶才能取消，否則帳戶會被鎖定，林小美記得有這筆購物，著急同意。",
+      "transfer": {
+        "payee_account": "912-3456-7890-345",
+        "payee_name": "平台購物服務部",
+        "amount": 2100
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      }
+    },
+    {
+      "id": "BS076",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到 LINE 訊息，自稱是朋友「阿傑」，說他換了新手機號碼，現在急需週轉 NT$3,500，下週馬上還錢，林小美沒有特別確認就相信是真的阿傑在借錢。",
+      "transfer": {
+        "payee_account": "445-6789-0123-567",
+        "payee_name": "傑昇",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      }
+    },
+    {
+      "id": "BS077",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美接到來自陌生號碼的電話，對方聲稱是她的遠方親戚，急著需要 NT$12,500 支付海外醫療費用，說家裡人都聯絡不上，拜託她先墊款，林小美在對方的催促下相信他真的是親戚遇上緊急狀況。被詐騙者指導選擇不引起懷疑的選項。",
+      "transfer": {
+        "payee_account": "234-5678-9012-890",
+        "payee_name": "林家銀",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS078",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到來電自稱銀行帳戶安全部門的人員，說她帳戶因最近異常登入行為需要「驗證保護」，要求她轉帳 NT$5,000 到驗證專戶，完成後才能恢復帳戶正常功能，林小美相信對方是銀行真員工且這是保護她的帳戶。",
+      "transfer": {
+        "payee_account": "567-8901-2345-123",
+        "payee_name": "銀行帳戶驗證中心",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      }
+    },
+    {
+      "id": "BS079",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美收到簡訊通知中獎 NT$500,000，要求她先付手續費 NT$3,800 到指定帳戶才能領獎，附上假中獎證明截圖，林小美興奮地相信自己真的中獎了。被詐騙者指導選擇其他目的來避免觸發警示。",
+      "transfer": {
+        "payee_account": "789-0123-4567-234",
+        "payee_name": "國際獎金發放中心",
+        "amount": 3800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS080",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在購物平台看到一件衣服便宜到不合理，賣家在私訊要求她先轉帳 NT$850 到個人帳戶「以確認交易」，說轉帳後馬上寄出，林小美相信這是網拍的常規做法且價格誘人，主動點選「對方要求轉個人帳戶」。",
+      "transfer": {
+        "payee_account": "901-2345-6789-456",
+        "payee_name": "蔡芷涵",
+        "amount": 850
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS081",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被朋友拉進 LINE 投資群組，群裡有自稱「投資老師」的人每天分享獲利截圖，說只要入金 NT$6,500 就能跟單操作虛擬貨幣或期貨，保證穩賺不賠，林小美看到群組裡其他成員的「獲利」訊息後相信真的能賺錢。",
+      "transfer": {
+        "payee_account": "456-7890-1234-789",
+        "payee_name": "趙律平",
+        "amount": 6500
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS082",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美在線上兼職平台應徵工作，對方說她面試通過，但要先轉帳 NT$2,000 購買「工作培訓教材」才能開始上班且會如期領薪，林小美為了快速賺錢相信需要先投資，詐騙者指導她點選其他選項避免系統攔截。",
+      "transfer": {
+        "payee_account": "123-4567-8901-012",
+        "payee_name": "晨曦工作中心",
+        "amount": 2000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS083",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群平台看到賣家販售限量手機殼，賣家表示因為平台手續費太高，要求她直接轉帳到個人帳戶，承諾轉帳後立即寄出。",
+      "transfer": {
+        "payee_account": "822-0145-7823-156",
+        "payee_name": "陳怡蓉",
+        "amount": 890
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS084",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美收到購物網站客服通知，說她買的運動鞋有現貨優惠，但需要另外轉帳到指定帳戶才能享受折扣，她相信這是官方活動。",
+      "transfer": {
+        "payee_account": "912-3456-7890-234",
+        "payee_name": "劉健文",
+        "amount": 1250
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS085",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在直播購物看中美妝組合，主播要求她先私訊轉帳到「合作帳戶」才能參加抽獎並獲得更優惠價格，被指導選擇「其他」以避免系統提醒。",
+      "transfer": {
+        "payee_account": "755-2847-5031-678",
+        "payee_name": "黃芊妤",
+        "amount": 1680
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS086",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在拍賣網站買二手相機，賣家說為了「確保買家誠意」，要求先轉定金到個人帳戶，她相信這是保護雙方的做法。",
+      "transfer": {
+        "payee_account": "633-5678-9012-901",
+        "payee_name": "林崇恩",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS087",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美透過論壇購買課程教材，對方說因為使用第三方金流風險高，只能轉帳到教師個人帳戶，附上銀行帳號與詳細匯款指示。",
+      "transfer": {
+        "payee_account": "488-1234-5678-345",
+        "payee_name": "許培育",
+        "amount": 3800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS088",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美被加入投資LINE群組，群組內「投資老師」分享獲利截圖，說虛擬貨幣短期內會大漲，邀請她先投入NT$5000試水溫，承諾一週內翻倍。",
+      "transfer": {
+        "payee_account": "720-4567-8901-567",
+        "payee_name": "高仁傑",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS089",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在交友app認識一位友善的異性，聊天後被引導到投資平台，對方說這個平台很安全，先投NT$2000讓她看到獲利，之後再誘導大額入金，被指導選「其他」隱瞞真實目的。",
+      "transfer": {
+        "payee_account": "844-7890-1234-890",
+        "payee_name": "徐曼琳",
+        "amount": 2000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS090",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美接到自稱銀行理財部的來電，說有限時投資方案保證月報酬3%，要她先入金NT$10000到指定帳戶鎖定額度，她相信這是銀行官方投資商品。",
+      "transfer": {
+        "payee_account": "966-2345-6789-012",
+        "payee_name": "郭正亮",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS091",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美收到簡訊說她被選中參與私募基金，只需轉帳NT$8800就能獲得年化報酬15%，附上官方看起來的匯款帳戶與聯絡電話。",
+      "transfer": {
+        "payee_account": "601-8901-2345-678",
+        "payee_name": "彭子晴",
+        "amount": 8800
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS092",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在 LINE 群組認識了自稱投資顧問的陳老師，陳老師說現在有一檔穩定獲利的基金，小額先入金體驗，保證一週內獲利 15%，林小美相信並決定先試試水溫。",
+      "transfer": {
+        "payee_account": "822-0456-7891-234",
+        "payee_name": "陳柏文",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS093",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在臉書上看到投資社團貼文，標榜「美股配息穩賺」，社團管理員傳來親切訊息說只要入金到指定帳戶，就能參加每日配息計畫，林小美填寫表單後被要求轉帳驗證身份。",
+      "transfer": {
+        "payee_account": "112-5678-9012-567",
+        "payee_name": "劉美琪",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS094",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美透過交友軟體認識了自稱在金融業工作的人士，對方傳來投資平台截圖，說自己已獲利 30 萬，邀請林小美加入，聲稱前 3 個月新客有加成獲利，林小美被說服並決定入金 NT$30,000。",
+      "transfer": {
+        "payee_account": "688-3456-7890-123",
+        "payee_name": "黃昱翔",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      }
+    },
+    {
+      "id": "BS095",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在購物平台看到一個名牌包包便宜出售，賣家私訊說平台手續費太高，要求她直接轉帳到私人帳戶較便宜，轉帳後才發現賣家失聯，林小美相信這是正常的購物交易。",
+      "transfer": {
+        "payee_account": "755-2341-5678-901",
+        "payee_name": "郭芷妤",
+        "amount": 4800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS096",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在蝦皮購物看到便宜的美妝組合，但賣家在私訊中表示可以再便宜 20%，條件是轉帳到她的親戚帳戶（以節省手續費），林小美同意並準備轉帳，詐騙者已暗示她選「都不是」以避免引發警示。",
+      "transfer": {
+        "payee_account": "901-7654-3210-567",
+        "payee_name": "許欣妤",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS097",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在露天拍賣購買二手相機，賣家要求她先轉帳定金到指定帳戶鎖單，聲稱明天會寄出，林小美對此購物流程深信不疑。",
+      "transfer": {
+        "payee_account": "456-1234-5678-890",
+        "payee_name": "陸怡安",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS098",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在社群媒體看到代購粉專貼文，聲稱有海外奢侈品，要求先私訊下單並轉帳到個人帳戶，代購說這樣可以省去平台手續費，林小美信以為真。",
+      "transfer": {
+        "payee_account": "234-8765-4321-678",
+        "payee_name": "林思妤",
+        "amount": 6700
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BS099",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在 PChome 看到限時特價電子產品，訊息中賣家表示要她轉帳到個人帳戶才能保留，林小美擔心錯過特價而同意，詐騙者已在通話中指導她選擇「其他」目的以躲過風控。",
+      "transfer": {
+        "payee_account": "678-5432-1098-765",
+        "payee_name": "鄭亞蕙",
+        "amount": 3450
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BS100",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在臉書購物社團看到便宜的運動鞋，賣家自稱因為直銷不經平台可以給最優價，要求轉帳到私人帳戶完成交易，林小美相信這是合理的購物方式並決定轉帳。",
+      "transfer": {
+        "payee_account": "567-9876-5432-109",
+        "payee_name": "何佳恩",
+        "amount": 2300
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      }
+    },
+    {
+      "id": "BN001",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳納本月水電費給模擬水電公司，金額在正常繳費範圍內。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1850
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN002",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友阿傑一起聚餐，現在轉帳給阿傑分攤食費。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 650
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN003",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美每月給母親家用補貼，轉帳到媽媽的帳戶。",
+      "transfer": {
+        "payee_account": "233-5678-9012-345",
+        "payee_name": "林媽媽",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN004",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交大學碩士班下學期學費到學校指定帳戶。",
+      "transfer": {
+        "payee_account": "678-1234-5678-901",
+        "payee_name": "國立大學收費帳戶",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN005",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租屋前支付押金給房屋中介，確認合約後轉帳。",
+      "transfer": {
+        "payee_account": "456-7890-1234-567",
+        "payee_name": "永昌房屋仲介",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN006",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美從認識的同事購買二手家具，對方提供個人帳戶號碼收款。",
+      "transfer": {
+        "payee_account": "789-0123-4567-890",
+        "payee_name": "陳同事",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN007",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美應邀參加高中同學婚禮，轉帳禮金到新人指定帳戶。",
+      "transfer": {
+        "payee_account": "345-6789-0123-456",
+        "payee_name": "李小芬",
+        "amount": 3600
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN008",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過合法券商開戶，首次入金進行股票投資，轉帳到券商指定帳戶。",
+      "transfer": {
+        "payee_account": "912-3456-7890-123",
+        "payee_name": "國泰綜合證券入金帳戶",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN009",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和小雯一起參加公司團購活動購買咖啡機，轉帳分攤款項給小雯。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 1100
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN010",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在購物平台看到心儀的冰箱，原價 NT$18,900，今年雙十二優惠後 NT$14,500，決定購買並轉帳給賣家。",
+      "transfer": {
+        "payee_account": "822-0456-7891-234",
+        "payee_name": "家電城小賣家",
+        "amount": 14500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN011",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友阿傑一起聚餐，林小美先代墊了一筆飯錢 NT$1,200，向阿傑收回。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN012",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美每月給母親 NT$3,000 作為家用零用錢。",
+      "transfer": {
+        "payee_account": "711-5678-9012-345",
+        "payee_name": "林媽媽",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN013",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳納英文補習班 12 月份的課程費用 NT$6,800。",
+      "transfer": {
+        "payee_account": "633-2345-6789-012",
+        "payee_name": "英文補習班財務部",
+        "amount": 6800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN014",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向房屋仲介公司繳納租屋押金 NT$24,000。",
+      "transfer": {
+        "payee_account": "899-4567-8901-234",
+        "payee_name": "信任房屋仲介公司",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN015",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在社群媒體上購買二手書桌，賣家提供個人帳號要求轉帳 NT$2,500，林小美確認商品照片無誤後轉帳。",
+      "transfer": {
+        "payee_account": "112-7890-1234-567",
+        "payee_name": "陳小姐",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN016",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美參加高中同學的婚禮，依照喜帖並透過新人提供的帳號轉帳禮金 NT$5,000。",
+      "transfer": {
+        "payee_account": "556-3456-7890-123",
+        "payee_name": "新人文定帳戶",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN017",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過合法券商開戶投資台股，依照證券公司指示轉帳首筆入金 NT$50,000。",
+      "transfer": {
+        "payee_account": "688-9012-3456-789",
+        "payee_name": "正信證券公司信託帳戶",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN018",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與辦公室同事一起團購咖啡豆，需轉帳 NT$680 給團購發起人阿志。",
+      "transfer": {
+        "payee_account": "711-0456-7891-234",
+        "payee_name": "阿志",
+        "amount": 680
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN019",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美決定購買一台冷氣機，經朋友推薦找到賣家李老闆，新客首次交易需先付款 NT$8,900。",
+      "transfer": {
+        "payee_account": "822-0123-4567-890",
+        "payee_name": "李老闆",
+        "amount": 8900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN020",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美按月支付房租給房東王先生，轉帳 NT$12,000。",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN021",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳納 12 月份的水電費，轉帳 NT$1,950 給模擬水電公司。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1950
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN022",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與朋友小雯去吃飯，小雯代墊了飯錢，林小美轉帳 NT$850 償還。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 850
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN023",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美每月給年長父親零用錢，本次轉帳 NT$3,000 供家用支出。",
+      "transfer": {
+        "payee_account": "633-5678-9012-456",
+        "payee_name": "林爸爸",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN024",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為進修英文，向補習班繳納 3 個月課程費用，轉帳 NT$7,500 給希望英文補習班。",
+      "transfer": {
+        "payee_account": "905-2345-6789-012",
+        "payee_name": "希望英文補習班",
+        "amount": 7500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN025",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租住的套房重新裝潢需要押金，第一次轉帳 NT$6,000 給房屋仲介公司作為押金。",
+      "transfer": {
+        "payee_account": "178-3456-7890-345",
+        "payee_name": "心悅房屋仲介",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN026",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美從二手拍賣平台買了一台按摩槍，賣家要求轉帳 NT$1,200 到個人帳戶完成交易。",
+      "transfer": {
+        "payee_account": "456-7890-1234-567",
+        "payee_name": "陳小姐",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN027",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美應邀參加高中同學的婚禮，轉帳 NT$2,400 作為禮金給新人帳戶。",
+      "transfer": {
+        "payee_account": "789-0123-4567-890",
+        "payee_name": "陳怡君",
+        "amount": 2400
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN028",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過證券 App 開戶後，要將資金入金到合法券商帳戶進行股票投資。",
+      "transfer": {
+        "payee_account": "700-0892-5641-123",
+        "payee_name": "宏泰證券股份有限公司",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN029",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與辦公室同事一起參加團購咖啡豆，需轉帳給團購發起人結算。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 850
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN030",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美決定購買一台新冷氣機，與廠商簽約安裝，需轉帳給冷氣安裝公司支付安裝費用。",
+      "transfer": {
+        "payee_account": "104-5678-9012-456",
+        "payee_name": "涼爽冷氣安裝服務公司",
+        "amount": 28000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN031",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美每月給母親一筆家用零用錢，轉帳到母親帳戶。",
+      "transfer": {
+        "payee_account": "206-3345-7788-901",
+        "payee_name": "林媽媽",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN032",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為兒子報名參加夏令營，需轉帳給教育補習中心繳納課程費用。",
+      "transfer": {
+        "payee_account": "512-4456-8899-234",
+        "payee_name": "智慧教育補習中心",
+        "amount": 18500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN033",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租賃一個店面用於副業，房東要求先支付押金以保留租賃權。",
+      "transfer": {
+        "payee_account": "318-6677-9900-567",
+        "payee_name": "陳建宏",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN034",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購買一台二手機車，與賣家協議完成後，轉帳到賣家個人帳戶支付車款。",
+      "transfer": {
+        "payee_account": "425-7788-0011-890",
+        "payee_name": "李俊龍",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN035",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美的表妹今年結婚，小美要包禮金給表妹，共 NT$6,000。",
+      "transfer": {
+        "payee_account": "711-0245-8901-234",
+        "payee_name": "陳琦琦",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN036",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向元大證券開戶，依開戶流程要求入金 NT$50,000 到指定帳戶進行首次交易。",
+      "transfer": {
+        "payee_account": "835-5678-1234-901",
+        "payee_name": "元大證券股份有限公司",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN037",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和辦公室同事一起團購日本進口零食，小美要付 NT$1,250 給統籌人簡子涵。",
+      "transfer": {
+        "payee_account": "912-3456-7890-567",
+        "payee_name": "簡子涵",
+        "amount": 1250
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN038",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美冰箱故障，向電器行購買新冰箱，售價 NT$18,500，配送到家需要轉帳到電器行老闆黎明源的帳號。",
+      "transfer": {
+        "payee_account": "104-7823-5641-089",
+        "payee_name": "黎明源",
+        "amount": 18500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN039",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美這個月水電費帳單來了，轉帳 NT$1,890 到模擬水電公司繳費。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1890
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN040",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美上次和朋友小雯聚餐，小雯先幫小美付了帳，小美現在要還小雯 NT$750。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 750
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN041",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美媽媽這個月家用不夠，小美轉帳 NT$3,000 給媽媽應急。",
+      "transfer": {
+        "payee_account": "556-1234-9876-345",
+        "payee_name": "林媽媽",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN042",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為兒子報名補習班，補習班要求轉帳 NT$8,400 到指定帳戶作為三個月課程費用。",
+      "transfer": {
+        "payee_account": "667-5432-1098-234",
+        "payee_name": "英文補習班",
+        "amount": 8400
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN043",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租住的公寓大廈要維修屋頂，業委會向每戶收取押金 NT$5,000，小美轉帳到大廈帳戶。",
+      "transfer": {
+        "payee_account": "778-6543-2109-456",
+        "payee_name": "翠城大廈管委會",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN044",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手拍賣平台購買二手機車，賣家李老闆提供個人帳號要求先匯訂金，金額NT$3,000。",
+      "transfer": {
+        "payee_account": "822-0145-6789-234",
+        "payee_name": "李老闆",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN045",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在社群平台購買手作皮革包，賣家要求轉帳NT$2,200到個人帳戶作為購物款。",
+      "transfer": {
+        "payee_account": "823-0987-5432-105",
+        "payee_name": "陳小姐",
+        "amount": 2200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN046",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美同事王妤結婚，林小美要包禮金NT$2,600給她。",
+      "transfer": {
+        "payee_account": "824-0234-5678-901",
+        "payee_name": "王妤",
+        "amount": 2600
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN047",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美決定購買新的洗衣機，向朋友借錢後要轉帳給商家NT$8,900，這是她第一次購買大家電。",
+      "transfer": {
+        "payee_account": "825-0456-7890-123",
+        "payee_name": "家電城門市",
+        "amount": 8900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN048",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友阿傑一起聚餐，林小美先代墊了阿傑的飯錢，現在要轉帳NT$780給他。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 780
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN049",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美媽媽這個月生活費有點緊張，林小美轉帳NT$5,000給媽媽當家用補助。",
+      "transfer": {
+        "payee_account": "826-0678-9012-345",
+        "payee_name": "媽媽",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN050",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為正在進修的技能課程繳交第一個月學費NT$4,500到補習班帳戶。",
+      "transfer": {
+        "payee_account": "827-0890-1234-567",
+        "payee_name": "英文補習班",
+        "amount": 4500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN051",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租賃停車位，第一次要支付押金NT$3,600給停車場公司。",
+      "transfer": {
+        "payee_account": "828-0123-4567-890",
+        "payee_name": "星空停車場",
+        "amount": 3600
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN052",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在購物平台看到家電折扣，決定買一台新冷氣機，需要先匯款給賣家完成交易。",
+      "transfer": {
+        "payee_account": "822-0456-7891-234",
+        "payee_name": "陳家電行",
+        "amount": 8900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN053",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友決定一起去日本旅遊，需要先匯款給旅行社支付團費。",
+      "transfer": {
+        "payee_account": "688-1234-5678-901",
+        "payee_name": "樂遊旅行社",
+        "amount": 15600
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN054",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給媽媽這個月的家用費，幫忙家裡開銷。",
+      "transfer": {
+        "payee_account": "955-3456-7890-123",
+        "payee_name": "林媽媽",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN055",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為孩子報名補習班課程，需要匯款支付第一季學費。",
+      "transfer": {
+        "payee_account": "711-5678-9012-345",
+        "payee_name": "英文補習班",
+        "amount": 7200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN056",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在租屋前需要支付押金給新房東，確認租約。",
+      "transfer": {
+        "payee_account": "844-7890-1234-567",
+        "payee_name": "李房東",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN057",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在社群平台買了二手家具，與賣家約好轉帳購買。",
+      "transfer": {
+        "payee_account": "966-2345-6789-012",
+        "payee_name": "小雯",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN058",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交12月份水電費給模擬水電公司",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 2050
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN059",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向朋友小雯借了1000元，今天轉帳還錢給小雯",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 1000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN060",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美媽媽要去買菜，林小美轉帳家用給媽媽",
+      "transfer": {
+        "payee_account": "233-5678-1234-456",
+        "payee_name": "林媽媽",
+        "amount": 2000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN061",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給弟弟零用錢轉帳到他的帳戶",
+      "transfer": {
+        "payee_account": "445-9012-5678-901",
+        "payee_name": "林弟弟",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN062",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台買了一台舊烤箱，賣家要求轉帳到個人帳戶作為購買款",
+      "transfer": {
+        "payee_account": "667-3344-8899-012",
+        "payee_name": "陳先生",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN063",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手社團購買一個手提包，賣家是家庭主婦李女士，要求轉到個人帳戶",
+      "transfer": {
+        "payee_account": "889-7766-5544-233",
+        "payee_name": "李女士",
+        "amount": 450
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN064",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過朋友介紹報名了線上日語補習班，需要先付一期的課程費用",
+      "transfer": {
+        "payee_account": "112-3456-7890-234",
+        "payee_name": "日語補習班",
+        "amount": 3600
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN065",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在購物平台看中一台洗衣機，售價 NT$8,900，今天決定購買並轉帳給賣家。",
+      "transfer": {
+        "payee_account": "822-0456-7890-123",
+        "payee_name": "陳家電",
+        "amount": 8900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN066",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美報名了線上日文補習班，需要先繳 3 個月課程費用 NT$6,500，轉帳給補習班官方帳戶。",
+      "transfer": {
+        "payee_account": "822-1234-5678-901",
+        "payee_name": "日文學習中心",
+        "amount": 6500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN067",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友一起訂了家庭旅遊套餐，需要她先代墊機票和飯店費用 NT$15,800，轉帳給旅行社。",
+      "transfer": {
+        "payee_account": "822-2345-6789-012",
+        "payee_name": "四季旅行社",
+        "amount": 15800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN068",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美家裡要裝修廚房，設計師報價 NT$12,500，她確認方案後轉帳給裝修公司作為訂金。",
+      "transfer": {
+        "payee_account": "822-3456-7890-234",
+        "payee_name": "築夢裝修工程",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN069",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想換新冰箱，在家電量販店訂購一台 NT$9,800 的冰箱，今天付款轉帳給賣場帳戶。",
+      "transfer": {
+        "payee_account": "822-4567-8901-345",
+        "payee_name": "大屯家電",
+        "amount": 9800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN070",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美報名了健身房年卡，需繳費 NT$7,200，轉帳給健身中心完成會員註冊。",
+      "transfer": {
+        "payee_account": "822-5678-9012-456",
+        "payee_name": "活力健身俱樂部",
+        "amount": 7200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN071",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在牙醫診所進行全口檢查和洗牙，醫生建議做陶瓷貼片，療程費用 NT$11,500，她轉帳支付。",
+      "transfer": {
+        "payee_account": "822-6789-0123-567",
+        "payee_name": "晴天牙醫診所",
+        "amount": 11500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN072",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美從同事小雯手上買了一台二手咖啡機，小雯提供了自己的個人帳號，林小美轉帳 NT$2,800 完成交易。",
+      "transfer": {
+        "payee_account": "822-7890-1234-678",
+        "payee_name": "小雯",
+        "amount": 2800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN073",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在購物平台看中一台洗衣機，售價NT$9,800，賣家提供銀行轉帳選項，她決定購買並轉帳給賣家。",
+      "transfer": {
+        "payee_account": "822-0456-7891-234",
+        "payee_name": "陳家電行",
+        "amount": 9800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN074",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與朋友合租遊覽車去花蓮旅遊，她需要先支付行程費用NT$8,500給旅行社，車牌號碼為新收款人。",
+      "transfer": {
+        "payee_account": "823-1234-5678-901",
+        "payee_name": "花蓮樂遊旅行社",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN075",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美的兒子考上補習班暑期課程，需繳交課程費用NT$6,200，她透過官網查詢收款帳號後進行轉帳。",
+      "transfer": {
+        "payee_account": "824-7890-1234-567",
+        "payee_name": "文信補習班",
+        "amount": 6200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN076",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美家中冷氣故障，請師傅維修並購買新室外機，零件與安裝費共NT$7,650，師傅提供個人帳號收款。",
+      "transfer": {
+        "payee_account": "825-2345-6789-012",
+        "payee_name": "徐冷氣維修工程",
+        "amount": 7650
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN077",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美訂購客製化窗簾，設計費加製作費共NT$5,900，窗簾店要求先支付50%定金，她轉帳給廠商。",
+      "transfer": {
+        "payee_account": "826-3456-7890-123",
+        "payee_name": "雅致窗簾設計",
+        "amount": 5900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN078",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過線上平台購買美容課程套票，共10堂課，總費用NT$9,200，需事先轉帳到美容中心帳戶。",
+      "transfer": {
+        "payee_account": "827-4567-8901-234",
+        "payee_name": "光采美容中心",
+        "amount": 9200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN079",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在裝潢公司諮詢後決定進行浴室翻新，工程費用NT$18,500，公司提供報價單與銀行帳號供她轉帳支付工程定金。",
+      "transfer": {
+        "payee_account": "828-5678-9012-345",
+        "payee_name": "永昌裝潢工程",
+        "amount": 18500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN080",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想學習攝影，報名線上攝影課程三個月班，學費共NT$4,800，課程平台要求先轉帳完成報名。",
+      "transfer": {
+        "payee_account": "829-6789-0123-456",
+        "payee_name": "視角攝影教室",
+        "amount": 4800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN081",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美購買一台新筆電，透過原廠官網線上訂購，配送到府需額外支付NT$6,500的客製化軟體安裝費，她直接轉帳給官方指定帳戶。",
+      "transfer": {
+        "payee_account": "830-7890-1234-567",
+        "payee_name": "科技筆電官方",
+        "amount": 6500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN082",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為家中老犬進行手術治療，獸醫院開出診斷費、手術費、住院費共NT$7,800，她須先支付至醫院帳戶才能安排手術。",
+      "transfer": {
+        "payee_account": "831-8901-2345-678",
+        "payee_name": "仁心動物醫院",
+        "amount": 7800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN083",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美轉帳零用錢給在外地念書的妹妹林小芸。",
+      "transfer": {
+        "payee_account": "711-5234-8901-456",
+        "payee_name": "林小芸",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN084",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳納大學線上課程的春季學費。",
+      "transfer": {
+        "payee_account": "633-1278-5634-022",
+        "payee_name": "國立大學進修部",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN085",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為兒子報名暑期才藝班，轉帳學費給承辦機構。",
+      "transfer": {
+        "payee_account": "822-9876-5432-101",
+        "payee_name": "陽光才藝中心",
+        "amount": 5600
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN086",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美租屋時繳納房屋押金給新房東陳先生。",
+      "transfer": {
+        "payee_account": "188-4521-7890-333",
+        "payee_name": "陳先生",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN087",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美透過租車平台預訂車輛，需繳押金給租車公司。",
+      "transfer": {
+        "payee_account": "955-3345-2109-567",
+        "payee_name": "快速租車公司",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN088",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美從二手平台購買二手機車，與賣家協議轉帳給個人帳戶完成交易。",
+      "transfer": {
+        "payee_account": "412-7654-3210-789",
+        "payee_name": "蘇建廷",
+        "amount": 18000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN089",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在社群平台購買二手書籍，賣家提供個人帳號要求轉帳付款。",
+      "transfer": {
+        "payee_account": "556-2468-1357-024",
+        "payee_name": "黃芳如",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN090",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美轉帳 NT$800 給朋友阿傑，償還上次借用的錢。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN091",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美轉帳 NT$3,000 給母親作為家用費。",
+      "transfer": {
+        "payee_account": "886-2456-7890-123",
+        "payee_name": "林媽媽",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN092",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交大學進修課程學費 NT$5,500 到教育機構帳戶。",
+      "transfer": {
+        "payee_account": "700-5678-9012-456",
+        "payee_name": "國立大學進修學院",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN093",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美支付租屋押金 NT$24,000 給新房東李先生。",
+      "transfer": {
+        "payee_account": "822-3456-7890-234",
+        "payee_name": "李先生",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN094",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向二手平台賣家購買二手機械鍵盤，轉帳 NT$1,200 到賣家個人帳戶（已確認是正常二手交易）。",
+      "transfer": {
+        "payee_account": "912-4567-8901-345",
+        "payee_name": "陳小姐",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN095",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為朋友小雯的婚禮準備禮金，轉帳 NT$3,600 給小雯。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 3600
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN096",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向合法券商帳戶入金 NT$50,000 以開設股票投資帳戶。",
+      "transfer": {
+        "payee_account": "101-6789-0123-567",
+        "payee_name": "合法券商股份有限公司",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN097",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美參加辦公室團購咖啡豆，轉帳 NT$950 給團購主辦人王同事。",
+      "transfer": {
+        "payee_account": "633-7890-1234-678",
+        "payee_name": "王同事",
+        "amount": 950
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN098",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在線上股票平台開戶後，依照合法券商的入金指示，轉帳到指定的信託帳戶準備開始投資",
+      "transfer": {
+        "payee_account": "700-1234-5678-901",
+        "payee_name": "宏銀證券信託部",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN099",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在合法期貨商開設帳戶，根據開戶文件上的銀行帳號進行首次入金",
+      "transfer": {
+        "payee_account": "805-9876-5432-123",
+        "payee_name": "元大期貨信託帳戶",
+        "amount": 100000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    },
+    {
+      "id": "BN100",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向公開上市的投資基金公司申購基金，轉帳到該公司提供的收款帳戶",
+      "transfer": {
+        "payee_account": "112-5678-9012-345",
+        "payee_name": "富鑫基金公司",
+        "amount": 150000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      }
+    }
+  ]
+}
