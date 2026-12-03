@@ -177,6 +177,18 @@ def evaluation_summary() -> dict:
         raise HTTPException(status_code=404, detail="尚無評估報告，請先執行 evaluate.sh")
 
 
+@app.post("/transfer/{verification_id}/complete")
+def transfer_complete(verification_id: int) -> dict:
+    """使用者完成放行的轉帳：寫入 transfers（示範操作）。"""
+    return verification.complete_transfer(verification_id)
+
+
+@app.post("/demo/scenario/probe2/prepare")
+def demo_prepare_probe2() -> dict:
+    """布置「假投資試水溫（2）」：必要時寫入前一天 NT$5,000 的情境布置紀錄。"""
+    return seed.stage_probe2()
+
+
 @app.post("/demo/reset")
 def demo_reset() -> dict:
     seed.reset_and_seed()

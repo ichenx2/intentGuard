@@ -286,15 +286,26 @@
   - [x] 15.3 evaluate.py 與 `GET /evaluation/summary` 支援盲測集（只依 label 對照實際決策，含各手法攔截率與未攔截、被擋清單）；評估報告與儀表板分「盲測集（人）」「盲測集（AI 助理）」「設計驗證集」三組，盲測集區塊附生成方式說明
   - [x] 15.4 Checkpoint：`./evaluate.sh` 可跑完全部測試集；所有測試集檔案未被修改
 
-- [ ] 16. 第二輪：第一層風險訊號、第二幕修正、第二輪盲測（依 `docs/round2-spec.md`）
-  - [ ] 16.1 開始前先將目前的 `evaluation_report.md` 複製為 `reports/round1_report.md`（快照，之後不再修改）
-  - [ ] 16.2 第一層：新收款人定義（30 天內首次轉帳）、`payee_account_intel` 資料表（suspicious_patterns 態樣代碼，不自訂開戶天數或匯入人數門檻）與 seed、`VerifyRequest.session_signals`、四種訊號檢查與 SilentResult.signals；收款帳戶風險只用於開口詢問、不單獨 block
-  - [ ] 16.3 第二幕修正：`official_billers.never_sends_links`、新規則 `biller_in_mandate`（review）、`utility_official_merchant` 改為「冒用已登記業者」才 block（子網域比對）、AI 助理評估的帳單紀錄只來自 context.pre_paid；demo 四封信件與兩條購物路徑結果不變
-  - [ ] 16.4 前端：幕後面板第一層逐項顯示四種訊號；既有情境補上訊號；新增「假投資試水溫」兩筆情境；自由操作模式新增「模擬：轉帳時正在通話」「模擬：偵測到螢幕分享」開關
-  - [ ] 16.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 跑完；設計驗證集若結果改變，列在報告「與預期不一致」清單，不修改測試集檔案；回報改變的題目
-  - [ ] 16.6 `generate_blindset.py` 支援第二輪（`--round 2`）：新增三個觀察欄位與出題指引（規格 3.2），輸出 `test_cases_blind_v2.json`、`test_cases_agent_blind_v2.json`；第一輪檔案不得修改；執行一次並凍結，回報各類題數與 meta
-  - [ ] 16.7 evaluate.py 與儀表板：四組報告（第二輪人、第二輪 AI 助理、第一輪快照、設計驗證集）；第二輪人的報告加入訊號分布、觸發訊號、依金額攔截比例
-  - [ ] 16.8 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/round1_report.md` 未被修改
+- [x] 16. 第二輪：第一層風險訊號、第二幕修正、第二輪盲測（依 `docs/round2-spec.md`）
+  - [x] 16.1 開始前先將目前的 `evaluation_report.md` 複製為 `reports/round1_report.md`（快照，之後不再修改）
+  - [x] 16.2 第一層：新收款人定義（30 天內首次轉帳）、`payee_account_intel` 資料表（suspicious_patterns 態樣代碼，不自訂開戶天數或匯入人數門檻）與 seed、`VerifyRequest.session_signals`、四種訊號檢查與 SilentResult.signals；收款帳戶風險只用於開口詢問、不單獨 block
+  - [x] 16.3 第二幕修正：`official_billers.never_sends_links`、新規則 `biller_in_mandate`（review）、`utility_official_merchant` 改為「冒用已登記業者」才 block（子網域比對）、AI 助理評估的帳單紀錄只來自 context.pre_paid；demo 四封信件與兩條購物路徑結果不變
+  - [x] 16.4 前端：幕後面板第一層逐項顯示四種訊號；既有情境補上訊號；新增「假投資試水溫」兩筆情境；自由操作模式新增「模擬：轉帳時正在通話」「模擬：偵測到螢幕分享」開關
+  - [x] 16.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 跑完；設計驗證集若結果改變，列在報告「與預期不一致」清單，不修改測試集檔案；回報改變的題目
+  - [x] 16.6 修正「假投資試水溫」累積加碼實際不會命中的問題（目前完成轉帳不會寫入 transfers，第二筆只會因金額命中，與情境說明不符）
+    - 使用者完成轉帳（allow 直接完成、或冷靜期後「仍要轉帳」）時，後端寫入 transfers（transfer_date=DEMO_TODAY，memo 標示「示範操作」），讓累積加碼、新收款人判斷依真實紀錄運作
+    - 「假投資試水溫（2）」情境開始時，若 14 天內沒有轉給 900-8888-0000-001 的紀錄，於布置情境時寫入前一天 NT$5,000 的紀錄（標示「情境布置」），並在情境說明註明「昨天已轉 NT$5,000」；第二筆的幕後面板須顯示「累積加碼」與「金額」兩項命中
+    - 重設 demo（既有重設機制或 start.sh 重新 seed）會清除示範操作與情境布置寫入的紀錄
+    - evaluate.py 一律在重新 seed 的獨立資料庫副本上執行，不受 demo 操作紀錄影響
+    - Checkpoint：smoke_test 新增一項：先完成 probe1、再送 probe2，第二筆 escalate_reasons 含 accumulate 與 amount；`./evaluate.sh` 的設計驗證集結果不變
+  - [x] 16.7 `generate_blindset.py` 支援第二輪（`--round 2`）：新增三個觀察欄位與出題指引（規格 3.2），輸出 `test_cases_blind_v2.json`、`test_cases_agent_blind_v2.json`；第一輪檔案不得修改；執行一次並凍結，回報各類題數與 meta
+  - [x] 16.8 evaluate.py 與儀表板：四組報告（第二輪人、第二輪 AI 助理、第一輪快照、設計驗證集）；第二輪人的報告加入訊號分布、觸發訊號、依金額攔截比例
+  - [x] 16.9 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/round1_report.md` 未被修改
+
+- [ ] 17. 第三輪盲測（依 `docs/round3-spec.md`）
+  - [ ] 17.1 `generate_blindset.py` 支援 `--round 3`：沿用第二輪人的出題設定，移除收款帳戶照會相關說明與 `payee_intel` 欄位；執行一次產生並凍結 `test_cases_blind_v3.json`；第一、二輪檔案不得修改；回報各類題數、meta，以及詐騙題與正常題中 on_call、screen_sharing、prior_transfers 的出現比例
+  - [ ] 17.2 evaluate.py、evaluate_summary 與儀表板：第三輪區塊（含 Wilson 95% 信賴區間）、各輪「開口後的判斷」、照會涵蓋率情境分析、報告開頭總覽與已知限制、第二輪洩題註記
+  - [ ] 17.3 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案、`reports/round1_report.md` 未被修改；判斷規則相關檔案（silent_layer.py、rules.py、claim_layer.py、agent_engine.py、seed.py 的規則與門檻）與第二輪相同
 
 ## Notes
 

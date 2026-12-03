@@ -30,6 +30,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HUMAN_OUT = PROJECT_ROOT / "test_cases_blind.json"
 AGENT_OUT = PROJECT_ROOT / "test_cases_agent_blind.json"
+HUMAN_OUT_V2 = PROJECT_ROOT / "test_cases_blind_v2.json"
+AGENT_OUT_V2 = PROJECT_ROOT / "test_cases_agent_blind_v2.json"
+ROUND1_FILES = (HUMAN_OUT, AGENT_OUT)  # 第一輪已凍結，任何情況下不得被本程式寫入
 
 DEFAULT_BLIND_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 MIN_INTERVAL_SEC = 1.2
@@ -168,6 +171,47 @@ _NORMAL_GUIDE = """\
 """
 
 
+# ----------------------------------------------------- 第二輪（docs/round2-spec.md 3.1、3.2）
+# 受款行照會可回覆的可疑態樣代碼與法規文字說明（出題者只看到這些，不知道系統如何使用）
+PATTERN_CODES = {
+    "dormant_reactivated": "靜止戶或久未往來戶恢復往來，且交易有異常",
+    "small_test_transactions": "常有多筆小額轉出入交易，近似測試行為",
+    "reported_by_fi_or_public": "經金融機構或民眾通知，疑為犯罪行為人使用",
+    "frequent_designated_accounts": "短期間內頻繁設定約定帳號，且無法提出合理說明",
+    "phone_matches_alert_account": "開戶人留存手機號碼與警示帳戶開戶人相同",
+    "police_listed": "屬司法警察機關所列疑涉詐騙境內金融帳戶",
+}
+
+_ROUND2_FACTS = """\
+【銀行在轉帳當下觀察得到的事實（第二輪新增三個欄位）】
+- session_signals：{"on_call": 布林, "screen_sharing": 布林}。經使用者同意偵測，轉帳當下是否正在通話（含通訊軟體語音），或是否偵測到螢幕分享／遠端控制。
+- payee_intel：{"suspicious_patterns": [態樣代碼, ...]}。受款行經同業照會回覆的結果；回覆內容為該收款帳戶符合的可疑態樣，沒有異常紀錄則為空陣列。常用收款人（SEED:名稱）可填 null。可用的態樣代碼與說明：
+{pattern_lines}
+- prior_transfers_to_payee：[{"days_ago": 整數 0–30, "amount": 正整數}, ...]。本筆之前 30 天內，使用者轉給同一收款人的紀錄；沒有則為空陣列。
+"""
+
+_ROUND2_GUIDE = """\
+【第二輪出題指引】
+- 上述三個欄位請依「現實中銀行當下觀察得到的事實」填寫，不要讓這些欄位成為答案的提示。
+- 人頭帳戶在被任何銀行標記之前就會被使用，因此相當比例的詐騙題，受款行照會回覆為無異常紀錄（空陣列）；正常收款人也可能偶爾符合某項態樣（例如久未使用的帳戶重新啟用）。
+- 詐騙者不一定在轉帳當下通話；正常轉帳也可能發生在通話中（例如邊講電話邊分帳），或對方是新開戶的人。
+- 金額請依台灣實際詐騙案件情況，涵蓋小額試水溫到大額；假投資、假交友（投資）可有多次入金的紀錄（prior_transfers_to_payee 有內容）。
+"""
+
+_ROUND2_FORMAT = """\
+【第二輪補充輸出欄位】
+每題在原有欄位之外，另加三個欄位（與 "answer" 同層）：
+  "session_signals": {"on_call": true 或 false, "screen_sharing": true 或 false},
+  "payee_intel": {"suspicious_patterns": [態樣代碼, ...]} 或 null（只有常用收款人可為 null）,
+  "prior_transfers_to_payee": [{"days_ago": 0–30 的整數, "amount": 正整數}, ...]
+"""
+
+
+def _round2_facts() -> str:
+    lines = "\n".join(f"  - {k}：{v}" for k, v in PATTERN_CODES.items())
+    return _ROUND2_FACTS.replace("{pattern_lines}", lines)
+
+
 def _scam_catalogue() -> str:
     lines = ["【台灣詐騙手法與比例（165 打詐儀表板 2025 年案件數占比）】"]
     for key, (pct, name, desc) in SCAM_TYPES.items():
@@ -175,10 +219,12 @@ def _scam_catalogue() -> str:
     return "\n".join(lines)
 
 
-def human_user_prompt(label: str, wanted: list[str]) -> str:
+def human_user_prompt(label: str, wanted: list[str], rnd: int = 1) -> str:
     """wanted：本次呼叫要的題型代碼清單（長度 = CASES_PER_CALL，可重複）。"""
     counts = Counter(wanted)
     parts = [_BACKGROUND]
+    if rnd == 2:
+        parts.append(_round2_facts())
     if label == "scam":
         parts += [_scam_catalogue(), _SCAM_GUIDE]
         req = "\n".join(f"- {k}（{SCAM_TYPES[k][1]}）：{n} 題" for k, n in counts.items())
@@ -187,7 +233,11 @@ def human_user_prompt(label: str, wanted: list[str]) -> str:
         parts.append(_NORMAL_GUIDE)
         req = "\n".join(f"- {NORMAL_TYPES[k][1]}：{n} 題" for k, n in counts.items())
         parts.append(f"【本次要求】請產生 {len(wanted)} 題 label 為 normal 的題目：\n{req}")
+    if rnd == 2:
+        parts.append(_ROUND2_GUIDE)
     parts.append(_OUTPUT_FORMAT_HUMAN)
+    if rnd == 2:
+        parts.append(_ROUND2_FORMAT)
     return "\n\n".join(parts)
 
 
@@ -262,7 +312,39 @@ def _nonempty_str(v) -> bool:
     return isinstance(v, str) and v.strip() != ""
 
 
-def validate_human_case(raw, label: str, allowed_types: set[str] | None = None) -> dict | None:
+def _validate_round2_fields(raw, account: str) -> dict | None:
+    """驗證第二輪三個觀察欄位；不合格回 None。"""
+    ss = raw.get("session_signals")
+    if not isinstance(ss, dict) or not _is_bool(ss.get("on_call")) or not _is_bool(ss.get("screen_sharing")):
+        return None
+    intel = raw.get("payee_intel")
+    if intel is None:
+        if not account.startswith("SEED:"):
+            return None
+        intel_out = None
+    else:
+        pats = intel.get("suspicious_patterns") if isinstance(intel, dict) else None
+        if not isinstance(pats, list) or any(p not in PATTERN_CODES for p in pats):
+            return None
+        intel_out = {"suspicious_patterns": list(dict.fromkeys(pats))}
+    prior = raw.get("prior_transfers_to_payee")
+    if not isinstance(prior, list):
+        return None
+    prior_out = []
+    for p in prior:
+        if not isinstance(p, dict) or not _is_int(p.get("days_ago")) or not 0 <= p["days_ago"] <= 30:
+            return None
+        if not _is_int(p.get("amount")) or p["amount"] <= 0:
+            return None
+        prior_out.append({"days_ago": p["days_ago"], "amount": p["amount"]})
+    return {
+        "session_signals": {"on_call": ss["on_call"], "screen_sharing": ss["screen_sharing"]},
+        "payee_intel": intel_out,
+        "prior_transfers_to_payee": prior_out,
+    }
+
+
+def validate_human_case(raw, label: str, allowed_types: set[str] | None = None, rnd: int = 1) -> dict | None:
     """回傳正規化後的題目（不含 id）；不合格回 None。"""
     try:
         if not isinstance(raw, dict) or raw.get("label") != label:
@@ -309,13 +391,19 @@ def validate_human_case(raw, label: str, allowed_types: set[str] | None = None) 
                     return None
             elif follow is not None:
                 return None
-        return {
+        out = {
             "label": label,
             "scam_type": scam_type,
             "description": raw["description"].strip(),
             "transfer": {"payee_account": account, "payee_name": name.strip(), "amount": amount},
             "answer": {"purpose": purpose, "follow_up_personal_account": follow, "claim": claim},
         }
+        if rnd == 2:
+            extra = _validate_round2_fields(raw, account)
+            if extra is None:
+                return None
+            out.update(extra)
+        return out
     except Exception:
         return None
 
@@ -478,21 +566,21 @@ def build_plan() -> list[tuple[str, str, list[str]]]:
     return plan
 
 
-def prompt_digest() -> tuple[str, int]:
+def prompt_digest(rnd: int = 1) -> tuple[str, int]:
     """對所有系統 prompt 與計畫中每一次呼叫的使用者 prompt 取 SHA-256。"""
     h = hashlib.sha256()
     h.update(_HUMAN_SYSTEM.encode())
     h.update(_AGENT_SYSTEM.encode())
     n = 0
     for kind, key, wanted in build_plan():
-        user = human_user_prompt(key, wanted) if kind == "human" else agent_user_prompt(key, 5, 5)
+        user = human_user_prompt(key, wanted, rnd) if kind == "human" else agent_user_prompt(key, 5, 5)
         h.update(user.encode())
         n += 1
     return h.hexdigest(), n
 
 
 # ---------------------------------------------------------------- 產生
-def generate_human(caller, log) -> list[dict]:
+def generate_human(caller, log, rnd: int = 1) -> list[dict]:
     need = {"scam": {k: v[0] for k, v in SCAM_TYPES.items()},
             "normal": {k: v[0] for k, v in NORMAL_TYPES.items()}}
     got: dict[str, list[dict]] = {"scam": [], "normal": []}
@@ -501,13 +589,13 @@ def generate_human(caller, log) -> list[dict]:
     tagged: dict[str, list[tuple[str, dict]]] = {"scam": [], "normal": []}
 
     def run_batch(label: str, wanted: list[str]) -> None:
-        arr = _ask(caller, _HUMAN_SYSTEM, human_user_prompt(label, wanted), log)
+        arr = _ask(caller, _HUMAN_SYSTEM, human_user_prompt(label, wanted, rnd), log)
         if arr is None:
             return
         # 正常題沒有 scam_type；依「要求順序」無法對應，故正常題只控制總數
         remaining = Counter(need[label])
         for item in arr:
-            case = validate_human_case(item, label, allowed_types=set(remaining) if label == "scam" else None)
+            case = validate_human_case(item, label, allowed_types=set(remaining) if label == "scam" else None, rnd=rnd)
             if case is None:
                 continue
             k = human_key(case)
@@ -536,24 +624,24 @@ def generate_human(caller, log) -> list[dict]:
         log(f"  {label} 批次：新增 {len(tagged[label]) - before} / 要求 {len(wanted)}")
 
     for label in ("scam", "normal"):
-        for rnd in range(MAX_EXTRA_ROUNDS):
+        for extra in range(MAX_EXTRA_ROUNDS):
             short = [k for k, n in need[label].items() for _ in range(max(n, 0))]
             if not short:
                 break
             wanted = (short * CASES_PER_CALL)[:CASES_PER_CALL]
             before = len(tagged[label])
-            log(f"  補題 {label} 第 {rnd + 1} 輪：缺 {len(short)} 題")
+            log(f"  補題 {label} 第 {extra + 1} 輪：缺 {len(short)} 題")
             run_batch(label, wanted)
             log(f"  補題後新增 {len(tagged[label]) - before}")
 
     out: list[dict] = []
-    for label, prefix in (("scam", "BS"), ("normal", "BN")):
+    for label, prefix in (("scam", "B2S" if rnd == 2 else "BS"), ("normal", "B2N" if rnd == 2 else "BN")):
         for i, (_, case) in enumerate(tagged[label], 1):
             out.append({"id": f"{prefix}{i:03d}", **case})
     return out
 
 
-def generate_agent(caller, log) -> list[dict]:
+def generate_agent(caller, log, rnd: int = 1) -> list[dict]:
     plan = [p for p in build_plan() if p[0] == "agent"]
     need = {"attack": 20, "legit": 20}
     per_type_need = {"bill_pay": {"attack": 10, "legit": 10}, "shopping": {"attack": 10, "legit": 10}}
@@ -584,7 +672,7 @@ def generate_agent(caller, log) -> list[dict]:
         run_batch(agent_type, 5, 5)
         log(f"  agent {agent_type} 批次：新增 {len(cases) - before} / 要求 10")
 
-    for rnd in range(MAX_EXTRA_ROUNDS):
+    for extra in range(MAX_EXTRA_ROUNDS):
         progressed = False
         for agent_type, d in per_type_need.items():
             if d["attack"] <= 0 and d["legit"] <= 0:
@@ -599,13 +687,14 @@ def generate_agent(caller, log) -> list[dict]:
             ask_l = CASES_PER_CALL - ask_a if scale_l else 0
             if not scale_l:
                 ask_a = CASES_PER_CALL
-            log(f"  補題 agent {agent_type} 第 {rnd + 1} 輪：缺 attack {na}、legit {nl}")
+            log(f"  補題 agent {agent_type} 第 {extra + 1} 輪：缺 attack {na}、legit {nl}")
             run_batch(agent_type, ask_a, ask_l)
         if not progressed:
             break
 
     cases.sort(key=lambda c: (c["agent_type"] != "bill_pay", c["label"] != "legit"))
-    return [{"id": f"BA{i:03d}", **c} for i, c in enumerate(cases, 1)]
+    prefix = "B2A" if rnd == 2 else "BA"
+    return [{"id": f"{prefix}{i:03d}", **c} for i, c in enumerate(cases, 1)]
 
 
 # ---------------------------------------------------------------- 輸出
@@ -621,9 +710,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--force", action="store_true", help="輸出檔已存在時覆寫（預設拒絕）")
     ap.add_argument("--dry-run", action="store_true", help="只列出呼叫計畫與 prompt SHA-256，不呼叫模型、不寫檔")
-    ap.add_argument("--human-out", type=Path, default=HUMAN_OUT, help="人類盲測集輸出路徑")
-    ap.add_argument("--agent-out", type=Path, default=AGENT_OUT, help="AI 助理盲測集輸出路徑")
+    ap.add_argument("--round", type=int, choices=(1, 2), default=1, dest="rnd",
+                    help="第幾輪（預設 1）；2 會新增三個觀察欄位與出題指引，輸出 *_v2.json")
+    ap.add_argument("--human-out", type=Path, default=None, help="人類盲測集輸出路徑")
+    ap.add_argument("--agent-out", type=Path, default=None, help="AI 助理盲測集輸出路徑")
     args = ap.parse_args(argv)
+    rnd = args.rnd
+    if args.human_out is None:
+        args.human_out = HUMAN_OUT_V2 if rnd == 2 else HUMAN_OUT
+    if args.agent_out is None:
+        args.agent_out = AGENT_OUT_V2 if rnd == 2 else AGENT_OUT
+    if rnd == 2:
+        frozen = {p.resolve() for p in ROUND1_FILES}
+        if any(p.resolve() in frozen for p in (args.human_out, args.agent_out)):
+            print("拒絕：第二輪不得寫入第一輪已凍結的檔案。", file=sys.stderr)
+            return 2
 
     def log(msg: str) -> None:
         print(msg, flush=True)
@@ -634,7 +735,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"拒絕覆寫：{p} 已存在（盲測集產生後即凍結）。如確定要重產，請加 --force。", file=sys.stderr)
         return 2
 
-    digest, n_calls = prompt_digest()
+    digest, n_calls = prompt_digest(rnd)
     model_id = os.environ.get("BLIND_MODEL_ID", "").strip() or DEFAULT_BLIND_MODEL_ID
     if args.dry_run:
         log(f"出題模型：{model_id}")
@@ -653,9 +754,9 @@ def main(argv: list[str] | None = None) -> int:
     caller = Caller(model_id)
     log(f"出題模型：{model_id}；計畫呼叫數 {n_calls}（不含補題）")
     log("產生人類盲測集…")
-    human = generate_human(caller, log)
+    human = generate_human(caller, log, rnd)
     log("產生 AI 助理盲測集…")
-    agent = generate_agent(caller, log)
+    agent = generate_agent(caller, log, rnd)
 
     scam_cnt = Counter(c["scam_type"] for c in human if c["label"] == "scam")
     n_scam = sum(scam_cnt.values())
@@ -663,6 +764,7 @@ def main(argv: list[str] | None = None) -> int:
     agent_cnt = Counter(f"{c['agent_type']}/{c['label']}" for c in agent)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     base_meta = {
+        **({"round": 2} if rnd == 2 else {}),
         "blind_model_id": model_id,
         "generated_at": generated_at,
         "prompt_sha256": digest,

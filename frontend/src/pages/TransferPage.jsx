@@ -10,7 +10,7 @@ import TransferExplainer from '../components/TransferExplainer.jsx'
 import { SCENARIOS, parseChannel, INITIAL_BALANCE, NON_DESIGNATED_LIMIT, isDesignated } from '../components/bank/scenarios.js'
 
 const USER_ID = 'lin_xiaomei'
-const EMPTY_FORM = { account: '', name: '', amount: '', memo: '', scenario: 'scenario_2', caller: undefined }
+const EMPTY_FORM = { account: '', name: '', amount: '', memo: '', scenario: 'scenario_2', caller: undefined, session_signals: { on_call: false, screen_sharing: false } }
 
 export default function TransferPage({ mode = 'theater', showHints = false }) {
   const [screen, setScreen] = useState('home') // home | transfer | confirm | success
@@ -87,13 +87,14 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
     clearFlow()
     resetClipboard()
     setPicked(s.key)
+    if (s.key === 'probe2') api.prepareProbe2().catch(() => {}) // 布置：昨天已轉 NT$5,000
     if (mode === 'theater') {
       // 情境劇場：只佈置情境，手機停在首頁、不預填表單
       setForm(EMPTY_FORM)
       setScreen('home')
       return
     }
-    setForm({ account: s.account, name: s.name, amount: String(s.amount), memo: '', scenario: s.scenario, caller: s.caller })
+    setForm({ account: s.account, name: s.name, amount: String(s.amount), memo: '', scenario: s.scenario, caller: s.caller, session_signals: s.session_signals || { on_call: false, screen_sharing: false } })
     setScreen('confirm') // 自動填好並停在確認頁
   }
 
@@ -113,9 +114,11 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
     amount: Number(form.amount),
     currency: 'TWD',
     scenario: form.scenario,
+    session_signals: form.session_signals || { on_call: false, screen_sharing: false },
   }
 
   function succeed(id) {
+    api.completeTransfer(id).catch(() => {}) // 後端寫入示範轉帳紀錄，讓累積加碼等判斷依真實紀錄運作
     recordTransfer()
     setSerial(`TX20261205${String(id).padStart(6, '0')}`)
     setContext(null)
@@ -166,6 +169,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
     <>
       <SplitLayout
         left={
+          <div>
           <BankPhone callEnded={callEnded} channel={scenario && screen !== 'success' && (mode === 'theater' || screen !== 'home') ? parseChannel(scenario.channel) : null}>
             {screen === 'home' && <HomeScreen balance={balance} recentNew={recentNew} onTransfer={() => setScreen('transfer')} />}
             {mode === 'theater' && screen === 'home' && scenario?.notice && !noticeGone && (
@@ -195,7 +199,7 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setForm((f) => ({ ...f, account: clipboard, scenario: scenario?.scenario || f.scenario, caller: scenario?.caller }))
+                        setForm((f) => ({ ...f, account: clipboard, scenario: scenario?.scenario || f.scenario, caller: scenario?.caller, session_signals: scenario?.session_signals || f.session_signals }))
                         setClipAsked(true)
                       }}
                       className="flex-1 rounded-lg bg-bank-navy py-2 text-[13px] font-medium text-white"
@@ -231,6 +235,23 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
                 onFinal={(r) => setUserAction(r?.trace?.find((t) => t.step === 'final_decision') || null)}
               />}
           </BankPhone>
+          {mode === 'free' && (
+            <div data-testid="session-sim" className="mx-auto mt-3 max-w-[360px] space-y-1 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
+              <p className="text-[11px] text-slate-500">模擬開關（示範用，正式環境由行動銀行 App 經使用者同意後偵測）</p>
+              {[['on_call', '模擬：轉帳時正在通話'], ['screen_sharing', '模擬：偵測到螢幕分享']].map(([k, label]) => (
+                <label key={k} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    disabled={loading}
+                    checked={!!form.session_signals?.[k]}
+                    onChange={(e) => setForm((f) => ({ ...f, session_signals: { ...(f.session_signals || {}), [k]: e.target.checked } }))}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          )}
+          </div>
         }
         right={
           <TransferExplainer

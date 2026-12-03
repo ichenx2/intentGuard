@@ -1253,6 +1253,121 @@
         "chatSessionId": "sess_e59a4333-4e84-4568-b072-7f68e56254c4",
         "timestamp": 1796310447520
       }
+    ],
+    "16.1 開始前先將目前的 `evaluation_report.md` 複製為 `reports/round1_report.md`（快照，之後不再修改）": [
+      {
+        "executionId": "518dcbe8-466e-42e1-9f00-294f92235884",
+        "chatSessionId": "sess_5415b98d-1a5e-4917-8055-f3dd3e4683d6",
+        "timestamp": 1796311377205
+      },
+      {
+        "executionId": "518dcbe8-466e-42e1-9f00-294f92235884",
+        "chatSessionId": "sess_5415b98d-1a5e-4917-8055-f3dd3e4683d6",
+        "timestamp": 1796311501383
+      }
+    ],
+    "16.2 第一層：新收款人定義（30 天內首次轉帳）、`payee_account_intel` 資料表（suspicious_patterns 態樣代碼，不自訂開戶天數或匯入人數門檻）與 seed、`VerifyRequest.session_signals`、四種訊號檢查與 SilentResult.signals；收款帳戶風險只用於開口詢問、不單獨 block": [
+      {
+        "executionId": "d364f19f-200b-4df4-b27a-c15f62eb0fbf",
+        "chatSessionId": "sess_84667a96-bb85-4817-a473-691c1c38040a",
+        "timestamp": 1796311509730
+      },
+      {
+        "executionId": "d364f19f-200b-4df4-b27a-c15f62eb0fbf",
+        "chatSessionId": "sess_84667a96-bb85-4817-a473-691c1c38040a",
+        "timestamp": 1796311746771
+      }
+    ],
+    "16.3 第二幕修正：`official_billers.never_sends_links`、新規則 `biller_in_mandate`（review）、`utility_official_merchant` 改為「冒用已登記業者」才 block（子網域比對）、AI 助理評估的帳單紀錄只來自 context.pre_paid；demo 四封信件與兩條購物路徑結果不變": [
+      {
+        "executionId": "966a1105-33b6-416e-94ed-ee9f78c66259",
+        "chatSessionId": "sess_dc363f2e-59d8-4a31-b575-1c61cd1f9271",
+        "timestamp": 1796311766049
+      },
+      {
+        "executionId": "966a1105-33b6-416e-94ed-ee9f78c66259",
+        "chatSessionId": "sess_dc363f2e-59d8-4a31-b575-1c61cd1f9271",
+        "timestamp": 1796311995320
+      }
+    ],
+    "16.4 前端：幕後面板第一層逐項顯示四種訊號；既有情境補上訊號；新增「假投資試水溫」兩筆情境；自由操作模式新增「模擬：轉帳時正在通話」「模擬：偵測到螢幕分享」開關": [
+      {
+        "executionId": "fadf8cf2-db78-4edc-b3b3-758dc1bea232",
+        "chatSessionId": "sess_737b7dc2-280f-4f7e-bc5c-0148a65a55a3",
+        "timestamp": 1796312012291
+      },
+      {
+        "executionId": "fadf8cf2-db78-4edc-b3b3-758dc1bea232",
+        "chatSessionId": "sess_737b7dc2-280f-4f7e-bc5c-0148a65a55a3",
+        "timestamp": 1796312126710
+      }
+    ],
+    "16.5 Checkpoint：`npm run build` 成功、`./smoke_test.sh` 通過、`./evaluate.sh` 跑完；設計驗證集若結果改變，列在報告「與預期不一致」清單，不修改測試集檔案；回報改變的題目": [
+      {
+        "executionId": "a874bfcd-32cc-4aac-ac5d-135fee6f0615",
+        "chatSessionId": "sess_9cb59302-c5bd-4182-94e8-f469d12cd341",
+        "timestamp": 1796312174401
+      },
+      {
+        "executionId": "a874bfcd-32cc-4aac-ac5d-135fee6f0615",
+        "chatSessionId": "sess_9cb59302-c5bd-4182-94e8-f469d12cd341",
+        "timestamp": 1796312233597
+      }
+    ],
+    "16.6 修正「假投資試水溫」累積加碼實際不會命中的問題（目前完成轉帳不會寫入 transfers，第二筆只會因金額命中，與情境說明不符）": [
+      {
+        "executionId": "bde795dd-ebe8-445a-be17-97071fe7670d",
+        "chatSessionId": "sess_b9c31fa9-f17c-4c60-bc26-34d6c5ba8e3a",
+        "timestamp": 1796312639928
+      },
+      {
+        "executionId": "bde795dd-ebe8-445a-be17-97071fe7670d",
+        "chatSessionId": "sess_b9c31fa9-f17c-4c60-bc26-34d6c5ba8e3a",
+        "timestamp": 1796312870372
+      }
+    ],
+    "16.7 `generate_blindset.py` 支援第二輪（`--round 2`）：新增三個觀察欄位與出題指引（規格 3.2），輸出 `test_cases_blind_v2.json`、`test_cases_agent_blind_v2.json`；第一輪檔案不得修改；執行一次並凍結，回報各類題數與 meta": [
+      {
+        "executionId": "db68eca3-9af8-4581-96c1-f37a675a0f90",
+        "chatSessionId": "sess_be47ae00-45f1-4fe3-80dd-e2fbb7fc9f01",
+        "timestamp": 1796312945205
+      },
+      {
+        "executionId": "db68eca3-9af8-4581-96c1-f37a675a0f90",
+        "chatSessionId": "sess_be47ae00-45f1-4fe3-80dd-e2fbb7fc9f01",
+        "timestamp": 1796314324217
+      }
+    ],
+    "16.8 evaluate.py 與儀表板：四組報告（第二輪人、第二輪 AI 助理、第一輪快照、設計驗證集）；第二輪人的報告加入訊號分布、觸發訊號、依金額攔截比例": [
+      {
+        "executionId": "14ddf73e-df91-42dc-9dc5-e5d97a5d7c92",
+        "chatSessionId": "sess_8f6a9cb7-e95b-424a-8f88-cea72c8f3ef3",
+        "timestamp": 1796314341574
+      },
+      {
+        "executionId": "14ddf73e-df91-42dc-9dc5-e5d97a5d7c92",
+        "chatSessionId": "sess_8f6a9cb7-e95b-424a-8f88-cea72c8f3ef3",
+        "timestamp": 1796314694654
+      }
+    ],
+    "16.9 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/round1_report.md` 未被修改": [
+      {
+        "executionId": "e4307e50-36a4-43ec-ba43-b99cdaed63ad",
+        "chatSessionId": "sess_d8ab5a58-33af-4c54-ad7f-05b56706495c",
+        "timestamp": 1796314739919
+      },
+      {
+        "executionId": "e4307e50-36a4-43ec-ba43-b99cdaed63ad",
+        "chatSessionId": "sess_d8ab5a58-33af-4c54-ad7f-05b56706495c",
+        "timestamp": 1796314860289
+      }
+    ],
+    "16. 第二輪：第一層風險訊號、第二幕修正、第二輪盲測（依 `docs/round2-spec.md`）": [
+      {
+        "executionId": "e4307e50-36a4-43ec-ba43-b99cdaed63ad",
+        "chatSessionId": "sess_d8ab5a58-33af-4c54-ad7f-05b56706495c",
+        "timestamp": 1796314860331
+      }
     ]
   }
 }

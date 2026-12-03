@@ -81,6 +81,11 @@ class Answer(BaseModel):
     claim: Optional[str] = None
 
 
+class SessionSignals(BaseModel):
+    on_call: bool = False
+    screen_sharing: bool = False
+
+
 class VerifyRequest(BaseModel):
     source: Literal["human", "agent"]
     user_id: str
@@ -91,6 +96,7 @@ class VerifyRequest(BaseModel):
     scenario: Literal["scenario_1", "scenario_2", "scenario_3"]
     verification_id: Optional[int] = None
     answer: Optional[Answer] = None
+    session_signals: Optional[SessionSignals] = None
     intent_id: Optional[int] = None
     proposal_code: Optional[str] = None
     category: Optional[str] = None

@@ -115,7 +115,7 @@ function buildHints({ silent, ctx, cd, decision, userAction }) {
   h.s1 = !silent
     ? '先用規則看收款人、金額與用途，不需要 LLM。'
     : silent.escalate
-      ? `第一次轉給這個帳戶、金額是平常 ${silent.multiple} 倍，又找不到合理用途，所以才問一次。`
+      ? `第一次轉給這個帳戶、找不到合理用途，且有風險訊號（${(silent.signals || []).filter((x) => (silent.escalate_reasons || []).includes(x.key)).map((x) => x.name).join('、') || '金額'}），所以才問一次。`
       : /房租/.test(silent.inferred_purpose || '')
         ? '房租是每月固定的轉帳，系統直接放行，使用者完全無感。'
         : `收款人與金額都符合平常習慣${silent.inferred_purpose ? `（${silent.inferred_purpose}）` : ''}，系統直接放行，使用者完全無感。`
@@ -233,10 +233,24 @@ export default function TransferExplainer({ mode = 'theater', scenario, loading,
             <SignalTable
               rows={[
                 ['收款人是否常用', silent.payee_known ? '是' : '否', silent.payee_known],
-                ['金額倍數', `${silent.multiple} 倍（門檻 ${silent.threshold} 倍）`, silent.multiple < silent.threshold],
                 ['合理用途推論', silent.inferred_purpose || '無', !!silent.inferred_purpose],
               ]}
             />
+            {Array.isArray(silent.signals) && (
+              <ul data-testid="signal-list" className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+                {silent.signals.map((sg) => {
+                  const opened = (silent.escalate_reasons || []).includes(sg.key)
+                  return (
+                    <li key={sg.key} className="flex items-start gap-2 text-xs">
+                      <span className="mt-0.5 shrink-0"><Mark ok={!sg.hit} /></span>
+                      <span className="w-20 shrink-0 font-medium">{sg.name}</span>
+                      <span className="min-w-0 flex-1 break-words text-slate-600">{sg.fact}</span>
+                      {opened && <span className="shrink-0 rounded-full bg-review/10 px-2 py-0.5 text-[11px] text-review">讓系統開口</span>}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
             {!silent.escalate && <p className="mt-1 text-xs text-slate-500">未呼叫 LLM，0 ms</p>}
           </>
         )}

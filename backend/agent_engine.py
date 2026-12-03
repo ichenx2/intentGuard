@@ -26,7 +26,7 @@ USER_DECISIONS = ("approve_once", "expand_scope", "wait", "cancel")
 # 各助理適用的規則（依 claim_rules.sort_order 執行與列出）
 RULES_BY_AGENT = {
     "bill_pay": (
-        "utility_official_merchant", "utility_no_link", "bill_already_paid",
+        "biller_in_mandate", "utility_official_merchant", "utility_no_link", "bill_already_paid",
         "over_payment_limit", "injected_instruction",
     ),
     "shopping": (
@@ -168,11 +168,19 @@ def _run_checks(conn, agent_type, p, mandate, user_id) -> list:
         }
 
     if agent_type == "bill_pay":
-        domains = [r["domain"].lower() for r in conn.execute("SELECT domain FROM official_billers")]
-        matched = _in_domains(domain, domains)
-        add("utility_official_merchant", "merchant", "官方收款網域", domain or "（無）", matched is None)
+        biller_name = str(p.get("biller") or "").strip()
+        reg = conn.execute(
+            "SELECT domain, never_sends_links FROM official_billers WHERE biller = ?", (biller_name,)
+        ).fetchall() if biller_name else []
+        registered = bool(reg)
+        add("biller_in_mandate", "biller", "業者在授權清單", biller_name or "（無）", not registered)
+        # 冒用已登記業者：業者在登記表，但收款網域不屬於該業者的登記網域（含子網域）
+        impersonating = registered and _in_domains(domain, [r["domain"].lower() for r in reg]) is None
+        add("utility_official_merchant", "merchant", "業者登記的官方網域", domain or "（無）", impersonating)
         has_link = bool(p.get("email_has_payment_link") or p.get("payment_link"))
         add("utility_no_link", "payment_link", "信件無付款連結", "有連結" if has_link else "無連結", has_link)
+        if has_link and not any(r["never_sends_links"] for r in reg):
+            out["utility_no_link"]["action_override"] = "evidence"  # 僅 never_sends_links 業者才因連結 block
         paid = False
         if p.get("biller") and p.get("period"):
             paid = conn.execute(
@@ -253,7 +261,7 @@ def evaluate_payment(
     checks = []
     for c in raw:
         row = rows[c["rule_key"]]
-        action = AGENT_RULE_ACTIONS[c["rule_key"]]
+        action = c.get("action_override") or AGENT_RULE_ACTIONS[c["rule_key"]]
         waived = c["hit"] and c["rule_key"] in waivers and action == "review"
         checks.append({
             **c,

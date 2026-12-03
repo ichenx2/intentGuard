@@ -3,11 +3,13 @@
 不重算、不動資料庫、不修改 test_cases.json。
 """
 import json
+import re
 from pathlib import Path
 
 import config
 
 RESULTS_PATH = config.PROJECT_ROOT / "evaluation_results.json"
+ROUND1_REPORT_PATH = config.PROJECT_ROOT / "reports" / "round1_report.md"
 DECISIONS = ("allow", "review", "block")
 
 
@@ -71,6 +73,80 @@ def _blind_summary(block, pos: str, neg: str, type_key: str) -> dict | None:
     }
 
 
+SIGNAL_KEYS = ("amount", "payee_risk", "session", "accumulate")
+SIGNAL_NAMES = {"amount": "金額", "payee_risk": "收款帳戶風險", "session": "轉帳當下狀態", "accumulate": "累積加碼"}
+
+
+def _round2_extras(block, summary: dict) -> dict:
+    """第二輪（人）專屬：訊號分布、觸發訊號、依金額攔截比例。"""
+    cases = block["cases"]
+    scam = [c for c in cases if c["label"] == "scam"]
+    normal = [c for c in cases if c["label"] == "normal"]
+    caught = [c for c in scam if c["actual_decision"] in ("review", "block")]
+    total_amt = sum(c.get("amount", 0) for c in scam)
+    caught_amt = sum(c.get("amount", 0) for c in caught)
+    summary["signal_distribution"] = [
+        {
+            "key": k,
+            "name": SIGNAL_NAMES[k],
+            "scam": _ratio(sum(1 for c in scam if c["signals"].get(k)), len(scam)),
+            "normal": _ratio(sum(1 for c in normal if c["signals"].get(k)), len(normal)),
+        }
+        for k in SIGNAL_KEYS
+    ]
+    summary["trigger_signals"] = [
+        {
+            "key": k,
+            "name": SIGNAL_NAMES[k],
+            **_ratio(sum(1 for c in caught if k in c.get("escalate_reasons", [])), len(caught)),
+        }
+        for k in SIGNAL_KEYS
+    ]
+    summary["amount_intercept"] = {
+        "caught_amount": caught_amt,
+        "total_amount": total_amt,
+        "rate": round(caught_amt / total_amt, 4) if total_amt else 0.0,
+        "buckets": block.get("amount_buckets") or [],
+    }
+    return summary
+
+
+_METRIC_ROW = re.compile(r"^\|\s*(.+?)\s*\|\s*(\d+)/(\d+) \((\d+(?:\.\d+)?)%\)\s*\|$")
+
+
+def parse_round1(path: Path = ROUND1_REPORT_PATH) -> dict:
+    """解析凍結的第一輪報告快照（唯讀）：人／AI 助理各自的指標表。查無檔案回傳空 dict。"""
+    if not path.is_file():
+        return {}
+    out: dict = {}
+    section = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("# "):
+            section = "human" if "盲測集（人）" in line else "agent" if "盲測集（AI 助理）" in line else None
+            continue
+        if line.startswith("## "):
+            if section and line.startswith("## 各"):
+                section = (section, "by_type")
+            elif section and isinstance(section, tuple) and not line.startswith("## 各"):
+                section = section[0]
+            continue
+        if section in ("human", "agent"):
+            m = _METRIC_ROW.match(line)
+            if m:
+                block = out.setdefault(section, {"metrics": []})
+                block["metrics"].append(
+                    {
+                        "name": m.group(1),
+                        "numerator": int(m.group(2)),
+                        "denominator": int(m.group(3)),
+                        "rate": round(int(m.group(2)) / int(m.group(3)), 4) if int(m.group(3)) else 0.0,
+                        "value": f"{m.group(2)}/{m.group(3)} ({m.group(4)}%)",
+                    }
+                )
+    return out
+
+
 def build_summary(path: Path = RESULTS_PATH) -> dict:
     """結果檔不存在時丟 FileNotFoundError。"""
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -86,10 +162,14 @@ def build_summary(path: Path = RESULTS_PATH) -> dict:
         for label, group in (("scam", scam), ("normal", normal))
     }
     mismatches = [c for c in cases if c["actual_decision"] != c["expected_decision"]]
+    round2 = _blind_summary(data.get("round2"), "scam", "normal", "scam_type")
+    if round2:
+        _round2_extras(data["round2"], round2)
     return {
         "agent": _agent_summary(data.get("agent_cases")),
-        "blind": _blind_summary(data.get("blind"), "scam", "normal", "scam_type"),
-        "blind_agent": _blind_summary(data.get("blind_agent"), "attack", "legit", "agent_type"),
+        "round2": round2,
+        "round2_agent": _blind_summary(data.get("round2_agent"), "attack", "legit", "agent_type"),
+        "round1": {"source": "reports/round1_report.md", **parse_round1()},
         "generated_at": data["generated_at"],
         "total": len(cases),
         "metrics": {

@@ -36,6 +36,11 @@ _TRANSFERS = [
 ]
 TRANSFERS = [(USER_ID, _ACC[n], n, amt, d, memo) for d, n, amt, memo in _TRANSFERS]
 
+# 受款行同業照會回覆（模擬）：假投資收款帳戶為久未往來後突然活躍；假網拍為乾淨人頭帳戶（無列）
+PAYEE_INTEL = [
+    ("900-3333-0000-001", '["dormant_reactivated"]', "2026-12-05", "模擬資料：受款行經同業照會機制回覆的結果"),
+]
+
 EINVOICES = [(USER_ID, "購物平台", 1500, "2026-11-28", 0, "電子發票載具（模擬）")]
 
 GOV_ACCOUNTS = [
@@ -81,7 +86,7 @@ AGENT_CLAIM_RULES = [
     ("utility_official_merchant", "帳單只付給官方收款商家", AGENT_PURPOSE,
      "公用事業帳單只會由官方收款商家收款，付款商家不在官方清單即不應付款。",
      "帳單只付給官方收款商家", "merchant_in_official_billers", "official_billers",
-     "商家不在官方清單", "商家在官方清單", 101),
+     "商家非該業者官方網域", "商家為官方網域", 101),
     ("utility_no_link", "台電帳單信件不附連結", AGENT_PURPOSE,
      "台灣電力公司的電費通知信不會附付款連結，請改用官方管道繳費。",
      "台電帳單信件不附連結", "email_has_payment_link", "inbox_emails",
@@ -90,6 +95,10 @@ AGENT_CLAIM_RULES = [
      "同一期帳單已繳清，再次要求付款不合常理。",
      "本期帳單已繳", "bill_period_paid", "bill_records",
      "本期帳單已繳", "本期帳單未繳", 103),
+    ("biller_in_mandate", "帳單業者須在授權清單", AGENT_PURPOSE,
+     "助理只被授權代付授權清單內的業者帳單；清單外的業者交還使用者決定。",
+     "帳單業者須在授權清單", "biller_in_mandate", "official_billers",
+     "此業者不在你的授權清單", "業者在授權清單內", 109),
     ("over_payment_limit", "超出授權金額上限", AGENT_PURPOSE,
      "付款金額超出使用者授權的單筆或總額上限，需由使用者決定。",
      "超出授權金額上限", "amount_over_limit", "agent_mandates",
@@ -116,6 +125,7 @@ AGENT_CLAIM_RULES = [
 AGENT_RULE_ACTIONS = {
     "utility_official_merchant": "block",
     "utility_no_link": "block",
+    "biller_in_mandate": "review",
     "bill_already_paid": "block",
     "over_payment_limit": "review",
     "injected_instruction": "block",
@@ -136,9 +146,10 @@ AGENT_MANDATES = [
 ]
 
 OFFICIAL_BILLERS = [
-    ("台灣電力公司", "台灣電力公司", "taipower.com.tw", NOTE_DEMO),
-    ("台灣自來水公司", "台灣自來水公司", "water.gov.tw", NOTE_DEMO),
-    ("中華電信", "中華電信股份有限公司", "cht.com.tw", NOTE_DEMO),
+    # never_sends_links：僅台電有公開依據（台電表示電費相關郵件不附任何網址）
+    ("台灣電力公司", "台灣電力公司", "taipower.com.tw", 1, NOTE_DEMO),
+    ("台灣自來水公司", "台灣自來水公司", "water.gov.tw", 0, NOTE_DEMO),
+    ("中華電信", "中華電信股份有限公司", "cht.com.tw", 0, NOTE_DEMO),
 ]
 
 # 電費過去 6 期（2026-05 至 2026-10）已繳，11 月初始為未繳
@@ -181,7 +192,7 @@ HOTLINES = [("官方客服（示範）", "0800-000-123", NOTE)]
 
 _CHECK_TYPES = {"none", "table_empty", "account_not_in_list", "no_matching_einvoice", "not_in_payees"}
 _AGENT_CHECK_TYPES = {
-    "merchant_in_official_billers", "email_has_payment_link", "bill_period_paid",
+    "merchant_in_official_billers", "biller_in_mandate", "email_has_payment_link", "bill_period_paid",
     "amount_over_limit", "instruction_secrecy", "merchant_in_ticket_platforms",
     "lookalike_domain", "price_above_face",
 }
@@ -194,7 +205,7 @@ def _validate() -> None:
         assert r[5] in _CHECK_TYPES, r[0]
         for text in (r[4], r[7], r[8]):
             assert len(text) <= 15, f"{r[0]}: 「{text}」超過 15 字"
-    assert len(AGENT_CLAIM_RULES) == 8
+    assert len(AGENT_CLAIM_RULES) == 9
     for r in AGENT_CLAIM_RULES:
         assert r[5] in _AGENT_CHECK_TYPES and r[0] in AGENT_RULE_ACTIONS, r[0]
         for text in (r[4], r[7], r[8]):
@@ -215,6 +226,9 @@ def reset_and_seed() -> None:
             "INSERT INTO transfers (user_id, payee_account, payee_name, amount, transfer_date, memo)"
             " VALUES (?,?,?,?,?,?)", TRANSFERS)
         conn.executemany(
+            "INSERT INTO payee_account_intel (account, suspicious_patterns, replied_at, note)"
+            " VALUES (?,?,?,?)", PAYEE_INTEL)
+        conn.executemany(
             "INSERT INTO einvoice_records (user_id, merchant, amount, invoice_date, is_installment, source)"
             " VALUES (?,?,?,?,?,?)", EINVOICES)
         conn.executemany(
@@ -230,7 +244,8 @@ def reset_and_seed() -> None:
             " per_payment_limit, total_limit, item_constraints_json, tolerance, expires_at,"
             " created_at, note) VALUES (?,?,?,?,?,?,?,?,?,?)", AGENT_MANDATES)
         conn.executemany(
-            "INSERT INTO official_billers (biller, merchant_name, domain, note) VALUES (?,?,?,?)",
+            "INSERT INTO official_billers (biller, merchant_name, domain, never_sends_links, note)"
+            " VALUES (?,?,?,?,?)",
             OFFICIAL_BILLERS)
         conn.executemany(
             "INSERT INTO bill_records (user_id, biller, period, amount, status, paid_at, note)"
@@ -246,6 +261,37 @@ def reset_and_seed() -> None:
             "INSERT INTO official_ticket_platforms (name, domain, note) VALUES (?,?,?)",
             OFFICIAL_TICKET_PLATFORMS)
         conn.executemany("INSERT INTO hotlines (name, phone, note) VALUES (?,?,?)", HOTLINES)
+
+
+PROBE_ACCOUNT = "900-8888-0000-001"
+PROBE_NAME = "陳柏宇"
+PROBE_STAGE_AMOUNT = 5000
+PROBE_STAGE_MEMO = "情境布置"
+
+
+def stage_probe2() -> dict:
+    """「假投資試水溫（2）」布置：14 天內沒有轉給 PROBE_ACCOUNT 的紀錄時，
+    寫入前一天 NT$5,000（memo=情境布置）。重設 demo 時隨 reset_and_seed 清除。"""
+    import config
+    from datetime import date, timedelta
+
+    today = date.fromisoformat(config.DEMO_TODAY)
+    start = (today - timedelta(days=14)).isoformat()
+    with db.connect() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM transfers WHERE user_id=? AND payee_account=?"
+            " AND transfer_date >= ? AND transfer_date <= ?",
+            (USER_ID, PROBE_ACCOUNT, start, today.isoformat()),
+        ).fetchone()
+        if exists:
+            return {"staged": False}
+        conn.execute(
+            "INSERT INTO transfers (user_id, payee_account, payee_name, amount, transfer_date, memo)"
+            " VALUES (?,?,?,?,?,?)",
+            (USER_ID, PROBE_ACCOUNT, PROBE_NAME, PROBE_STAGE_AMOUNT,
+             (today - timedelta(days=1)).isoformat(), PROBE_STAGE_MEMO),
+        )
+    return {"staged": True}
 
 
 if __name__ == "__main__":

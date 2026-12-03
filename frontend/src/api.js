@@ -76,6 +76,8 @@ export const api = {
       `/agent/payments/${verificationId}/decision`,
       confirmRisk === undefined ? { decision } : { decision, confirm_risk: confirmRisk },
     ),
+  completeTransfer: (verification_id) => post(`/transfer/${verification_id}/complete`),
+  prepareProbe2: () => post('/demo/scenario/probe2/prepare'),
   resetDemo: () => post('/demo/reset'),
   evaluationReport: () => get('/evaluation/report'),
   evaluationSummary: () => get('/evaluation/summary'),

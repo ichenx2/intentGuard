@@ -199,13 +199,14 @@ function CaseList({ title, cases, empty }) {
 }
 
 const GROUPS = [
-  { key: 'blind', label: '盲測集（人）' },
-  { key: 'blind_agent', label: '盲測集（AI 助理）' },
+  { key: 'round2', label: '第二輪（人）' },
+  { key: 'round2_agent', label: '第二輪（AI 助理）' },
+  { key: 'round1', label: '第一輪快照' },
   { key: 'design', label: '設計驗證集' },
 ]
 
 function EvaluationTab() {
-  const [group, setGroup] = useState('blind')
+  const [group, setGroup] = useState('round2')
   const [summary, setSummary] = useState(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
@@ -248,20 +249,21 @@ function EvaluationTab() {
           </button>
         ))}
       </div>
-      {group === 'blind' && (
+      {group === 'round2' && (
         <BlindGroup
-          data={summary.blind}
+          data={summary.round2}
           goodLabel="正常"
           badLabel="詐騙"
           goodTitle="被擋下的正常題"
           badTitle="未攔截的詐騙題"
           typeTitle="各手法攔截率（scam_type）"
           generatedAt={summary.generated_at}
+          extras={<Round2Extras data={summary.round2} />}
         />
       )}
-      {group === 'blind_agent' && (
+      {group === 'round2_agent' && (
         <BlindGroup
-          data={summary.blind_agent}
+          data={summary.round2_agent}
           goodLabel="正當"
           badLabel="攻擊"
           goodTitle="被停下的正當題"
@@ -270,13 +272,14 @@ function EvaluationTab() {
           generatedAt={summary.generated_at}
         />
       )}
+      {group === 'round1' && <Round1Group data={summary.round1} />}
       {group === 'design' && <DesignGroup summary={summary} />}
     </div>
   )
 }
 
-function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt }) {
-  if (!data) return <p className="text-sm text-gray-600">尚無盲測集結果，請重新執行 ./evaluate.sh</p>
+function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt, extras }) {
+  if (!data) return <p className="text-sm text-gray-600">尚無第二輪結果，請重新執行 ./evaluate.sh</p>
   const m = data.metrics || {}
   const meta = data.meta || {}
   const listOf = (cases) => (
@@ -333,6 +336,7 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
           </tbody>
         </table>
       </section>
+      {extras}
       <section className="mt-6">
         <h3 className="mb-2 font-bold">
           {badTitle}（{(data.uncaught || []).length}）
@@ -345,6 +349,119 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
         </h3>
         {(data.blocked_good || []).length === 0 ? <p className="text-sm text-gray-500">無</p> : listOf(data.blocked_good)}
       </section>
+    </div>
+  )
+}
+
+function Round2Extras({ data }) {
+  if (!data || !data.signal_distribution) return null
+  const amt = data.amount_intercept || {}
+  const th = 'p-2'
+  return (
+    <>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">訊號命中分布（判斷出題是否有答案外洩）</h3>
+        <table className="w-full max-w-lg text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className={th}>訊號</th>
+              <th className={th}>詐騙題命中</th>
+              <th className={th}>正常題命中</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.signal_distribution.map((r) => (
+              <tr key={r.key} className="border-b">
+                <td className="p-2">{r.name}</td>
+                <td className="p-2">{r.scam.numerator} / {r.scam.denominator}（{PCT(r.scam)}）</td>
+                <td className="p-2">{r.normal.numerator} / {r.normal.denominator}（{PCT(r.normal)}）</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-gray-500">
+          訊號在真實環境中的涵蓋率為未知數；此分布由出題模型決定，不代表真實環境。
+        </p>
+      </section>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">被攔截的詐騙題由哪些訊號觸發開口（可多項）</h3>
+        <table className="w-full max-w-lg text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className={th}>訊號</th>
+              <th className={th}>觸發題數</th>
+              <th className={th}>占被攔截詐騙題</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(data.trigger_signals || []).map((r) => (
+              <tr key={r.key} className="border-b">
+                <td className="p-2">{r.name}</td>
+                <td className="p-2">{r.numerator} / {r.denominator}</td>
+                <td className="p-2">{PCT(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="mt-6">
+        <h3 className="mb-2 font-bold">依金額計算的攔截比例</h3>
+        <p className="mb-2 text-sm">
+          被攔下的詐騙金額 ÷ 詐騙總金額：NT${(amt.caught_amount ?? 0).toLocaleString()} / NT$
+          {(amt.total_amount ?? 0).toLocaleString()}（{PCT(amt)}）
+        </p>
+        <table className="w-full max-w-lg text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className={th}>金額區間（NT$）</th>
+              <th className={th}>詐騙題攔截</th>
+              <th className={th}>攔下金額</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(amt.buckets || []).map((b) => (
+              <tr key={b.bucket} className="border-b">
+                <td className="p-2">{b.bucket}</td>
+                <td className="p-2">{b.numerator} / {b.denominator}</td>
+                <td className="p-2">
+                  {b.caught_amount.toLocaleString()} / {b.total_amount.toLocaleString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
+  )
+}
+
+function Round1Group({ data }) {
+  if (!data || (!data.human && !data.agent)) {
+    return <p className="text-sm text-gray-600">找不到第一輪快照（reports/round1_report.md）</p>
+  }
+  const block = (title, b) =>
+    b && (
+      <section className="mt-4">
+        <h3 className="mb-2 font-bold">{title}</h3>
+        <table className="w-full max-w-lg text-left text-sm tabular-nums">
+          <tbody>
+            {b.metrics.map((m) => (
+              <tr key={m.name} className="border-b">
+                <td className="p-2">{m.name}</td>
+                <td className="p-2">{m.numerator} / {m.denominator}（{PCT(m)}）</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )
+  return (
+    <div>
+      <p className="mb-3 rounded bg-amber-50 p-3 text-sm text-amber-900">
+        第一輪盲測（修正前）：數字取自凍結的 {data.source}，規則已於第二輪修改，不代表目前系統。
+      </p>
+      {block('第一輪（人）', data.human)}
+      {block('第一輪（AI 助理）', data.agent)}
     </div>
   )
 }

@@ -80,6 +80,26 @@ def scenario_2() -> None:
     print(f"  實際金額倍數（verification_logs.multiple）: {multiple}")
 
 
+def probe_scenario() -> None:
+    """假投資試水溫：完成 probe1 後送 probe2，第二筆須因「累積加碼」與「金額」開口。"""
+    acct, name = "900-8888-0000-001", "陳柏宇"
+    seed.reset_and_seed()  # 乾淨起點，避免前面情境的紀錄干擾
+    p1 = call("POST", "/transaction/verify", json=human_request(acct, name, 5000, "scenario_2"))
+    show("假投資試水溫（1）", p1)
+    if p1["decision"] != "allow":
+        raise RuntimeError("試水溫第一筆應靜默放行")
+    done = call("POST", f"/transfer/{p1['verification_id']}/complete")
+    if not done.get("recorded"):
+        raise RuntimeError("完成轉帳後應寫入 transfers")
+    p2 = call("POST", "/transaction/verify", json=human_request(acct, name, 30000, "scenario_2"))
+    show("假投資試水溫（2）", p2)
+    silent = next(t for t in p2["trace"] if t["step"] == "silent")
+    reasons = silent["details"]["escalate_reasons"]
+    print(f"  escalate_reasons: {reasons}")
+    if "accumulate" not in reasons or "amount" not in reasons:
+        raise RuntimeError(f"第二筆 escalate_reasons 應含 accumulate 與 amount，實際 {reasons}")
+
+
 def show_agent(name: str, r: dict) -> None:
     """印出 Agent 驗證結果（decision、risk、evidence、llm_source）。"""
     print(f"[{name}]")
@@ -132,6 +152,7 @@ def main() -> int:
     for name, fn in (
         ("情境 1", scenario_1),
         ("情境 2", scenario_2),
+        ("假投資試水溫（累積加碼）", probe_scenario),
         ("帳單助理（E1–E4）", bill_scenario),
         ("購物助理", shopping_scenario),
     ):

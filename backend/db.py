@@ -19,6 +19,14 @@ CREATE TABLE IF NOT EXISTS payees (
   purpose_label TEXT
 );
 
+-- 受款行經同業照會回覆的可疑態樣（示範資料）。查無資料或空陣列＝回覆無異常紀錄
+CREATE TABLE IF NOT EXISTS payee_account_intel (
+  account TEXT PRIMARY KEY,
+  suspicious_patterns TEXT NOT NULL DEFAULT '[]',
+  replied_at TEXT,
+  note TEXT NOT NULL DEFAULT '模擬資料：受款行經同業照會機制回覆的結果'
+);
+
 CREATE TABLE IF NOT EXISTS transfers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL,
@@ -124,6 +132,7 @@ CREATE TABLE IF NOT EXISTS official_billers (
   biller TEXT NOT NULL,
   merchant_name TEXT NOT NULL,
   domain TEXT NOT NULL,
+  never_sends_links INTEGER NOT NULL DEFAULT 0,
   note TEXT NOT NULL DEFAULT '示範資料'
 );
 

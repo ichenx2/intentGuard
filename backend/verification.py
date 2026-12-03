@@ -165,6 +165,8 @@ def _silent_step(silent) -> TraceStep:
             "threshold": config.ESCALATE_MULTIPLE,
             "inferred_purpose": silent.inferred_purpose,
             "escalate": silent.escalate,
+            "signals": silent.signals,
+            "escalate_reasons": silent.escalate_reasons,
         },
     )
 
@@ -228,7 +230,12 @@ def _agent_checks_step(intent: dict, tx: VerifyRequest, remaining: float, except
 
 def _verify_human_first_layer(request) -> VerificationResponse:
     """人類轉帳第一層：靜默推論 + 規則決策，不呼叫 LLM。"""
-    silent = silent_layer.infer(request.user_id, request.payee_account, request.amount)
+    silent = silent_layer.infer(
+        request.user_id,
+        request.payee_account,
+        request.amount,
+        request.session_signals.model_dump() if request.session_signals else None,
+    )
     result = rules.decide_silent(silent)
     log_id = insert_log(
         scenario=request.scenario,
@@ -647,6 +654,41 @@ def verify(request: VerifyRequest) -> VerificationResponse:
 
 
 MANUAL_REVIEW_THRESHOLD = 50_000
+DEMO_TRANSFER_MEMO = "示範操作"
+
+
+def _write_demo_transfer(log: dict) -> bool:
+    """把完成的人類轉帳寫入 transfers（transfer_date=DEMO_TODAY，memo 標示示範操作）。
+    同一筆驗證紀錄只寫一次。回傳是否新寫入。"""
+    req = log["request"]
+    memo = f"{DEMO_TRANSFER_MEMO} #{log['id']}"
+    with db.connect() as conn:
+        if conn.execute("SELECT 1 FROM transfers WHERE memo = ?", (memo,)).fetchone():
+            return False
+        conn.execute(
+            "INSERT INTO transfers (user_id, payee_account, payee_name, amount, transfer_date, memo)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                req["user_id"],
+                req["payee_account"],
+                req.get("payee_name") or req["payee_account"],
+                int(req["amount"]),
+                config.DEMO_TODAY[:10],
+                memo,
+            ),
+        )
+    return True
+
+
+def complete_transfer(verification_id: int) -> dict:
+    """使用者完成 allow 的轉帳（靜默放行或第三層放行）時，寫入示範轉帳紀錄。"""
+    log = get_log(verification_id)
+    if log is None:
+        raise HTTPException(status_code=404, detail="找不到此驗證紀錄")
+    if log["source"] != "human" or log["decision"] != "allow":
+        raise HTTPException(status_code=409, detail="只有放行的轉帳可以完成")
+    written = _write_demo_transfer(log)
+    return {"verification_id": verification_id, "recorded": written}
 
 
 def _final_decision_step(log: dict, user_action: str, **details: Any) -> TraceStep:
@@ -718,6 +760,8 @@ def record_action(
         override_at=override_at,
         confirm_statement=1,
     )
+    if not manual and log["source"] == "human":
+        _write_demo_transfer(log)
     return {
         "verification_id": verification_id,
         "action": action,
