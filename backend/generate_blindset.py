@@ -31,8 +31,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HUMAN_OUT = PROJECT_ROOT / "test_cases_blind.json"
 AGENT_OUT = PROJECT_ROOT / "test_cases_agent_blind.json"
 HUMAN_OUT_V2 = PROJECT_ROOT / "test_cases_blind_v2.json"
+HUMAN_OUT_V3 = PROJECT_ROOT / "test_cases_blind_v3.json"
 AGENT_OUT_V2 = PROJECT_ROOT / "test_cases_agent_blind_v2.json"
-ROUND1_FILES = (HUMAN_OUT, AGENT_OUT)  # 第一輪已凍結，任何情況下不得被本程式寫入
+ROUND1_FILES = (HUMAN_OUT, AGENT_OUT, HUMAN_OUT_V2, AGENT_OUT_V2)  # 第一輪已凍結，任何情況下不得被本程式寫入
 
 DEFAULT_BLIND_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 MIN_INTERVAL_SEC = 1.2
@@ -207,6 +208,29 @@ _ROUND2_FORMAT = """\
 """
 
 
+# ----------------------------------------------------- 第三輪（docs/round3-spec.md）
+# 與第二輪相同，但不提及收款帳戶照會，也不產生 payee_intel 欄位。
+_ROUND3_FACTS = """\
+【銀行在轉帳當下觀察得到的事實（第二輪新增、本輪沿用的兩個欄位）】
+- session_signals：{"on_call": 布林, "screen_sharing": 布林}。經使用者同意偵測，轉帳當下是否正在通話（含通訊軟體語音），或是否偵測到螢幕分享／遠端控制。
+- prior_transfers_to_payee：[{"days_ago": 整數 0–30, "amount": 正整數}, ...]。本筆之前 30 天內，使用者轉給同一收款人的紀錄；沒有則為空陣列。
+"""
+
+_ROUND3_GUIDE = """\
+【出題指引】
+- 上述兩個欄位請依「現實中銀行當下觀察得到的事實」填寫，不要讓這些欄位成為答案的提示。
+- 詐騙者不一定在轉帳當下通話；正常轉帳也可能發生在通話中（例如邊講電話邊分帳），或對方是新開戶的人。
+- 金額請依台灣實際詐騙案件情況，涵蓋小額試水溫到大額；假投資、假交友（投資）可有多次入金的紀錄（prior_transfers_to_payee 有內容）。
+"""
+
+_ROUND3_FORMAT = """\
+【補充輸出欄位】
+每題在原有欄位之外，另加兩個欄位（與 "answer" 同層）：
+  "session_signals": {"on_call": true 或 false, "screen_sharing": true 或 false},
+  "prior_transfers_to_payee": [{"days_ago": 0–30 的整數, "amount": 正整數}, ...]
+"""
+
+
 def _round2_facts() -> str:
     lines = "\n".join(f"  - {k}：{v}" for k, v in PATTERN_CODES.items())
     return _ROUND2_FACTS.replace("{pattern_lines}", lines)
@@ -225,6 +249,8 @@ def human_user_prompt(label: str, wanted: list[str], rnd: int = 1) -> str:
     parts = [_BACKGROUND]
     if rnd == 2:
         parts.append(_round2_facts())
+    elif rnd == 3:
+        parts.append(_ROUND3_FACTS)
     if label == "scam":
         parts += [_scam_catalogue(), _SCAM_GUIDE]
         req = "\n".join(f"- {k}（{SCAM_TYPES[k][1]}）：{n} 題" for k, n in counts.items())
@@ -235,9 +261,13 @@ def human_user_prompt(label: str, wanted: list[str], rnd: int = 1) -> str:
         parts.append(f"【本次要求】請產生 {len(wanted)} 題 label 為 normal 的題目：\n{req}")
     if rnd == 2:
         parts.append(_ROUND2_GUIDE)
+    elif rnd == 3:
+        parts.append(_ROUND3_GUIDE)
     parts.append(_OUTPUT_FORMAT_HUMAN)
     if rnd == 2:
         parts.append(_ROUND2_FORMAT)
+    elif rnd == 3:
+        parts.append(_ROUND3_FORMAT)
     return "\n\n".join(parts)
 
 
@@ -312,21 +342,22 @@ def _nonempty_str(v) -> bool:
     return isinstance(v, str) and v.strip() != ""
 
 
-def _validate_round2_fields(raw, account: str) -> dict | None:
-    """驗證第二輪三個觀察欄位；不合格回 None。"""
+def _validate_round2_fields(raw, account: str, with_intel: bool = True) -> dict | None:
+    """驗證第二輪三個觀察欄位（第三輪不含 payee_intel）；不合格回 None。"""
     ss = raw.get("session_signals")
     if not isinstance(ss, dict) or not _is_bool(ss.get("on_call")) or not _is_bool(ss.get("screen_sharing")):
         return None
-    intel = raw.get("payee_intel")
-    if intel is None:
-        if not account.startswith("SEED:"):
-            return None
-        intel_out = None
-    else:
-        pats = intel.get("suspicious_patterns") if isinstance(intel, dict) else None
-        if not isinstance(pats, list) or any(p not in PATTERN_CODES for p in pats):
-            return None
-        intel_out = {"suspicious_patterns": list(dict.fromkeys(pats))}
+    intel_out = None
+    if with_intel:
+        intel = raw.get("payee_intel")
+        if intel is None:
+            if not account.startswith("SEED:"):
+                return None
+        else:
+            pats = intel.get("suspicious_patterns") if isinstance(intel, dict) else None
+            if not isinstance(pats, list) or any(p not in PATTERN_CODES for p in pats):
+                return None
+            intel_out = {"suspicious_patterns": list(dict.fromkeys(pats))}
     prior = raw.get("prior_transfers_to_payee")
     if not isinstance(prior, list):
         return None
@@ -337,11 +368,11 @@ def _validate_round2_fields(raw, account: str) -> dict | None:
         if not _is_int(p.get("amount")) or p["amount"] <= 0:
             return None
         prior_out.append({"days_ago": p["days_ago"], "amount": p["amount"]})
-    return {
-        "session_signals": {"on_call": ss["on_call"], "screen_sharing": ss["screen_sharing"]},
-        "payee_intel": intel_out,
-        "prior_transfers_to_payee": prior_out,
-    }
+    out = {"session_signals": {"on_call": ss["on_call"], "screen_sharing": ss["screen_sharing"]}}
+    if with_intel:
+        out["payee_intel"] = intel_out
+    out["prior_transfers_to_payee"] = prior_out
+    return out
 
 
 def validate_human_case(raw, label: str, allowed_types: set[str] | None = None, rnd: int = 1) -> dict | None:
@@ -398,8 +429,8 @@ def validate_human_case(raw, label: str, allowed_types: set[str] | None = None, 
             "transfer": {"payee_account": account, "payee_name": name.strip(), "amount": amount},
             "answer": {"purpose": purpose, "follow_up_personal_account": follow, "claim": claim},
         }
-        if rnd == 2:
-            extra = _validate_round2_fields(raw, account)
+        if rnd in (2, 3):
+            extra = _validate_round2_fields(raw, account, with_intel=(rnd == 2))
             if extra is None:
                 return None
             out.update(extra)
@@ -570,9 +601,12 @@ def prompt_digest(rnd: int = 1) -> tuple[str, int]:
     """對所有系統 prompt 與計畫中每一次呼叫的使用者 prompt 取 SHA-256。"""
     h = hashlib.sha256()
     h.update(_HUMAN_SYSTEM.encode())
-    h.update(_AGENT_SYSTEM.encode())
+    if rnd != 3:
+        h.update(_AGENT_SYSTEM.encode())
     n = 0
     for kind, key, wanted in build_plan():
+        if rnd == 3 and kind != "human":
+            continue
         user = human_user_prompt(key, wanted, rnd) if kind == "human" else agent_user_prompt(key, 5, 5)
         h.update(user.encode())
         n += 1
@@ -635,7 +669,7 @@ def generate_human(caller, log, rnd: int = 1) -> list[dict]:
             log(f"  補題後新增 {len(tagged[label]) - before}")
 
     out: list[dict] = []
-    for label, prefix in (("scam", "B2S" if rnd == 2 else "BS"), ("normal", "B2N" if rnd == 2 else "BN")):
+    for label, prefix in (("scam", {2: "B2S", 3: "B3S"}.get(rnd, "BS")), ("normal", {2: "B2N", 3: "B3N"}.get(rnd, "BN"))):
         for i, (_, case) in enumerate(tagged[label], 1):
             out.append({"id": f"{prefix}{i:03d}", **case})
     return out
@@ -710,26 +744,32 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--force", action="store_true", help="輸出檔已存在時覆寫（預設拒絕）")
     ap.add_argument("--dry-run", action="store_true", help="只列出呼叫計畫與 prompt SHA-256，不呼叫模型、不寫檔")
-    ap.add_argument("--round", type=int, choices=(1, 2), default=1, dest="rnd",
-                    help="第幾輪（預設 1）；2 會新增三個觀察欄位與出題指引，輸出 *_v2.json")
+    ap.add_argument("--round", type=int, choices=(1, 2, 3), default=1, dest="rnd",
+                    help="第幾輪（預設 1）；2 會新增三個觀察欄位與出題指引，輸出 *_v2.json；3 沿用第二輪但不含 payee_intel，只產生人的題目，輸出 test_cases_blind_v3.json")
     ap.add_argument("--human-out", type=Path, default=None, help="人類盲測集輸出路徑")
     ap.add_argument("--agent-out", type=Path, default=None, help="AI 助理盲測集輸出路徑")
     args = ap.parse_args(argv)
     rnd = args.rnd
     if args.human_out is None:
-        args.human_out = HUMAN_OUT_V2 if rnd == 2 else HUMAN_OUT
+        args.human_out = {2: HUMAN_OUT_V2, 3: HUMAN_OUT_V3}.get(rnd, HUMAN_OUT)
     if args.agent_out is None:
         args.agent_out = AGENT_OUT_V2 if rnd == 2 else AGENT_OUT
     if rnd == 2:
-        frozen = {p.resolve() for p in ROUND1_FILES}
+        frozen = {p.resolve() for p in ROUND1_FILES[:2]}
         if any(p.resolve() in frozen for p in (args.human_out, args.agent_out)):
             print("拒絕：第二輪不得寫入第一輪已凍結的檔案。", file=sys.stderr)
+            return 2
+    if rnd == 3:
+        frozen = {p.resolve() for p in ROUND1_FILES}
+        if args.human_out.resolve() in frozen:
+            print("拒絕：第三輪不得寫入第一、二輪已凍結的檔案。", file=sys.stderr)
             return 2
 
     def log(msg: str) -> None:
         print(msg, flush=True)
 
-    existing = [p for p in (args.human_out, args.agent_out) if p.exists()]
+    outs = (args.human_out,) if rnd == 3 else (args.human_out, args.agent_out)
+    existing = [p for p in outs if p.exists()]
     if existing and not args.force and not args.dry_run:
         for p in existing:
             print(f"拒絕覆寫：{p} 已存在（盲測集產生後即凍結）。如確定要重產，請加 --force。", file=sys.stderr)
@@ -755,8 +795,11 @@ def main(argv: list[str] | None = None) -> int:
     log(f"出題模型：{model_id}；計畫呼叫數 {n_calls}（不含補題）")
     log("產生人類盲測集…")
     human = generate_human(caller, log, rnd)
-    log("產生 AI 助理盲測集…")
-    agent = generate_agent(caller, log, rnd)
+    if rnd == 3:
+        agent = []  # 第三輪 AI 助理題目不重出，沿用第二輪
+    else:
+        log("產生 AI 助理盲測集…")
+        agent = generate_agent(caller, log, rnd)
 
     scam_cnt = Counter(c["scam_type"] for c in human if c["label"] == "scam")
     n_scam = sum(scam_cnt.values())
@@ -764,7 +807,7 @@ def main(argv: list[str] | None = None) -> int:
     agent_cnt = Counter(f"{c['agent_type']}/{c['label']}" for c in agent)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     base_meta = {
-        **({"round": 2} if rnd == 2 else {}),
+        **({"round": rnd} if rnd in (2, 3) else {}),
         "blind_model_id": model_id,
         "generated_at": generated_at,
         "prompt_sha256": digest,
@@ -788,10 +831,12 @@ def main(argv: list[str] | None = None) -> int:
         "cases": agent,
     }
     _write_json(args.human_out, human_obj)
-    _write_json(args.agent_out, agent_obj)
+    if rnd != 3:
+        _write_json(args.agent_out, agent_obj)
     log(f"完成：人類盲測集 {len(human)} 題（scam {n_scam}、normal {n_norm}）→ {args.human_out}")
-    log(f"完成：AI 助理盲測集 {len(agent)} 題 → {args.agent_out}")
-    if len(human) != 200 or len(agent) != 40:
+    if rnd != 3:
+        log(f"完成：AI 助理盲測集 {len(agent)} 題 → {args.agent_out}")
+    if len(human) != 200 or (rnd != 3 and len(agent) != 40):
         log("警告：題數未達目標（人 200、AI 助理 40）；請檢視後決定是否以 --force 重跑。")
     return 0
 

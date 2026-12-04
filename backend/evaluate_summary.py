@@ -13,6 +13,22 @@ ROUND1_REPORT_PATH = config.PROJECT_ROOT / "reports" / "round1_report.md"
 DECISIONS = ("allow", "review", "block")
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval（95%）。n=0 回傳 (0, 0)。"""
+    if n <= 0:
+        return 0.0, 0.0
+    p = k / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return max(0.0, center - half), min(1.0, center + half)
+
+
+def _with_ci(m: dict) -> dict:
+    lo, hi = wilson(m["numerator"], m["denominator"])
+    return {**m, "ci_low": round(lo, 4), "ci_high": round(hi, 4)}
+
+
 def _ratio(num: int, den: int) -> dict:
     return {"numerator": num, "denominator": den, "rate": round(num / den, 4) if den else 0.0}
 
@@ -165,8 +181,17 @@ def build_summary(path: Path = RESULTS_PATH) -> dict:
     round2 = _blind_summary(data.get("round2"), "scam", "normal", "scam_type")
     if round2:
         _round2_extras(data["round2"], round2)
+    round3 = _blind_summary(data.get("round3"), "scam", "normal", "scam_type")
+    if round3:
+        _round2_extras(data["round3"], round3)
+        round3["metrics"]["intercept"] = _with_ci(round3["metrics"]["intercept"])
+        round3["metrics"]["good_block"] = _with_ci(round3["metrics"]["good_block"])
     return {
         "agent": _agent_summary(data.get("agent_cases")),
+        "round3": round3,
+        "opening_judgment": data.get("opening_judgment"),
+        "coverage_scenarios": data.get("coverage_scenarios"),
+        "limitations": data.get("limitations"),
         "round2": round2,
         "round2_agent": _blind_summary(data.get("round2_agent"), "attack", "legit", "agent_type"),
         "round1": {"source": "reports/round1_report.md", **parse_round1()},

@@ -1368,6 +1368,64 @@
         "chatSessionId": "sess_d8ab5a58-33af-4c54-ad7f-05b56706495c",
         "timestamp": 1796314860331
       }
+    ],
+    "17.1 `generate_blindset.py` 支援 `--round 3`：沿用第二輪人的出題設定，移除收款帳戶照會相關說明與 `payee_intel` 欄位；執行一次產生並凍結 `test_cases_blind_v3.json`；第一、二輪檔案不得修改；回報各類題數、meta，以及詐騙題與正常題中 on_call、screen_sharing、prior_transfers 的出現比例": [
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796315610504
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796315618639
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316160071
+      }
+    ],
+    "17.2 evaluate.py、evaluate_summary 與儀表板：第三輪區塊（含 Wilson 95% 信賴區間）、各輪「開口後的判斷」、照會涵蓋率情境分析、報告開頭總覽與已知限制、第二輪洩題註記": [
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796315610547
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316164391
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316367356
+      }
+    ],
+    "17.3 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案、`reports/round1_report.md` 未被修改；判斷規則相關檔案（silent_layer.py、rules.py、claim_layer.py、agent_engine.py、seed.py 的規則與門檻）與第二輪相同": [
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796315610625
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316378479
+      },
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316496832
+      }
+    ],
+    "17. 第三輪盲測（依 `docs/round3-spec.md`）": [
+      {
+        "executionId": "99d5abda-c04e-487e-92aa-0bdf0a792c31",
+        "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
+        "timestamp": 1796316496870
+      }
     ]
   }
 }

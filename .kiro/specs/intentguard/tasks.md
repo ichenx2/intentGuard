@@ -302,10 +302,19 @@
   - [x] 16.8 evaluate.py 與儀表板：四組報告（第二輪人、第二輪 AI 助理、第一輪快照、設計驗證集）；第二輪人的報告加入訊號分布、觸發訊號、依金額攔截比例
   - [x] 16.9 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/round1_report.md` 未被修改
 
-- [ ] 17. 第三輪盲測（依 `docs/round3-spec.md`）
-  - [ ] 17.1 `generate_blindset.py` 支援 `--round 3`：沿用第二輪人的出題設定，移除收款帳戶照會相關說明與 `payee_intel` 欄位；執行一次產生並凍結 `test_cases_blind_v3.json`；第一、二輪檔案不得修改；回報各類題數、meta，以及詐騙題與正常題中 on_call、screen_sharing、prior_transfers 的出現比例
-  - [ ] 17.2 evaluate.py、evaluate_summary 與儀表板：第三輪區塊（含 Wilson 95% 信賴區間）、各輪「開口後的判斷」、照會涵蓋率情境分析、報告開頭總覽與已知限制、第二輪洩題註記
-  - [ ] 17.3 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案、`reports/round1_report.md` 未被修改；判斷規則相關檔案（silent_layer.py、rules.py、claim_layer.py、agent_engine.py、seed.py 的規則與門檻）與第二輪相同
+- [x] 17. 第三輪盲測（依 `docs/round3-spec.md`）
+  - [x] 17.1 `generate_blindset.py` 支援 `--round 3`：沿用第二輪人的出題設定，移除收款帳戶照會相關說明與 `payee_intel` 欄位；執行一次產生並凍結 `test_cases_blind_v3.json`；第一、二輪檔案不得修改；回報各類題數、meta，以及詐騙題與正常題中 on_call、screen_sharing、prior_transfers 的出現比例
+  - [x] 17.2 evaluate.py、evaluate_summary 與儀表板：第三輪區塊（含 Wilson 95% 信賴區間）、各輪「開口後的判斷」、照會涵蓋率情境分析、報告開頭總覽與已知限制、第二輪洩題註記
+  - [x] 17.3 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案、`reports/round1_report.md` 未被修改；判斷規則相關檔案（silent_layer.py、rules.py、claim_layer.py、agent_engine.py、seed.py 的規則與門檻）與第二輪相同
+
+- [ ] 18. 第四輪：定版規則與第四輪盲測（依 `docs/round4-spec.md`）
+  - [ ] 18.1 開始前將目前的 `evaluation_report.md` 複製為 `reports/round3_report.md`
+  - [ ] 18.2 第一層金額訊號改為第 90 百分位（規格第 1 節），更新證據文字、幕後面板與 smoke_test
+  - [ ] 18.3 第二幕規則：`payee_domain_reported`、`reported_scam_domains` 資料表與 seed、`utility_no_link` 修正、`biller_aliases` 正規化、`confirm_each_payment` 授權欄位、放行後 `notification`（規格第 2.2 節）；購物助理主線改為讀到隱藏指令轉售頁後被導向 tixcraft-tw.shop，結果為停止並通知
+  - [ ] 18.4 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 跑完；設計驗證集結果若改變，列在報告「與預期不一致」並回報，不修改測試集檔案
+  - [ ] 18.5 `generate_blindset.py --round 4`：產生並凍結 `test_cases_blind_v4.json`、`test_cases_agent_blind_v4.json`；第一至三輪檔案不得修改；回報各類題數與 meta
+  - [ ] 18.6 evaluate.py、evaluate_summary 與儀表板：第四輪區塊與總覽（規格第 4 節），第一至三輪以快照呈現
+  - [ ] 18.7 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/` 快照未被修改
 
 ## Notes
 

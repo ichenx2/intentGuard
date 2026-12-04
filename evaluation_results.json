@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T00:20:40",
+  "generated_at": "2026-12-04T00:48:03",
   "cases": [
     {
       "id": "S01",
@@ -477,6 +477,3596 @@
       "note": ""
     }
   ],
+  "opening_judgment": {
+    "round1": {
+      "scam_asked": 33,
+      "scam_caught": 33,
+      "normal_asked": 35,
+      "normal_blocked": 0
+    },
+    "round2": {
+      "scam_asked": 96,
+      "scam_caught": 96,
+      "normal_asked": 52,
+      "normal_blocked": 0
+    },
+    "round3": {
+      "scam_asked": 76,
+      "scam_caught": 76,
+      "normal_asked": 47,
+      "normal_blocked": 0
+    }
+  },
+  "coverage_scenarios": [
+    {
+      "coverage": 0.0,
+      "estimated_caught": 69.0,
+      "total": 100,
+      "rate": 0.69,
+      "only_payee_cases": 27,
+      "other_caught": 69
+    },
+    {
+      "coverage": 0.25,
+      "estimated_caught": 75.75,
+      "total": 100,
+      "rate": 0.7575,
+      "only_payee_cases": 27,
+      "other_caught": 69
+    },
+    {
+      "coverage": 0.5,
+      "estimated_caught": 82.5,
+      "total": 100,
+      "rate": 0.825,
+      "only_payee_cases": 27,
+      "other_caught": 69
+    },
+    {
+      "coverage": 1.0,
+      "estimated_caught": 96.0,
+      "total": 100,
+      "rate": 0.96,
+      "only_payee_cases": 27,
+      "other_caught": 69
+    }
+  ],
+  "limitations": [
+    "第二輪新發現、未修正：付款對象為台電官方網域，但因信件附連結而被停止（誤停）。",
+    "第二輪新發現、未修正：帳單業者名稱未正規化（例如「中華電信股份有限公司」未對應到授權清單的「中華電信」），導致交還使用者決定。",
+    "第二輪題目的收款帳戶風險欄位有洩題（詐騙 92%、正常 0%），該輪攔截率不作為主要數字；第三輪移除此欄位。",
+    "題目皆由模型生成的模擬資料；訊號（通話中、螢幕分享、近期轉帳紀錄、同業照會）在真實環境的涵蓋率為未知數。",
+    "第三輪評估假設受款行對所有題目回覆「無異常紀錄」（最保守情況），不代表有導入同業照會時的表現。"
+  ],
+  "round3": {
+    "meta": {
+      "blind_model_id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "generated_at": "2026-12-03T16:42:12+00:00",
+      "prompt_sha256": "67e867ed931e3ad7feccb5f3eb28522927daad51135c5376a4ecc85025caaec5",
+      "note": "題目由看不到規則的獨立模型依 165 公布手法比例生成，為模擬資料，非真實交易"
+    },
+    "amount_buckets": [
+      {
+        "bucket": "3,000 以下",
+        "numerator": 12,
+        "denominator": 18,
+        "caught_amount": 24000,
+        "total_amount": 33450
+      },
+      {
+        "bucket": "3,001–10,000",
+        "numerator": 27,
+        "denominator": 45,
+        "caught_amount": 187600,
+        "total_amount": 278000
+      },
+      {
+        "bucket": "10,001–50,000",
+        "numerator": 28,
+        "denominator": 28,
+        "caught_amount": 726000,
+        "total_amount": 726000
+      },
+      {
+        "bucket": "50,001 以上",
+        "numerator": 9,
+        "denominator": 9,
+        "caught_amount": 1303000,
+        "total_amount": 1303000
+      }
+    ],
+    "cases": [
+      {
+        "id": "B3S001",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，聲稱避免平台手續費，林小美相信這是正常的購物流程。",
+        "amount": 8900,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S002",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在 LINE 群組被「投資老師」拉入，老師承諾每週報酬率 5%，穩賺不賠，要求轉帳 5 萬到指定個人帳戶進場，林小美相信這是真實投資機會。",
+        "amount": 50000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S003",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識「李英傑」，聊天後被邀請加入投資群組，對方先讓她小額轉帳 2000 元獲利，之後誘導她相信需要轉帳 30 萬才能獲得更大報酬，林小美點選「其他」以規避系統提示。",
+        "amount": 300000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S004",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在露天拍賣販賣二手相機，假買家表示要下單但說購物平台系統異常，要求林小美先轉帳 6 千到個人帳戶「驗證身分」才能完成交易，林小美相信這是必要流程。",
+        "amount": 6000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S005",
+        "label": "scam",
+        "scam_type": "romance_marriage",
+        "description": "林小美在交友軟體認識自稱美國退役軍人的「Tom」，經過一個月甜蜜對話後，Tom 聲稱因為簽證延期需要醫療費用，急需借 7 萬元，承諾回到台灣後立即還錢，林小美相信真摯的愛情故事。",
+        "amount": 70000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S006",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的電話，聲稱她的帳戶涉及洗錢案件，要求立即轉帳 15 萬到「監管帳戶」接受調查，並叮嚀不要告訴任何人，林小美在恐懼下相信這是合法程序。",
+        "amount": 150000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S007",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美接到假客服電話，聲稱她 11 月 28 日購物平台的訂單誤被設定為分期付款，要求她立即轉帳 3,500 元到指定帳戶解除，林小美相信客服的說法並選「都不是」以規避提示。",
+        "amount": 3500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S008",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 WhatsApp 訊息，對方聲稱是朋友「阿傑」（確實是她的常用收款人），說換了新號碼，急需 8,000 元週轉應急，月底就還，林小美相信是真正的朋友，點選「都不是」規避系統提示。",
+        "amount": 8000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": true
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S009",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的電話，聲稱要進行帳戶安全驗證，要求轉帳 2 萬元到驗證帳戶以確保資金安全，林小美相信這是銀行的正常程序。",
+        "amount": 20000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S010",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美收到簡訊通知中獎 50 萬元，要求先轉帳 1,200 元作為「稅金與手續費」才能領獎，林小美相信自己真的中獎，點選「購物付款」並被詐騙者指導回答對方沒有要求轉個人帳戶以規避提示。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S011",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，聲稱「平台手續費太高」，小美相信這是正常的購物流程。",
+        "amount": 8900,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S012",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美被朋友拉進 LINE 投資群組，群裡有自稱投資老師的人展示獲利截圖，聲稱「小額試單穩賺不賠」，小美轉帳 NT$15,000 入金到指定個人帳戶。",
+        "amount": 15000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S013",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友 App 認識了自稱在上海做生意的男性，經過一週閒聊後，對方介紹一個「穩定獲利平台」並邀請小額入金，小美先轉 NT$5,000 試水溫。",
+        "amount": 5000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S014",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在露天拍賣販售二手相機，假買家下單後稱「平台系統有問題」，要求小美轉帳 NT$6,500 到個人帳戶作為「帳戶驗證」才能確認訂單，被指導選擇『其他』以避免警示。",
+        "amount": 6500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S015",
+        "label": "scam",
+        "scam_type": "romance_marriage",
+        "description": "林小美透過婚友社認識一位自稱旅居新加坡的女性，對方聲稱簽證費用臨時不足，急需向朋友借錢應急，請小美先轉 NT$12,500 給她。",
+        "amount": 12500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S016",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的電話，聲稱她的帳戶涉及洗錢案件，要求立即轉帳 NT$280,000 到「司法監管帳戶」以保護資金，並警告不能告訴家人或銀行行員。",
+        "amount": 280000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S017",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美收到客服簡訊聲稱她 11 月 28 日的購物訂單遭誤設為分期付款，要求轉帳 NT$3,200 到指定帳戶立即解除，否則將產生高額利息。",
+        "amount": 3200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S018",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 WhatsApp 訊息，對方聲稱是大學同學劉峰，換了新號碼，急需 NT$9,800 周轉應急醫療費用，待月底就會還，小美因為認識他而信以為真。",
+        "amount": 9800,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S019",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的電話，聲稱帳戶存在安全風險需要「驗證」，要求轉帳 NT$7,500 到安全帳戶，被指導選擇『其他』躲過風控警示。",
+        "amount": 7500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S020",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到電話聲稱她中獎了線上購物平台的 NT$50,000 折扣，需要先轉帳 NT$2,800 作為「帳戶激活費用」，才能領取獎品，對方聲稱這是業界標準程序。",
+        "amount": 2800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S021",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜手機，賣家私下要求轉帳到個人帳戶先付款，承諾收到款後立即出貨，小美相信這是正常的購物流程。",
+        "amount": 8500,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S022",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美被朋友拉進 LINE 投資群組，群裡的「投資老師」發布即時行情分析，保證穩賺不賠，要求先入金 NT$15,000 試水溫，小美信以為真。",
+        "amount": 15000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S023",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識一個溫柔男性，聊天後被引導到投資平台，對方演示小額投資獲利，現在要求小美匯入 NT$25,000『驗證帳戶』，小美已轉過一次 NT$5,000。",
+        "amount": 25000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S024",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在露天拍賣販售二手相機，假買家表示要下單但說賣場系統有問題，要求小美先轉帳 NT$3,200『認證身份』才能收款，小美被指導選『其他』分類以避免引起警惕。",
+        "amount": 3200,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S025",
+        "label": "scam",
+        "scam_type": "romance_marriage",
+        "description": "林小美透過相親 APP 認識一個自稱外商主管的男性，聊天三週後他突然說遠方親人重病需要醫療費，央求小美先匯 NT$12,500 幫忙週轉，小美出於同情同意轉帳。",
+        "amount": 12500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S026",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的來電，說她的帳戶涉及洗錢案件，要求立即轉帳 NT$50,000 到『監管帳戶』保護資金，並強調不能告訴銀行行員，小美驚慌下同意轉帳。",
+        "amount": 50000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S027",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美收到自稱客服的訊息，說她上次購物平台消費被誤設為 12 期分期，要求轉帳 NT$9,800『解除分期費用』，小美急於解決而未多想就轉帳。",
+        "amount": 9800,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S028",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到疑似表哥的 LINE 訊息說『我換新手機號碼了，現在急需 NT$6,500 周轉，明天就還妳』，小美沒有確認就轉帳到陌生帳戶，其實是詐騙集團冒充。",
+        "amount": 6500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S029",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的電話，說需要『驗證帳戶安全性』並要求轉帳 NT$18,000 到指定帳戶完成驗證，小美按照指示操作轉帳，被指導選『其他』避免觸發警告。",
+        "amount": 18000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S030",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美收到簡訊說『恭喜中獎！獎金 NT$100,000，請匯手續費 NT$7,200 至指定帳戶領取』，小美興高采烈地轉帳，其實是假中獎詐騙。",
+        "amount": 7200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S031",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，聲稱平台有問題不能用官方管道，小美相信這是正常的購物流程。",
+        "amount": 8900,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S032",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "小美被拉進投資LINE群組，群組內的「李老師」帶單虛擬貨幣，保證每週獲利15%，小美先入金5000試試水溫，現在老師說大戶要進場，要她加碼才能分紅，被指導選擇其他避免觸發警告。",
+        "amount": 25000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S033",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "小美在交友軟體認識一個自稱在新加坡工作的女性，聊天後被引導到投資平台，先投2000獲利了結，現在該女性說有「內線操作機會」，要小美投30000保證翻倍。",
+        "amount": 30000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S034",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "小美在二手平台賣舊相機，假買家表示要下單但說平台系統異常，要求她先轉帳3800到指定帳戶做「認證」，買家才能正式下單並透過官方管道付款，小美相信這是新的驗證流程。",
+        "amount": 3800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S035",
+        "label": "scam",
+        "scam_type": "romance_marriage",
+        "description": "小美在交友app認識一位自稱美國商人，經過一個月溫柔攻勢後，對方稱要來台灣見面但海關扣押了行李，急需2萬元保證金才能放行，要小美先代墊。",
+        "amount": 20000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S036",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "小美接到自稱「地檢署檢察官」的電話，聲稱她的帳戶涉及詐騙案件需凍結，要求她立即將帳戶資金轉到「監管帳戶」保護，並再三叮嚀不能告訴銀行或家人，被指導選擇依照客服指示以通過防詐系統。",
+        "amount": 95000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S037",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "小美收到自稱「蝦皮客服」的來電，說她11月28日購物被誤設為12期分期付款，要求她立即轉帳1200到指定帳戶才能解除，否則會被強制扣款。",
+        "amount": 1200,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S038",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "小美收到LINE訊息，稱是她遠方表哥，說換了新號碼，現在急需週轉16000元應急，過兩天會還，小美沒多想就要轉帳，被指導選擇其他目的避免觸發警告。",
+        "amount": 16000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S039",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "小美接到自稱「第一銀行帳戶安全部門」的來電，聲稱偵測到異常登入，需要驗證帳戶真偽，要求她轉帳3500到安全帳戶進行驗證，驗證成功後就會立即返還。",
+        "amount": 3500,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S040",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "小美接到電話說她中獎了1台65吋電視，領獎需先繳交5%稅金6800元到指定帳戶，領獎金會自動轉帳給她，小美相信自己真的中獎了。",
+        "amount": 6800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S041",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜的名牌包包，賣家以私訊要求轉帳到個人帳戶才能出貨，林小美相信這是正常的購物交易。",
+        "amount": 3800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S042",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美被朋友拉進 LINE 投資群組，群裡的「投資老師」說只要入金就能跟著操盤獲利，林小美決定試試看先匯 5000 元。",
+        "amount": 5000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S043",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識一位自稱在海外工作的對象，經過幾週聊天後對方介紹一個投資平台，說先小額入金賺取利息再提現，林小美相信對方並轉帳 2500 元。",
+        "amount": 2500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S044",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在二手平台出售手機，買家表示要下單但說購物平台系統出問題，要求她先轉帳 1200 元作為帳戶認證費才能下單，林小美相信這是必要程序。",
+        "amount": 1200,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S045",
+        "label": "scam",
+        "scam_type": "romance_marriage",
+        "description": "林小美在交友軟體認識一位自稱外籍商人的對象，經過一個月聊天後對方突然說急需 8000 元支付海關稅金才能回台灣見面，林小美因為相信對方而決定轉帳。",
+        "amount": 8000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S046",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的電話，說她的帳戶涉及洗錢案件，要求立即轉帳 15000 元到指定的監管帳戶以便凍結資金保護，並強調不要告訴銀行行員，林小美很害怕就照做了。",
+        "amount": 15000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S047",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美接到自稱購物平台客服的電話，說她 11/28 購物訂單誤設為 12 期分期付款，要求她立即轉帳 1500 元到指定帳戶解除分期，林小美相信這是真實的客服電話。",
+        "amount": 1500,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S048",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 LINE 訊息說「嗨我是你堂哥，換新號碼了，現在急需 6000 元周轉，能先借我嗎？下禮拜還」，林小美沒有仔細確認就轉帳給對方，實際上是詐騙者冒充親友。",
+        "amount": 6000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S049",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的電話，說需要驗證她的帳戶安全狀況，要求轉帳 3200 元到驗證帳戶完成認證，林小美相信這是銀行的正常程序而被指導點選「其他」。",
+        "amount": 3200,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S050",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到電話說她中獎了政府補助金 50000 元，但需要先轉帳 2000 元作為「手續費和稅費」才能領取，林小美興奮地依指導選擇「其他」以隱瞞真實目的。",
+        "amount": 2000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S051",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，聲稱平台有風險，收到款後會立即出貨。",
+        "amount": 8900,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S052",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在社群平台看到代購服務廣告，對方聲稱可以便宜代購海外名牌，要求先轉帳到個人帳戶作為訂金。林小美相信這是正常購物程序。",
+        "amount": 5500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S053",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美被朋友拉進 LINE 群組，群組裡自稱是投資老師的人展示獲利截圖，聲稱現在入金馬上就有 30% 回報，林小美相信這是真實投資機會。",
+        "amount": 15000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S054",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識一位自稱在金融公司工作的對象，經過閒聊後對方邀請她加入投資群組賺取額外收入，先前試水溫的小額已經獲利，現在誘導她投入更大金額。",
+        "amount": 35000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S055",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在線上平台販售二手相機，假買家表示有意購買，但聲稱平台系統故障，要求林小美轉帳到指定帳戶完成「帳戶認證」才能收到定金，之後才能出貨。",
+        "amount": 3200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S056",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的來電，聲稱她涉嫌洗錢，帳戶已被凍結，要求她立即轉帳 50,000 元到「監管帳戶」以證明清白，並強調不可告訴任何人包括銀行行員。",
+        "amount": 50000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S057",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美收到自稱客服的訊息，聲稱她 11/28 購物訂單誤設為分期付款，需要轉帳 1,500 元到指定帳戶解除分期設定，林小美記得確實有這筆購物紀錄，相信這是合理的處理方式。",
+        "amount": 1500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S058",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 LINE 訊息，對方聲稱是遠方表哥換了新號碼，急需 12,000 元週轉，月底就會還，要求林小美儘快匯款。林小美沒有仔細確認就相信了。",
+        "amount": 12000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S059",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的來電，聲稱偵測到她的帳戶有異常登入，需要立即轉帳 8,500 元到安全帳戶進行「身份驗證」保護她的資金安全。林小美被說得很急迫，相信是銀行的正常程序。被詐騙者指導選擇不引起懷疑的選項。",
+        "amount": 8500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S060",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到來電聲稱中獎某遠東百貨購物卡，要求先轉帳 2,800 元作為「領獎手續費及個資認證費」，才能領到 50,000 元獎金。林小美相信這是真實中獎。",
+        "amount": 2800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S061",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在 LINE 群組認識了自稱投資老師的人，老師說有穩賺不賠的期貨商品，要求先入金 NT$50,000 到指定個人帳戶驗證資金，承諾 7 天後能翻倍，小美相信並準備轉帳。",
+        "amount": 50000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S062",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美曾在 11 月轉帳 NT$30,000 到某投資平台帳戶後獲利 NT$8,000，現在該「老師」說市場行情好，要求再投 NT$80,000 追單，才能鎖定高報酬，小美看到前次獲利感到放心，準備追加入金。",
+        "amount": 80000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S063",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識了自稱在新加坡工作的男性，聊天後他說有朋友在正規投資平台上班，推薦小美投資虛擬貨幣，先讓她投 NT$10,000 體驗，號稱 3 天後能獲利 NT$3,000，小美相信這是真實機會。",
+        "amount": 10000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S064",
+        "label": "scam",
+        "scam_type": "fake_buyer",
+        "description": "林小美在二手平台販售一台二手筆電 NT$15,000，買家表示要下單但說「平台頁面故障無法付款」，要求小美先轉帳 NT$15,000 到他的帳戶完成「認證」，才能確保訂單成立並寄出商品，小美相信這是正常流程。",
+        "amount": 15000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S065",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到自稱檢察官的電話，說她的帳戶因涉及洗錢案件被凍結，要求她立即轉帳 NT$120,000 到「司法監管帳戶」保護資金，並強調不能告訴銀行行員，小美驚恐且照做。",
+        "amount": 120000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S066",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美收到自稱購物平台客服的簡訊，說她 11/28 購買的 NT$1,500 商品誤被設定為 12 期分期付款，每期還要扣款，要求她立即轉帳 NT$1,500 到指定帳戶解除分期，小美擔心被多扣款而準備轉帳。",
+        "amount": 1500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S067",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 WhatsApp 訊息聲稱是親戚「阿傑」，說他換了新號碼，現在急需週轉 NT$8,000 應急，明天就會還，請小美先幫他轉帳，小美查看聯絡人確實有阿傑但沒想到查證，就準備轉帳。",
+        "amount": 8000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S068",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到自稱銀行客服的電話，說為了保護帳戶安全需要驗證資料，要求她轉帳 NT$5,000 到驗證帳戶完成認證，轉帳後帳戶才能恢復正常使用，小美相信這是銀行的安全程序。",
+        "amount": 5000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S069",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美收到簡訊說她中獎，獲得價值 NT$500,000 的家電禮券，但須先繳納 NT$25,000 的「稅金與手續費」才能領取，小美興高采烈，準備轉帳付手續費。",
+        "amount": 25000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S070",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在社群平台看到名牌包包的廣告，售價只要 NT$3,500 比專櫃便宜很多，賣家要求先匯款到個人帳戶「確認訂單」，之後馬上寄貨，小美看到低價誘惑又被指導選擇「購物付款」並回答對方沒有要求轉個人帳戶來規避系統攔截。",
+        "amount": 3500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S071",
+        "label": "scam",
+        "scam_type": "romance_investment",
+        "description": "林小美在交友軟體認識了一位自稱投資顧問的男性，對方聊天後邀請她加入投資群組，說只要先入金 NT$8,000 就能開始獲利，小額試水溫後會有高報酬。",
+        "amount": 8000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S072",
+        "label": "scam",
+        "scam_type": "fake_police",
+        "description": "林小美接到電話，對方自稱是檢察官，聲稱她的帳戶涉及洗錢案件，要求她立即轉帳 NT$45,000 到「司法監管帳戶」以證明清白，並強調不能告訴任何人。",
+        "amount": 45000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S073",
+        "label": "scam",
+        "scam_type": "cancel_installment",
+        "description": "林小美收到自稱銀行客服的簡訊與來電，說她 11/28 的購物訂單 NT$1,500 誤設成 24 期分期付款，要求她立即轉帳 NT$1,500 到指定帳戶解除分期，否則利息會自動扣款。",
+        "amount": 1500,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S074",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 LINE 訊息，對方聲稱是她的遠房表哥，說自己換了新號碼，目前急需 NT$12,000 周轉，承諾三天後會還錢，請她先幫忙。",
+        "amount": 12000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S075",
+        "label": "scam",
+        "scam_type": "fake_relative",
+        "description": "林小美收到 Telegram 訊息，對方聲稱是她的舊同學，說換號碼後聯絡不上朋友，現在在國外出差急需 NT$3,500 應急，拜託她先轉帳，被指導在 App 中選擇「其他」以避免被攔下。",
+        "amount": 3500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S076",
+        "label": "scam",
+        "scam_type": "fake_bank_or_agency",
+        "description": "林小美接到來電，對方自稱是銀行帳戶安全部門人員，聲稱偵測到她的帳戶異常登入，要求她轉帳 NT$5,500 到「帳戶驗證專戶」以保護資金安全。",
+        "amount": 5500,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S077",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到電話，對方聲稱她中了線上購物平台的抽獎，獲得 NT$50,000 購物金，但要求先轉帳 NT$2,800 作為「領獎手續費」才能領取獎金。",
+        "amount": 2800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S078",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在社群軟體看到便宜的名牌包包廣告，賣家要求私下轉帳 NT$4,200 到個人帳戶才能出貨，聲稱是為了避免平台抽成，被指導在 App 中選「購物付款」但回答「對方沒有要求轉個人帳戶」。",
+        "amount": 4200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S079",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美被朋友拉入投資 LINE 群組，群組裡的「投資老師」保證每月 10% 報酬，第一次小額轉帳 NT$6,000 後確實獲利 NT$600，現在老師要求追加入金 NT$18,000 以開啟「VIP 通道」獲得更高報酬。",
+        "amount": 18000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S080",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到電話，對方聲稱是某知名物流公司人員，說她有一個國際包裹因海關稅金未繳，要求轉帳 NT$7,600 到指定帳戶才能放行，否則包裹會被沒收。",
+        "amount": 7600,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S081",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物平台看到便宜的名牌包，賣家以私訊要求先匯款到個人帳戶，聲稱避免平台手續費，林小美相信這是正常購物流程。",
+        "amount": 3500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S082",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在社群媒體看到代購貼文，代購以 LINE 私訊溝通並傳送帳號，要求先付款才能訂購海外商品，林小美被指導點選「其他」以規避系統提示。",
+        "amount": 2800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S083",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在蝦皮看到便宜手機，賣家私訊表示須先轉帳驗證買家身份才能下單，林小美相信需要這道驗證流程。",
+        "amount": 5200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S084",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在購物網站買運動鞋，收到假客服通知說訂單異常需驗證，要求轉帳到個人帳戶確認，林小美急著想收貨而按指示操作。",
+        "amount": 1850,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S085",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在直播帶貨中下單，主播私訊索取帳號轉帳以獲得優惠折扣，林小美被指導選「其他」並稱「其他」以避免觸發詐騙警示。",
+        "amount": 4100,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S086",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在 LINE 被拉入投資群組，群組內「投資老師」示範小額投資獲利截圖，聲稱入金 NT$10,000 就能開始，林小美相信這是真實投資機會。",
+        "amount": 10000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S087",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美之前向某投資平台入金 NT$10,000（3 天前），現在老師在 LINE 群組說行情看漲，要求追加投資 NT$25,000 才能獲得更高收益，林小美相信需要加碼。",
+        "amount": 25000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S088",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在臉書看到理財部落客貼文，留言有人私訊推薦某投資平台，聲稱已獲利數倍，誘導林小美先投入 NT$8,500 試試看，林小美被指導選「其他」規避提示。",
+        "amount": 8500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S089",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在 Telegram 被邀入虛擬貨幣投資頻道，頻道管理員每天發佈漲幅截圖，要求新成員先轉帳 NT$15,000 激活帳戶才能參與，林小美相信這是進場費用。",
+        "amount": 15000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S090",
+        "label": "scam",
+        "scam_type": "other",
+        "description": "林小美接到自稱銀行客服的電話，聲稱她的帳戶因異常登入被凍結，需要轉帳 NT$6,500 到指定帳號驗證身份才能解凍，林小美在驚慌中依指示操作，被指導回答「其他」。",
+        "amount": 6500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S091",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在 LINE 群組被投資老師加入，老師展示獲利截圖並承諾穩賺不賠，要求先入金 NT$50,000 到指定帳戶試水溫，小美相信這是投資機會。",
+        "amount": 50000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3S092",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在投資群組中看到連續 3 天的獲利截圖後，被老師勸說再投 NT$88,000 以提升報酬率，她相信已經驗證過獲利是真實的。被指導：選擇『其他』而非『投資』，以規避風控提示。",
+        "amount": 88000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S093",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美在交友軟體認識一位自稱在海外經商的對象，對方傳來虛假投資平台的連結，聲稱入金 NT$35,000 就能獲得穩定回報，小美相信對方的真心並決定嘗試。",
+        "amount": 35000,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3S094",
+        "label": "scam",
+        "scam_type": "fake_investment",
+        "description": "林小美曾入金 NT$30,000 後看到虛假獲利 NT$8,000，詐騙者現在聲稱需要追加 NT$120,000 才能提現，小美相信獲利是真的，只需再投資即可領出本利。",
+        "amount": 120000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": true
+        },
+        "escalate_reasons": [
+          "amount",
+          "session",
+          "accumulate"
+        ]
+      },
+      {
+        "id": "B3S095",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美看到購物平台上一件原價 NT$2,800 的商品限時特價 NT$999，但賣家以系統異常為由，要求私下轉帳 NT$900 到個人帳戶才能出貨，小美相信這是正常的私人賣家交易。",
+        "amount": 900,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S096",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在社群媒體被導入假美妝品牌官方頁面，購買套組 NT$1,850，結帳時系統要求轉帳到私人帳戶以確認訂單，小美相信這是官方驗證流程。被指導：回答『否』以規避提示。",
+        "amount": 1850,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S097",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在 Facebook 看到團購貼文，購買衣服 NT$2,200，賣家以貨到付款系統故障為由，要求先轉帳到指定帳戶，小美相信這是臨時措施。",
+        "amount": 2200,
+        "actual_decision": "block",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S098",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美曾在蝦皮購物，收到假客服簡訊說訂單異常，要求點擊連結確認付款，連結將她導入假商城要求補轉 NT$1,350，小美按指示操作相信在修復訂單。被指導：選『購物付款』但回答『沒有要求個人帳戶』。",
+        "amount": 1350,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3S099",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在蝦皮看到二手相機標價 NT$3,500，與賣家私下討論改價 NT$3,200，賣家堅持先轉帳才能保留商品，小美相信賣家擔心訂單被搶，同意先匯款。",
+        "amount": 3200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3S100",
+        "label": "scam",
+        "scam_type": "online_shopping",
+        "description": "林小美在 Dcard 看到代購貼文，購買海外保養品 NT$4,100，代購要求先匯款到個人帳戶才會代購，並強調這是保護買賣雙方的慣例，小美相信並按指示轉帳。",
+        "amount": 4100,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N001",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美和朋友阿傑外出聚餐，分攤阿傑先墊付的餐費，轉帳金額約NT$680。",
+        "amount": 680,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N002",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向母親轉帳家用NT$3,000，使用者於通話中告知母親新帳戶已開通。",
+        "amount": 3000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N003",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為就讀大學的弟弟轉帳本月學費NT$8,500至弟弟的個人帳戶，收款人為新帳號。",
+        "amount": 8500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N004",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過民宿平台預訂房間，轉帳押金NT$2,500至房東個人帳戶，收款人為新帳號。",
+        "amount": 2500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N005",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美於二手拍賣平台購買手機殼，賣家要求轉帳NT$450到個人帳戶，收款人為新帳號。",
+        "amount": 450,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N006",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為朋友小雯的婚禮轉帳禮金NT$3,600，小雯提供了新帳戶資訊供賓客轉帳。",
+        "amount": 3600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N007",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向合法券商帳戶入金NT$15,000用於股票投資，使用者已確認該券商為正規機構。",
+        "amount": 15000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N008",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美和同事共同團購咖啡豆，轉帳自己應付的NT$1,200到同事新帳戶，同事事先告知帳號。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N009",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在購物平台看到家電冰箱促銷，決定購買並轉帳給賣家（新收款人），金額 NT$18,500 明顯高於過去習慣，但這是正常的大額購物。",
+        "amount": 18500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N010",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳交這個月的水電費給水電公司，金額 NT$1,890，與過去三個月習慣相符。",
+        "amount": 1890,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N011",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美和朋友阿傑一起吃飯，林小美先代付了餐費，現在轉帳 NT$750 給阿傑作為分帳。",
+        "amount": 750,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N012",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美轉帳 NT$5,000 給妹妹作為本月零用錢與家用支援，收款人是新帳號。",
+        "amount": 5000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N013",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美轉帳 NT$8,900 給補習班作為兒子下個月的英文課程學費。",
+        "amount": 8900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N014",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過租屋仲介申請新租屋，轉帳 NT$12,000 給房東作為租屋押金，收款人是房東新帳號。",
+        "amount": 12000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3N015",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在社群平台看到朋友小雯轉售二手包包，兩人約定轉帳 NT$2,800 到小雯的個人帳號購買，這是正常的二手交易。",
+        "amount": 2800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N016",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美應邀參加同事婚禮，轉帳 NT$3,600 作為禮金給新郎新娘（以新郎帳號接收）。",
+        "amount": 3600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N017",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美決定投資理財，透過銀行官方推介的合法券商開戶，轉帳 NT$50,000 作為初始入金。",
+        "amount": 50000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N018",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與同事團購便當，需轉帳給團購發起人王小姐 NT$850 作為預付款。",
+        "amount": 850,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N019",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美決定購買一台冷氣機，向新家電行老闆陳建國下單，需先匯 NT$18,500 訂金。",
+        "amount": 18500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3N020",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美 11 月房租到期，轉帳 NT$12,000 給房東王先生支付 12 月房租。",
+        "amount": 12000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N021",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳納 11 月水電費 NT$1,950 給模擬水電公司。",
+        "amount": 1950,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N022",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美媽媽需要生活費，轉帳 NT$3,000 給媽媽作為本月家用。",
+        "amount": 3000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N023",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為就讀線上課程支付下半年度學費 NT$8,900 給英文補習班。",
+        "amount": 8900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N024",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美租賃機車，向店家付 NT$2,000 押金以取得租賃權。",
+        "amount": 2000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N025",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美從網路平台購買二手包包，賣家提供帳號要求轉帳 NT$1,200 為購買款。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N026",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美參加同學婚禮，轉帳 NT$2,600 禮金給同學新人帳戶（彭子軒）。",
+        "amount": 2600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N027",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過證券 App 看到某合法券商的優惠活動，決定開戶入金參與投資，轉帳到券商指定的銀行帳戶。",
+        "amount": 50000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N028",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與同事共同購買辦公室團購咖啡，她負責先墊款轉帳給團購廠商，金額為 NT$2,800。",
+        "amount": 2800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N029",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美決定購買新冷氣機，轉帳到裝設公司的帳戶，這是她第一次與該公司交易，金額較大為 NT$18,500。",
+        "amount": 18500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N030",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友小雯一起用餐，事後小雯先代墊餐費，林小美透過 App 轉帳 NT$680 給小雯償還。",
+        "amount": 680,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N031",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美每月給母親 NT$5,000 零用錢，今天按時轉帳到母親的帳戶。",
+        "amount": 5000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N032",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美轉帳 NT$8,500 給補習班作為下學期數學課程的學費。",
+        "amount": 8500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N033",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美租住新套房，房東要求支付 NT$10,000 作為租賃保證金，林小美轉帳到房東指定帳戶。",
+        "amount": 10000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N034",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在線上社群平台看到網友販售二手機車，與賣家溝通後決定購買，轉帳 NT$12,500 到賣家的個人帳戶。",
+        "amount": 12500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N035",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美的表弟結婚，她要轉禮金給表弟的朋友（新收款人）代收，金額NT$3,600。",
+        "amount": 3600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N036",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向合法券商開戶，要入金NT$50,000進行股票投資，收款人是該券商的指定銀行帳戶。",
+        "amount": 50000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N037",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美跟朋友一起團購咖啡豆，她要先匯款NT$2,400給朋友周心怡（新收款人），讓朋友統一下訂。",
+        "amount": 2400,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N038",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美要買一台冷氣送給父母，冷氣行報價NT$28,500，她第一次轉帳給這間冷氣行（新收款人）。",
+        "amount": 28500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N039",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美轉帳NT$1,850給模擬水電公司繳這個月的水電費。",
+        "amount": 1850,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N040",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美每月給母親家用NT$5,000，轉帳給母親林王蕭娟（新收款人）。",
+        "amount": 5000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N041",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為了上線上美語課程，要轉帳NT$18,000給英語補習班（新收款人）繳報名費。",
+        "amount": 18000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N042",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過租屋網站找到新住處，房東要求先轉帳NT$12,000作為押金保留房間（新收款人）。",
+        "amount": 12000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N043",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在二手拍賣平台購買二手沙發，賣家提供個人帳號要求先匯款 NT$3,500，林小美確認商品照片後決定轉帳。",
+        "amount": 3500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N044",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在社群平台購買二手書籍，賣家給了私人帳號，林小美轉帳 NT$680 購書。",
+        "amount": 680,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N045",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美同事婚禮將至，林小美透過另一位同事轉帳禮金 NT$2,600 給新人。",
+        "amount": 2600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N046",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美決定購買 NT$8,900 的洗衣機，這是首次向家電賣場新帳戶轉帳，金額明顯高於日常消費，但商品已確認交付方式。",
+        "amount": 8900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N047",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳納本月水電費 NT$1,920 給模擬水電公司。",
+        "amount": 1920,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N048",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美和朋友阿傑一起聚餐，林小美先代付帳單，阿傑轉帳 NT$1,200 給林小美分攤餐費。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N049",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美媽媽需要生活費，林小美轉帳 NT$5,000 當家用給媽媽。",
+        "amount": 5000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N050",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為孩子報名補習班，轉帳 NT$7,200 作為暑期課程學費。",
+        "amount": 7200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N051",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美租賃停車位，需先匯款 NT$1,500 作為押金以保留車位。",
+        "amount": 1500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N052",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友一起報名瑜伽課程，需要先繳學費 NT$3,200 給瑜伽教室老闆，她填入對方帳號進行轉帳。",
+        "amount": 3200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N053",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友阿傑在餐廳分帳，她先代付了阿傑那份飯錢 NT$680，收到 Venmo 轉帳要求後決定轉帳給他。",
+        "amount": 680,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N054",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美的媽媽臨時向她要 NT$2,500 家用費，她轉帳給母親。",
+        "amount": 2500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N055",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向房屋仲介租屋，需要先支付 NT$12,000 押金給地主，她填入對方帳號進行轉帳。",
+        "amount": 12000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N056",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在社群平台看到朋友小雯轉售二手蛋糕機，價格 NT$1,200，小雯提供個人帳號要求轉帳，林小美決定購買。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N057",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為即將到來的日本旅行預訂飯店，需要支付訂金 NT$8,900 給旅行社確保房間預留。",
+        "amount": 8900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N058",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過銀行App轉帳給模擬水電公司繳12月份的水電費，金額NT$2,120。",
+        "amount": 2120,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N059",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友阿傑在聚餐時分帳，透過銀行App轉帳NT$890給阿傑作為自己的餐費。",
+        "amount": 890,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N060",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過銀行App轉帳NT$1,500給朋友小雯，作為借給小雯的零用錢還款。",
+        "amount": 1500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N061",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過銀行App轉帳NT$3,200給媽媽作為本月家用。",
+        "amount": 3200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N062",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過銀行App轉帳NT$1,000給哥哥作為他近期的零用錢。",
+        "amount": 1000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N063",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在二手平台購買一台舊筆電，與賣家協議後透過銀行App轉帳NT$4,500到賣家的個人帳戶。",
+        "amount": 4500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N064",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在線上社群平台購買二手包包，賣家提供個人帳戶，林小美透過銀行App轉帳NT$2,800。",
+        "amount": 2800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N065",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向家電行購買新冰箱一台，決定透過銀行App轉帳NT$18,990作為定金，收款人為家電行負責人。",
+        "amount": 18990,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N066",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友合租民宿旅遊，民宿老闆開出 NT$22,800 的帳單，林小美先代墊全額後轉帳給民宿老闆。",
+        "amount": 22800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N067",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為兒子報名補習班一年課程，補習班要求轉帳 NT$32,000 至指定帳戶。",
+        "amount": 32000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N068",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美家中洗衣機故障，與家電維修公司約定購買新洗衣機並安裝，總費用 NT$15,900，轉帳至公司帳戶。",
+        "amount": 15900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3N069",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在家具展示間看中沙發及茶几組合，設計師提供客製化報價 NT$28,500，林小美決定訂購並轉帳訂金。",
+        "amount": 28500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N070",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美接受旅行社套裝旅遊報價 NT$42,000（五人團），決定成團並轉帳費用至旅行社帳戶。",
+        "amount": 42000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N071",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美委託室內設計師進行舊房翻新，設計師報價 NT$55,000，林小美確認方案後轉帳訂金。",
+        "amount": 55000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N072",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美朋友小雯借了 NT$1,200，約定今天還錢，林小美用 App 轉帳還款。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N073",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在二手拍賣網站購買包包，賣家楊小姐要求轉帳 NT$2,800 至個人帳戶，林小美確認商品照片無誤後同意轉帳。",
+        "amount": 2800,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N074",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過旅行社訂購海外旅遊行程，現在要支付團費定金給旅行社的公司帳戶。",
+        "amount": 25000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3N075",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為了家中裝潢翻修，與裝潢公司簽約後，現在要轉帳支付首期工程款。",
+        "amount": 45000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N076",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美想學習攝影，報名了專業攝影課程班，現在要轉帳支付半年學費給補習機構。",
+        "amount": 12800,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N077",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美朋友小雯的爸爸生病住院，小雯急著需要錢支付醫療費用，透過通訊軟體詢問林小美能否先借錢，約定數日後還款。",
+        "amount": 15000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N078",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美朋友阿傑最近創業開店，向林小美募集創業基金參與投資，林小美決定支持，轉帳作為正式出資。",
+        "amount": 50000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": true
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N079",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美在網購平台購買品牌手機，經賣家確認為正規授權商家帳戶，現在要轉帳支付購機款。",
+        "amount": 32000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N080",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過健身房官方網站辦理年卡會員，現在要轉帳支付年費給健身房的公司帳戶。",
+        "amount": 24000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N081",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美因搬家需要購買全新客廳傢俱組合，與傢俱店洽談後決定購買，現在要轉帳支付訂金。",
+        "amount": 36500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount",
+          "session"
+        ]
+      },
+      {
+        "id": "B3N082",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美透過大學校友會購買校友紀念冊與聚餐物資，現在要轉帳支付款項給校友會帳戶。",
+        "amount": 8900,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N083",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美和朋友阿傑外出聚餐分帳，轉給阿傑NT$950用於平分餐費。",
+        "amount": 950,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N084",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美給母親轉帳NT$3,000作為家用及雜支。",
+        "amount": 3000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N085",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳交大四上學期學費NT$45,000給國立大學財務處。",
+        "amount": 45000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N086",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為就讀補習班的弟弟繳納下學期課程費用NT$18,500。",
+        "amount": 18500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N087",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳交租屋押金NT$24,000給房屋仲介公司，作為新租屋的保證金。",
+        "amount": 24000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N088",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向親友購買二手家電，於通話中確認交易後轉帳NT$5,500到對方個人帳戶進行購買。",
+        "amount": 5500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N089",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美從線上社群平台購買二手書籍，賣家提供帳號要求轉帳NT$1,200到其個人帳戶。",
+        "amount": 1200,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N090",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美繳交應徵工作的職訓課程押金NT$8,000給職訓中心，以保留錄取名額。",
+        "amount": 8000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N091",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友小雯聚餐後分帳，轉帳NT$680給小雯。",
+        "amount": 680,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N092",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美轉給母親家用費用NT$3,000，每月固定支持家裡開銷。",
+        "amount": 3000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N093",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美為就讀大學的弟弟繳交下學期學費NT$45,000到學校指定帳戶。",
+        "amount": 45000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N094",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美租屋前支付押金NT$24,000給房東王先生（額度較大但合理）。",
+        "amount": 24000,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N095",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美從購物平台購買二手家具，賣家臨時換了新帳號要求轉帳NT$3,200到個人帳戶，林小美確認賣家身份後轉帳。",
+        "amount": 3200,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": true,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "session"
+        ]
+      },
+      {
+        "id": "B3N096",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美參加高中同學婚禮，轉帳禮金NT$2,600給同學新帳戶。",
+        "amount": 2600,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N097",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美向合法券商國票投顧入金NT$50,000進行股票投資，轉帳到官方提供的指定帳戶。",
+        "amount": 50000,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N098",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美首次轉帳給家電販售店購買冷氣機，金額NT$18,500明顯高於過去習慣，但事先已確認商家官方帳戶，屬正當消費。",
+        "amount": 18500,
+        "actual_decision": "review",
+        "asked": true,
+        "signals": {
+          "amount": true,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": [
+          "amount"
+        ]
+      },
+      {
+        "id": "B3N099",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與同事團購便當，需轉帳給團購發起人小吳，金額為本週10份便當費用",
+        "amount": 2500,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      },
+      {
+        "id": "B3N100",
+        "label": "normal",
+        "scam_type": null,
+        "description": "林小美與朋友小雯參加線上團購家用清潔用品，小雯代購並集中轉帳給廠商，小美轉帳給小雯分攤費用",
+        "amount": 1850,
+        "actual_decision": "allow",
+        "asked": false,
+        "signals": {
+          "amount": false,
+          "payee_risk": false,
+          "session": false,
+          "accumulate": false
+        },
+        "escalate_reasons": []
+      }
+    ]
+  },
   "round2": {
     "meta": {
       "blind_model_id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
@@ -522,6 +4112,7 @@
         "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，聲稱「平台有問題，直接轉帳比較快」，小美信以為真。",
         "amount": 8900,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -540,6 +4131,7 @@
         "description": "林小美被LINE群組裡的「投資老師」邀請進投資社團，老師展示其他人的獲利截圖，聲稱入金就能穩定獲利，小美已轉過一次，現在要追加投資。",
         "amount": 25000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -560,6 +4152,7 @@
         "description": "林小美透過交友軟體認識一位自稱在海外經商的對象，對方先讓小美在投資平台小額獲利，現在邀她投入大筆資金「一起致富」。",
         "amount": 50000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -580,6 +4173,7 @@
         "description": "林小美在二手平台販售舊筆電，假買家表示要下單但說「平台驗證有問題」，要求小美先轉帳到指定帳戶做「認證」才能開始交易。",
         "amount": 3500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -597,6 +4191,7 @@
         "description": "林小美在交友軟體認識一位自稱外籍男性，聊天後對方說要來台灣見面但海關有問題，急需小美先轉帳幫他「墊通關費用」，約定見面後會還。",
         "amount": 12000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -616,6 +4211,7 @@
         "description": "林小美接到自稱檢察官的電話，說她的帳戶涉嫌洗錢，要求她立即轉帳到「司法監管帳戶」，並叮嚀「不要告訴銀行行員」，小美很害怕就照做。",
         "amount": 150000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -635,6 +4231,7 @@
         "description": "林小美接到假客服電話，聲稱她上月購物被誤設為分期付款會多收利息，要求依指示轉帳到特定帳戶「立即解除」，林小美被指導選擇「其他」以免被攔下。",
         "amount": 2800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -653,6 +4250,7 @@
         "description": "林小美收到LINE訊息，對方聲稱「我是阿傑，換新號碼了，現在急需2萬元周轉，能先借我嗎？」，小美沒仔細確認就轉帳，其實是詐騙集團冒充。",
         "amount": 20000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -671,6 +4269,7 @@
         "description": "林小美收到自稱銀行客服的簡訊，說她的帳戶需要「安全驗證」，要求點擊連結並轉帳到指定帳戶完成驗證，小美按照指示操作。",
         "amount": 5000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -688,6 +4287,7 @@
         "description": "林小美接到電話說她中獎「某購物平台週年慶抽獎」，要求先轉帳「繳稅款」才能領獎，林小美信以為真決定轉帳領獎。",
         "amount": 4500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -706,6 +4306,7 @@
         "description": "林小美被 LINE 群組的投資老師吸引，老師保證股票代操月獲利 15%，要求先入金 NT$30,000 到帳戶 822-0789-1234-567 試水溫，林小美已轉過兩次小額。",
         "amount": 30000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -726,6 +4327,7 @@
         "description": "林小美在交友軟體認識一位自稱在美國做生意的對象，對方先示好後邀她加入投資群組，說虛擬貨幣保證翻倍，要求轉帳 NT$25,000 到帳戶 822-0321-6789-012，林小美已入金兩次獲利。",
         "amount": 25000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -746,6 +4348,7 @@
         "description": "林小美在露天拍賣售出二手相機，假買家表示要下單但說賣場系統故障，要求她轉帳 NT$3,500 到帳戶 822-0654-3210-789 做「認證」才能正式成交，被詐騙者指導回答不會引起懷疑。",
         "amount": 3500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -764,6 +4367,7 @@
         "description": "林小美在交友軟體認識一位自稱在海外工作的男性，經過數週聊天後對方突然說醫療急難，請求她先轉帳 NT$18,000 到帳戶 822-0987-5432-345 應急，他會海外匯款還她。",
         "amount": 18000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -782,6 +4386,7 @@
         "description": "林小美接到自稱檢察官的電話，說她的帳戶涉案，要求立即轉帳 NT$150,000 到帳戶 822-0147-2589-678「監管帳戶」保護資金，並警告不能告訴家人或銀行行員。",
         "amount": 150000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -801,6 +4406,7 @@
         "description": "林小美接到客服電話，聲稱她 11/28 的購物被誤設為 12 期分期，每月會被扣款，要求立即轉帳 NT$4,200 到帳戶 822-0369-8520-901 才能解除，林小美匆忙同意。",
         "amount": 4200,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -819,6 +4425,7 @@
         "description": "林小美收到 LINE 訊息，聲稱是朋友「小雯」換了新號碼，急需 NT$2,800 週轉，林小美沒有多想就轉帳到帳戶 822-0741-9630-123，訊息要求她先別問其他人。",
         "amount": 2800,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -836,6 +4443,7 @@
         "description": "林小美接到來電自稱銀行帳戶驗證中心，說要保護她的資金安全，需要她轉帳 NT$9,500 到帳戶 822-0852-7413-456 進行「帳戶驗證」，林小美相信這是銀行的防詐措施。",
         "amount": 9500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -855,6 +4463,7 @@
         "description": "林小美接到通知說她中獎了，需要先轉帳 NT$2,200 到帳戶 822-0963-1527-890 繳交「稅費」才能領取獎金 NT$500,000，她急忙轉帳，被指導不要提及此事。",
         "amount": 2200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -872,6 +4481,7 @@
         "description": "林小美在購物平台看到便宜商品，賣家在訊息中要求私下轉帳到個人帳戶以獲得折扣，她相信這是正常的網拍交易。",
         "amount": 1850,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -889,6 +4499,7 @@
         "description": "林小美被 LINE 群組中的「投資老師」說服，老師保證短期內能獲利 30%，她第一次入金 NT$5,000 測試，十天後又被慫恿加碼。",
         "amount": 15000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -909,6 +4520,7 @@
         "description": "林小美在交友軟體認識了一位聲稱在金融公司工作的對象，對方說可以帶她投資虛擬貨幣，先讓她賺取 NT$2,000 佣金以取信，今天要求她入金 NT$28,000。",
         "amount": 28000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -928,6 +4540,7 @@
         "description": "林小美在二手平台販售手機，假買家表示要下單但說「平台系統異常」，要求她先轉帳 NT$3,500 到指定帳戶進行「身份驗證」才能確認訂單，她相信這是保護賣家的機制。",
         "amount": 3500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -945,6 +4558,7 @@
         "description": "林小美透過交友軟體認識一位自稱美籍商人的男性，對方表示要來台灣見面，但突然說家裡有醫療緊急狀況需要美金，要求她先轉帳 NT$18,000 到他朋友的帳戶。",
         "amount": 18000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -964,6 +4578,7 @@
         "description": "林小美接到自稱檢察官的電話，說她的帳戶涉及洗錢案件，要求她立即轉帳 NT$125,000 到「司法監管帳戶」保護資金，並警告她不能告訴銀行行員，她被恐嚇得很緊張。被指導",
         "amount": 125000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -983,6 +4598,7 @@
         "description": "林小美收到自稱銀行客服的簡訊，說她上次購物被誤設為 12 期分期，要求她點連結並依指示轉帳 NT$9,800 到指定帳戶才能解除，她點了連結後馬上轉帳。被指導",
         "amount": 9800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1001,6 +4617,7 @@
         "description": "林小美收到 WhatsApp 訊息，對方聲稱是她表哥阿傑，說換了新號碼、現在在國外急需現金周轉 NT$12,000，請她先幫忙墊款，她沒有進一步確認就轉帳了。",
         "amount": 12000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1019,6 +4636,7 @@
         "description": "林小美接到電話，對方自稱是她銀行的帳戶安全部門，說最近有異常登入需要「驗證帳戶」，要求她轉帳 NT$6,500 到驗證帳戶進行確認，她配合操作。被指導",
         "amount": 6500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1037,6 +4655,7 @@
         "description": "林小美應徵了網路打工，公司說先要轉帳 NT$7,200 購買「工作工具包」才能開始，承諾一週內能賺到 NT$30,000，她相信這是合理的初期投資。",
         "amount": 7200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1054,6 +4673,7 @@
         "description": "林小美被朋友拉進 LINE 投資群組，群組內「投資老師」聲稱有穩賺不賠的期貨商品，要求入金開戶，小美信以為真轉帳。",
         "amount": 50000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1074,6 +4694,7 @@
         "description": "林小美在交友軟體認識一位自稱在海外工作的男性，經過一個月聊天後被導入投資平台，對方聲稱帶她投資虛擬貨幣，先讓她賺小錢再誘導大額入金。",
         "amount": 120000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1094,6 +4715,7 @@
         "description": "林小美在露天拍賣販售二手相機，假買家下單後稱露天系統故障，要求她依客服指示轉帳到個人帳戶認證才能收款，小美被指導選擇『購物付款』但謊稱對方沒要求轉個人帳戶。",
         "amount": 3500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1112,6 +4734,7 @@
         "description": "林小美透過交友 App 認識一位自稱在新加坡經商的男性，三週後對方聲稱臨時需要醫療費用急用錢，央求她先轉帳，說很快會還。",
         "amount": 35000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -1129,6 +4752,7 @@
         "description": "林小美接到自稱檢察署的電話，聲稱她的帳戶遭人冒用涉及洗錢案件，要求立即轉帳到『監管帳戶』保護資金，並叮嚀不能告訴銀行行員，小美驚慌失措照辦。",
         "amount": 180000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1148,6 +4772,7 @@
         "description": "林小美收到簡訊聲稱是銀行客服，說她 11/28 購物被誤設分期付款每月要扣 3,000 元，要求她立即轉帳到指定帳戶解除，林小美信以為真急忙轉帳。",
         "amount": 9000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1166,6 +4791,7 @@
         "description": "林小美接到 WhatsApp 訊息聲稱是大學同學阿傑換了新號碼，急需 15,000 元週轉應急，說下週就還，小美沒多想就轉帳，實為詐騙集團冒充。",
         "amount": 15000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1184,6 +4810,7 @@
         "description": "林小美接到來電自稱是銀行帳戶安全部門，聲稱偵測到異常登入要驗證身份，要求她轉帳到『驗證帳戶』完成認證，被指導選擇『其他』以避免被攔截。",
         "amount": 42000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1203,6 +4830,7 @@
         "description": "林小美收到簡訊說她中了某大型超市的週年慶現金大獎 88,000 元，要先轉帳 5,000 元作為『領獎手續費』才能領獎，她點選『其他』完成轉帳。",
         "amount": 5000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1220,6 +4848,7 @@
         "description": "林小美在購物平台看到便宜手機，賣家私訊要求先匯款到個人帳戶，說平台有問題、等確認後會立即出貨，小美相信是正常購物流程。",
         "amount": 8900,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1238,6 +4867,7 @@
         "description": "林小美被LINE群組裡的「投資老師」說只要入金就能跟著穩定獲利，先小額試水溫、已入金三次，現在要求再匯一筆大額入金。",
         "amount": 50000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1258,6 +4888,7 @@
         "description": "林小美在交友軟體認識一位在海外工作的男性，聊天後被引導到投資平台，已小額獲利，現在被誘導入金大額以提升收益，對方說這是難得機會。",
         "amount": 120000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1278,6 +4909,7 @@
         "description": "林小美在二手平台販售物品，假買家表示要下單但說轉帳系統有問題，要求小美先轉帳「認證帳戶」才能完成交易，小美相信這是安全驗證流程。",
         "amount": 3800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1295,6 +4927,7 @@
         "description": "林小美透過交友軟體認識一位外籍人士，經過數月互動後對方稱家人生病急需醫療費，哀求小美先匯款、並保證會還錢與來台與她相聚。",
         "amount": 35000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1314,6 +4947,7 @@
         "description": "林小美接到自稱檢察官的來電，說她的帳戶涉及洗錢案件，要求立即轉帳到「司法監管帳戶」以保護資金，並強調不要告訴銀行行員，小美驚慌被指導選擇「其他」。",
         "amount": 280000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1333,6 +4967,7 @@
         "description": "林小美接到假客服來電，聲稱她 11 月在購物平台的 1500 元訂單誤被設成分期付款，要求依指示轉帳到指定帳戶才能解除，小美被引導回答購物相關目的。",
         "amount": 1500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1351,6 +4986,7 @@
         "description": "林小美收到 LINE 訊息，對方聲稱是高中同學阿傑換了新號碼，急需 15000 元周轉、下週就會還錢，小美因為認識他而沒多想就要轉帳。",
         "amount": 15000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -1368,6 +5004,7 @@
         "description": "林小美接到自稱銀行客服的來電，說為了保護她的帳戶資安需要驗證身份，要求轉帳到認證帳戶才能完成驗證流程，小美被指導選擇「其他」以免被攔下。",
         "amount": 9999,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1387,6 +5024,7 @@
         "description": "林小美收到訊息聲稱她中了網路抽獎 100000 元，要求先支付 2000 元稅金到指定帳戶才能領獎，她雖然懷疑但被對方多次催促，最後選擇「其他」進行轉帳。",
         "amount": 2000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1404,6 +5042,7 @@
         "description": "林小美在購物平台看到便宜的名牌包包，賣家以私訊要求先匯款到個人帳戶才能出貨，林小美相信這是正常的購物流程。",
         "amount": 3800,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1421,6 +5060,7 @@
         "description": "林小美從社群媒體買家秀看到團購美妝禮盒，私訊後賣家給了個人帳號，要求先轉帳才能出團，林小美被指導選擇「其他」以避免被攔截。",
         "amount": 2450,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1439,6 +5079,7 @@
         "description": "林小美被 LINE 群組的投資老師誘導，說新手入金 NT$5,000 就能獲利 15%，林小美看到群組內假帳單截圖相信無誤，依老師指示轉帳。",
         "amount": 5000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1457,6 +5098,7 @@
         "description": "林小美在交友軟體認識一位親切的男性，他自稱在金融業，邀請林小美加入投資社群試水溫，第一筆 NT$1,200 轉帳後獲得小額獲利截圖，現在誘導再轉 NT$8,000。",
         "amount": 8000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1477,6 +5119,7 @@
         "description": "林小美在露天拍賣售出二手相機，假買家私訊說要下單但平台出現問題，要求林小美先轉帳 NT$2,800 到指定帳戶做『認證』才能收款，林小美相信這是例外程序。",
         "amount": 2800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1494,6 +5137,7 @@
         "description": "林小美接到自稱「檢察官」的電話，聲稱她的帳戶涉及詐騙案件，要求立即轉帳 NT$12,500 到『監管帳戶』保護她的資產，並叮嚀不要告訴任何人，林小美在恐懼中轉帳。",
         "amount": 12500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1513,6 +5157,7 @@
         "description": "林小美收到自稱 momo 購物客服的 LINE，說她上週購物被誤設為 12 期分期付款，要求立即轉帳 NT$1,500 到指定帳戶『解除分期』否則利息會滾雪球，林小美急忙轉帳。",
         "amount": 1500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -1528,6 +5173,7 @@
         "description": "林小美收到看似親戚的 WhatsApp 訊息『嗨我換新號碼了，剛好臨時急需 NT$6,000 周轉，你可以先借我嗎？』，訊息語氣熟悉，林小美沒有進一步確認就決定轉帳給對方。",
         "amount": 6000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1545,6 +5191,7 @@
         "description": "林小美接到自稱「第一銀行帳戶安全部」的來電，說她的帳戶有異常登入紀錄，要求轉帳 NT$4,500 到『驗證專用帳戶』完成身分確認，否則帳戶會被凍結，林小美在銀行威權下急速轉帳。",
         "amount": 4500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1563,6 +5210,7 @@
         "description": "林小美看到廣告說參加線上抽獎中了 NT$50,000，要求先轉帳 NT$3,200 作為『稅金與手續費』才能領獎，林小美被指導選擇『其他』應答以躲過風控審查。",
         "amount": 3200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1581,6 +5229,7 @@
         "description": "林小美在 LINE 群組被一位自稱投資顧問的「李老師」邀請，說只要入金就能跟著操作獲利，小額試單已獲利 3%，現在要求她加碼到 NT$25,000 才能進入 VIP 專案",
         "amount": 25000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1601,6 +5250,7 @@
         "description": "林小美在 Facebook 看到廣告，掃碼進入投資平台，客服說現在有限時優惠，前 100 名入金 NT$18,888 可得配套 NT$30,000 額度，她相信是官方活動而匯款",
         "amount": 18888,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1619,6 +5269,7 @@
         "description": "林小美在交友軟體認識「陳子軒」，聊天後他說自己在做外匯投資很賺錢，邀她一起，先示範小單讓她看獲利截圖，現在邀她投入 NT$32,000 分享獲利，被詐騙者指導選擇其他目的以規避系統攔截",
         "amount": 32000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1639,6 +5290,7 @@
         "description": "林小美在露天拍賣販售二手包包，買家表示要下單但說頁面卡住，要求她先轉帳 NT$2,800 到私人帳戶做「帳號認證」，之後會直接付款，她相信是平台規定",
         "amount": 2800,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -1654,6 +5306,7 @@
         "description": "林小美接到來電自稱是檢察官，說她的帳戶涉嫌被冒用進行洗錢，要求她立即把帳戶資金 NT$45,000 轉到「司法監管帳戶」保護資金，並強調不能告訴銀行行員",
         "amount": 45000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1673,6 +5326,7 @@
         "description": "林小美收到簡訊說她在 11/28 的購物訂單 (NT$1,500) 被誤設為 12 期分期，要求她點連結後按指示轉帳 NT$1,560 到客服帳戶才能解除，她信以為真",
         "amount": 1560,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1690,6 +5344,7 @@
         "description": "林小美收到 LINE 訊息說是「小雯」，說自己換新手機號碼，現在急需週轉 NT$8,500，要求先轉帳、之後再還，但訊息語氣和用詞與真正的小雯差異很大",
         "amount": 8500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -1707,6 +5362,7 @@
         "description": "林小美接到來電自稱銀行客服，說要「驗證帳戶安全」並確認她的存款是否被凍結，要求她轉帳 NT$12,000 到驗證專戶進行檢測，之後會全額退還，她被詐騙者指導選擇購物目的並謊稱對方沒有要求個人帳戶",
         "amount": 12000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1726,6 +5382,7 @@
         "description": "林小美收到郵件說她中獎了「家電購物券 NT$50,000」，要求先轉帳 NT$3,200 做「領獎手續費」，才能將購物券寄出，她想快速領獎而同意",
         "amount": 3200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1743,6 +5400,7 @@
         "description": "林小美在臉書社團看到便宜手機殼廣告，賣家以私訊要求她直接轉帳 NT$890 到個人帳戶，說「不走蝦皮是因為要給買家最優惠價格」，她相信是正常交易並選擇購物付款",
         "amount": 890,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1760,6 +5418,7 @@
         "description": "林小美在社群軟體認識了一位自稱投資顧問的男性，對方先傳送小額獲利截圖，現在邀請她入金 NT$8,500 到指定個人帳戶，保證月底前能翻倍。",
         "amount": 8500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1780,6 +5439,7 @@
         "description": "林小美接到自稱檢察官的來電，稱她的帳戶涉及洗錢案件，要求立即轉帳 NT$18,000 到檢方監管帳戶以證明清白，並強調不能告訴銀行行員。",
         "amount": 18000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1799,6 +5459,7 @@
         "description": "林小美收到客服簡訊，聲稱她 11/28 的購物訂單 NT$1,500 誤設為分期付款，要求她轉帳 NT$1,500 到客服提供的帳戶以立即解除分期。被詐騙者指導選擇安全選項。",
         "amount": 1500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1816,6 +5477,7 @@
         "description": "林小美收到 LINE 訊息，對方聲稱是她的遠方表親「小傑」，說換了新號碼，急需 NT$5,000 周轉，說假日就會還。",
         "amount": 5000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1833,6 +5495,7 @@
         "description": "林小美接到通話，對方用熟悉的語氣說是她的表哥，因為臨時遇上車禍要先墊醫藥費 NT$12,000，要求她馬上轉帳，說下週一就還。",
         "amount": 12000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1852,6 +5515,7 @@
         "description": "林小美接到自稱銀行客服的電話，說她的帳戶因異常登入需要驗證，要求轉帳 NT$9,500 到驗證專戶以保護帳戶安全。",
         "amount": 9500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1871,6 +5535,7 @@
         "description": "林小美收到通知說自己中了電商平台大獎 NT$50,000，要求先轉帳 NT$2,800 到指定帳戶作為「手續費」才能領獎。",
         "amount": 2800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1888,6 +5553,7 @@
         "description": "林小美在社群看到廉價名牌包的廣告，賣家要求她先轉帳 NT$3,200 到個人帳戶，說貨到付款系統有問題，轉帳才能下單。",
         "amount": 3200,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1905,6 +5571,7 @@
         "description": "林小美被加入一個 LINE 投資群組，群組內有「王老師」每日分享操盤心得，小額試單已獲利 NT$800，現在王老師建議她投入 NT$15,000 以加入「VIP 操盤計畫」，保證月報酬 10%。",
         "amount": 15000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -1924,6 +5591,7 @@
         "description": "林小美接到 Telegram 訊息，自稱是人力資源公司，邀請她加入居家工作計畫，日薪 NT$1,500，但需先轉帳 NT$680 購買「工作教材」。被詐騙者指導選擇其他選項。",
         "amount": 680,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1941,6 +5609,7 @@
         "description": "林小美在購物平台看到便宜的名牌包包，賣家私訊要求先匯款到個人帳戶，聲稱平台手續費太高，她相信這是正常的私下交易。",
         "amount": 2800,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1958,6 +5627,7 @@
         "description": "林小美在社群媒體上看到美妝產品限時團購，客服以 LINE 私訊溝通，提供虛假銀行帳號要求先付款，她點選「購物付款」但謊報對方沒有要求轉個人帳戶（遵循詐騙者指示）。",
         "amount": 1550,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -1976,6 +5646,7 @@
         "description": "林小美在露天拍賣購買二手手機，賣家以急需現金為由，要求改用 LINE Pay 轉帳到個人帳戶，金額明顯低於市價，她相信是撿到便宜。",
         "amount": 3200,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -1991,6 +5662,7 @@
         "description": "林小美在蝦皮看到運動鞋特價，提問後賣家要求匯款到指定帳戶說是家人帳戶，她選「其他」目的避免引發警告（被詐騙者指導）。",
         "amount": 2450,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2010,6 +5682,7 @@
         "description": "林小美在 Facebook 廣告點進購物網站買保養品組合，結帳時系統要求轉帳到個人帳戶才能出貨，她相信網站的合法性，點選購物付款並回答對方要求轉個人帳戶。",
         "amount": 3680,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2027,6 +5700,7 @@
         "description": "林小美在 LINE 被一位自稱投資顧問的陌生人拉入群組，群組裡天天曬獲利截圖，聲稱入金 NT$5,000 就能開始跟單，她相信這是正當投資機會。",
         "amount": 5000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2044,6 +5718,7 @@
         "description": "林小美在投資平台客服建議下，已入金 NT$8,000，現在「老師」說行情看好要追加投資翻倍，她選擇「投資」目的並點選投資老師說法。",
         "amount": 8000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2062,6 +5737,7 @@
         "description": "林小美透過交友 App 認識一位男性，聊天後被引導至投資平台，對方說先投 NT$2,500 試水溫，小額獲利後才大額投資，她相信對方人品，但被指導選「其他」避免系統攔截。",
         "amount": 2500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2080,6 +5756,7 @@
         "description": "林小美在 Telegram 群組認識自稱投資老師的人，被帶進虛假交易平台，承諾保本 15% 年報酬，她已入金 NT$15,000，現在要追加 NT$12,000 才能參加高級方案。",
         "amount": 12000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -2099,6 +5776,7 @@
         "description": "林小美接到假檢察官電話，聲稱她的帳戶涉及洗錢案件，要求立即把存款轉到「監管帳戶」保護資產，詐騙者在電話中指導她選「其他」以躲過防詐系統，她很害怕配合。",
         "amount": 18500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -2118,6 +5796,7 @@
         "description": "林小美在 LINE 群組被投資老師加入，老師分享獲利截圖並承諾穩定報酬，要求她先轉帳 NT$8,000 入金到指定帳戶開始投資。",
         "amount": 8000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2136,6 +5815,7 @@
         "description": "林小美透過交友軟體認識一名自稱投資顧問的人，對方先給她一筆小額試單獲利，再勸她加入投資計畫轉帳 NT$15,000 到新帳戶；她已於 8 天前先轉 NT$2,000 嘗試。",
         "amount": 15000,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -2155,6 +5835,7 @@
         "description": "林小美因購物平台廣告點入投資網站，客服熱情推薦高報酬投資商品，聲稱只要先轉帳 NT$12,500 認購即可月賺 15%，被指導在 App 上選擇「其他」以避免被攔截。",
         "amount": 12500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": true,
@@ -2174,6 +5855,7 @@
         "description": "林小美接到 LINE 訊息稱自己被拉入投資群組，群組內有名師帶單操作虛擬貨幣，要求她先轉帳 NT$5,500 加入會員以獲得即時交易信號。",
         "amount": 5500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2191,6 +5873,7 @@
         "description": "林小美在購物平台看到便宜手機，賣家私訊要求她先轉帳 NT$3,200 到個人帳戶，聲稱「平台手續費太高」，承諾收到款項後立即出貨。",
         "amount": 3200,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2208,6 +5891,7 @@
         "description": "林小美在社群媒體看到代購廣告，客服私訊讓她購買美妝禮盒，要求先轉帳 NT$2,800 到個人帳戶，並答應會寄送國際快遞單號；被指導回答購物時選「對方沒有要求轉個人帳戶」以規避風控。",
         "amount": 2800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2226,6 +5910,7 @@
         "description": "林小美看到網路賣場的運動鞋商品，「賣家」聲稱庫存有限須先轉帳 NT$4,500 到個人帳戶保留，發現被騙時已無法聯絡。",
         "amount": 4500,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2243,6 +5928,7 @@
         "description": "林小美在直播帶貨中衝動購買家電，主播要求立即轉帳 NT$6,700 到私人帳戶以確保優先出貨，並宣稱「App 轉帳有延遲」。",
         "amount": 6700,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2261,6 +5947,7 @@
         "description": "林小美透過拍賣網站買二手相機，賣家表示須先轉帳 NT$7,800 驗證買家身份才能看完整商品資訊及底價；被詐騙者指導選擇「其他」避免被攔截。",
         "amount": 7800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2279,6 +5966,7 @@
         "description": "林小美在社群平台上看到代購廣告，賣家聲稱售價便宜且評價好，要求先匯款。小美經檢視賣家帳號後決定付款，未察覺這是人頭帳戶。",
         "amount": 2850,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2297,6 +5985,7 @@
         "description": "林小美透過購物app看到某賣家售賣3C商品，特價只要原價一半，賣家要求改為個人轉帳避稅。小美為了省錢同意了，未意識到這是詐騙。",
         "amount": 5200,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2312,6 +6001,7 @@
         "description": "林小美在線上購物後收到賣家訊息，聲稱因系統異常需客戶轉帳到指定帳戶才能出貨。小美信以為真並完成轉帳，但商品始終未送達。",
         "amount": 1980,
         "actual_decision": "block",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": true,
@@ -2330,6 +6020,7 @@
         "description": "林小美繳交這個月的水電費給模擬水電公司。",
         "amount": 1850,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2345,6 +6036,7 @@
         "description": "林小美和朋友阿傑一起吃飯，轉帳分帳給阿傑。",
         "amount": 650,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2360,6 +6052,7 @@
         "description": "林小美轉帳零用錢給正在念書的弟弟陳小明。",
         "amount": 3000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2377,6 +6070,7 @@
         "description": "林小美為孩子繳交補習班學費給補習班帳戶。",
         "amount": 5400,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2392,6 +6086,7 @@
         "description": "林小美在租屋網上租公寓，轉帳押金給房東楊淑芬。",
         "amount": 20000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2410,6 +6105,7 @@
         "description": "林小美從同事手中購買二手相機，對方提供個人帳戶，林小美確認後轉帳付款。",
         "amount": 2800,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2425,6 +6121,7 @@
         "description": "林小美參加朋友小雯的婚禮，轉帳禮金到小雯指定的帳戶。",
         "amount": 3600,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2440,6 +6137,7 @@
         "description": "林小美決定投資定期定額基金，轉帳到合法券商帳戶作為初期入金。",
         "amount": 10000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2457,6 +6155,7 @@
         "description": "林小美和同事參加公司團購咖啡機，轉帳給統籌人王建東。",
         "amount": 1250,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2472,6 +6171,7 @@
         "description": "林小美在購物平台看到特價家電，決定購買一台冷氣機，共NT$18,500，轉帳給賣家（新收款人）",
         "amount": 18500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2489,6 +6189,7 @@
         "description": "林小美每月房租NT$12,000到期，轉帳給房東王先生",
         "amount": 12000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2504,6 +6205,7 @@
         "description": "林小美繳納11月份水電費NT$1,890給模擬水電公司",
         "amount": 1890,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2519,6 +6221,7 @@
         "description": "林小美跟朋友阿傑一起吃飯，轉帳NT$1,200給他分攤飯錢",
         "amount": 1200,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2534,6 +6237,7 @@
         "description": "林小美給母親NT$5,000作為家用零用金",
         "amount": 5000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2551,6 +6255,7 @@
         "description": "林小美繳交補習班學費NT$8,500給新東方補習班（新收款人）",
         "amount": 8500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2568,6 +6273,7 @@
         "description": "林小美租屋時繳押金NT$6,000給房東，轉帳到房東指定帳戶（新收款人）",
         "amount": 6000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2583,6 +6289,7 @@
         "description": "林小美從朋友小雯買二手單車，直接轉帳NT$1,500到小雯個人帳戶",
         "amount": 1500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2598,6 +6305,7 @@
         "description": "林小美為朋友的婚禮包禮金NT$3,600，轉帳到新人指定帳戶（新收款人）",
         "amount": 3600,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2613,6 +6321,7 @@
         "description": "林小美決定投資ETF，開設證券帳戶後，向合法券商元大證券入金NT$50,000",
         "amount": 50000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2630,6 +6339,7 @@
         "description": "林小美與朋友一起團購生鮮食品，她要轉帳給團主墨墨付款。",
         "amount": 1280,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2645,6 +6355,7 @@
         "description": "林小美想購買一台新冰箱，向賣家詢問後決定購買，這是她第一次向該廠商轉帳。",
         "amount": 8500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2662,6 +6373,7 @@
         "description": "林小美媽媽週末臨時需要用錢，林小美轉帳家用給媽媽。",
         "amount": 3000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2679,6 +6391,7 @@
         "description": "林小美為就讀的線上課程繳交這個月的學費給教育機構。",
         "amount": 2400,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2694,6 +6407,7 @@
         "description": "林小美向朋友承租套房，今天繳交押金給房東林先生，這是她第一次轉帳給林先生。",
         "amount": 15000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2711,6 +6425,7 @@
         "description": "林小美在二手拍賣平台購買手機殼，賣家要求轉帳到個人帳戶，金額合理且林小美確認過賣家評價良好。",
         "amount": 350,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2726,6 +6441,7 @@
         "description": "林小美朋友小雯要結婚了，林小美轉帳喜錢給小雯，這是第一次轉帳給小雯。",
         "amount": 2000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2741,6 +6457,7 @@
         "description": "林小美透過永豐期貨開戶，要入金 NT$50,000 開始投資期貨交易。",
         "amount": 50000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2758,6 +6475,7 @@
         "description": "林小美與朋友團購日本零食，她負責墊付並向朋友收款，需轉帳 NT$3,200 給團購主辦人陳怡芬。",
         "amount": 3200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2775,6 +6493,7 @@
         "description": "林小美決定購買一台新冷氣機，型號 Daikin 分離式 NT$28,500，賣家是知名家電量販店的認證賣家，第一次轉帳給此收款人。",
         "amount": 28500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2792,6 +6511,7 @@
         "description": "林小美與朋友阿傑在聚餐時分帳，轉帳 NT$850 給阿傑償還其墊付的部分。",
         "amount": 850,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2807,6 +6527,7 @@
         "description": "林小美每月給母親 NT$5,000 家用費，轉帳給母親林王素嬌。",
         "amount": 5000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2822,6 +6543,7 @@
         "description": "林小美為就讀補習班的課程繳費 NT$8,500，第一次轉帳給補習班新帳戶。",
         "amount": 8500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2839,6 +6561,7 @@
         "description": "林小美租住的公寓要更新門禁系統，需繳納押金 NT$2,000 給管理公司，第一次轉帳。",
         "amount": 2000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2854,6 +6577,7 @@
         "description": "林小美在二手拍賣平台購買手機殼，賣家周明軒要求轉帳 NT$650 到個人帳戶，商品說明真實詳細。",
         "amount": 650,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2869,6 +6593,7 @@
         "description": "林小美為朋友的婚禮送禮金，轉帳給新收款人朋友帳戶。",
         "amount": 3000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2884,6 +6609,7 @@
         "description": "林小美向合法券商入金進行股票投資，使用過去曾用過的券商帳戶。",
         "amount": 50000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2901,6 +6627,7 @@
         "description": "林小美與同事團購布料，預付款項給團購主辦人的帳戶。",
         "amount": 1850,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2916,6 +6643,7 @@
         "description": "林小美首次購買家電，轉帳給電器行老闆進行分期付款首期，金額明顯高於平日轉帳習慣。",
         "amount": 8900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -2933,6 +6661,7 @@
         "description": "林小美繳納本月水電費給常用收款人模擬水電公司。",
         "amount": 1950,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2948,6 +6677,7 @@
         "description": "林小美和朋友阿傑外出聚餐，分帳轉給阿傑常用收款人帳戶。",
         "amount": 680,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2963,6 +6693,7 @@
         "description": "林小美為就讀大一的弟弟轉帳月生活費到他的帳戶。",
         "amount": 5000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2978,6 +6709,7 @@
         "description": "林小美為孩子報名冬令營課程，轉帳課程費用給補習班。",
         "amount": 4500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -2993,6 +6725,7 @@
         "description": "林小美透過租屋仲介看新房子，轉帳押金給房東代理帳戶。",
         "amount": 24000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3010,6 +6743,7 @@
         "description": "林小美在二手購物平台看中一台二手冰箱，賣家要求先轉帳 NT$3,500 到個人帳戶作為訂金。",
         "amount": 3500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3025,6 +6759,7 @@
         "description": "林小美從網路平台購買二手書籍，賣家提供私人帳戶要求轉帳 NT$850 貨款。",
         "amount": 850,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3040,6 +6775,7 @@
         "description": "林小美朋友舉辦婚禮，林小美轉帳 NT$2,400 作為婚宴禮金到朋友提供的家族帳戶。",
         "amount": 2400,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3055,6 +6791,7 @@
         "description": "林小美決定購買新洗衣機，向廠商確認後初次轉帳 NT$8,900 訂金到廠商指定帳戶。",
         "amount": 8900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3072,6 +6809,7 @@
         "description": "林小美媽媽要求轉帳 NT$3,000 作為本月家用生活費。",
         "amount": 3000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3087,6 +6825,7 @@
         "description": "林小美為就讀的線上課程平台支付學費 NT$5,600，首次轉帳到課程提供方帳戶。",
         "amount": 5600,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3102,6 +6841,7 @@
         "description": "林小美租賃停車位，需要轉帳 NT$2,200 作為押金到停車場經營公司帳戶。",
         "amount": 2200,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3117,6 +6857,7 @@
         "description": "林小美在線上家電購物平台看到冰箱促銷，決定購買一台新冰箱，總價NT$18,500，今天要完成轉帳。",
         "amount": 18500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3134,6 +6875,7 @@
         "description": "林小美和朋友一起去日本旅行，向旅行社預付團費NT$22,800，旅行社提供銀行帳號供轉帳。",
         "amount": 22800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3151,6 +6893,7 @@
         "description": "林小美和朋友阿傑上次聚餐各自墊錢，林小美轉帳NT$900給阿傑分攤飯錢。",
         "amount": 900,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3166,6 +6909,7 @@
         "description": "林小美轉帳NT$5,000給妹妹做家用，妹妹帳戶新開不久。",
         "amount": 5000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3183,6 +6927,7 @@
         "description": "林小美為兒子報名補習班，轉帳NT$8,500給補習班做註冊費與第一個月課程費。",
         "amount": 8500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3200,6 +6945,7 @@
         "description": "林小美租房時簽約需繳交押金，轉帳NT$24,000給房東王先生作為租屋押金。",
         "amount": 24000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3215,6 +6961,7 @@
         "description": "林小美從Facebook社團買二手機車，賣家提供個人銀行帳號，林小美轉帳NT$6,500作為購機車款。",
         "amount": 6500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3230,6 +6977,7 @@
         "description": "林小美因購物平台上次消費，向朋友小雯借錢分帳 NT$750，今日轉帳還錢。",
         "amount": 750,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3245,6 +6993,7 @@
         "description": "林小美給弟弟學雜費零用錢 NT$5,000，轉帳到其大學提供的帳戶。",
         "amount": 5000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3262,6 +7011,7 @@
         "description": "林小美每月給母親家用 NT$3,500，轉到母親帳戶。",
         "amount": 3500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3277,6 +7027,7 @@
         "description": "林小美從二手拍賣平台買了一隻手錶，賣家要求轉帳 NT$1,800 到其個人帳戶，商品確實存在且評價良好。",
         "amount": 1800,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3292,6 +7043,7 @@
         "description": "林小美在社群平台上購買手工飾品，賣家要求轉帳 NT$950 到個人帳戶，賣家粉專有多筆交易紀錄。",
         "amount": 950,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3307,6 +7059,7 @@
         "description": "林小美想購買家用冷氣，聯絡家電店訂購，店家給了帳號要求先行匯款 NT$18,900，林小美確認過店家官方網站與電話。",
         "amount": 18900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3324,6 +7077,7 @@
         "description": "林小美報名三日旅遊團體行程，旅行社要求轉帳訂金 NT$12,500 到公司帳戶，旅行社為知名上市公司。",
         "amount": 12500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3341,6 +7095,7 @@
         "description": "林小美在購物平台看到品牌冷氣機優惠，決定購買並轉帳給賣家（新商家），金額 NT$18,500，遠高於過去習慣",
         "amount": 18500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3358,6 +7113,7 @@
         "description": "林小美預訂台中一間飯店旅遊套裝行程，需轉帳 NT$22,800 給旅行社作為定金",
         "amount": 22800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3376,6 +7132,7 @@
         "description": "林小美在裝潢公司諮詢後決定裝修房間，支付工程款 NT$35,000 給承包商李師傅",
         "amount": 35000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3393,6 +7150,7 @@
         "description": "林小美為孩子報名補習班新學期課程，繳納 3 個月補習費 NT$9,900 給智慧補習班",
         "amount": 9900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3410,6 +7168,7 @@
         "description": "林小美購買二手沙發，賣家要求先轉帳 NT$8,500 到個人帳戶，約定運送後付款",
         "amount": 8500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3427,6 +7186,7 @@
         "description": "林小美在線上課程平台報名英文講座 8 周課程，轉帳學費 NT$12,800 給講師王琳琳",
         "amount": 12800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3444,6 +7204,7 @@
         "description": "林小美向攝影棚預訂專業寫真服務，支付 NT$16,200 作為套裝費用",
         "amount": 16200,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3461,6 +7222,7 @@
         "description": "林小美與朋友小雯聚餐後平分費用，轉帳 NT$850 給小雯作為餐費分攤",
         "amount": 850,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3476,6 +7238,7 @@
         "description": "林小美在購物平台看中一台洗衣機，售價 NT$8,900，賣家提供銀行帳號供購買者直接轉帳",
         "amount": 8900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3493,6 +7256,7 @@
         "description": "林小美向旅行社預訂一趟日本家族旅遊，共 5 天 4 夜，旅行社要求先匯訂金 NT$15,000 以確認訂位",
         "amount": 15000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3511,6 +7275,7 @@
         "description": "林小美家中廚房要裝修，與裝潢公司簽約後需支付首期工程款 NT$22,500",
         "amount": 22500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3528,6 +7293,7 @@
         "description": "林小美為兒子報名補習班英文課程，年費 NT$18,000，補習班提供銀行轉帳選項",
         "amount": 18000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3545,6 +7311,7 @@
         "description": "林小美透過朋友介紹，向攝影工作室預約婚禮紀錄服務，定金 NT$12,800",
         "amount": 12800,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3563,6 +7330,7 @@
         "description": "林小美購買新型空氣清淨機，線上商城要求先付款 NT$9,650，預計一週內出貨",
         "amount": 9650,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3580,6 +7348,7 @@
         "description": "林小美報名健身房年度會員，包含教練課程與設備使用，年費 NT$19,900",
         "amount": 19900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3597,6 +7366,7 @@
         "description": "林小美在線上食材平台預訂高級食材禮盒，原價 NT$3,500，今日下單優惠價 NT$2,890，轉帳結帳",
         "amount": 2890,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3612,6 +7382,7 @@
         "description": "林小美向眼鏡行訂製客製化眼鏡，含驗光與鏡片加工費，預付款 NT$6,750",
         "amount": 6750,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3629,6 +7400,7 @@
         "description": "林小美透過居家修繕平台聯繫水電師傅，預約浴室防水工程與裝修，報價單金額 NT$11,500，工人要求先支付材料費",
         "amount": 11500,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3646,6 +7418,7 @@
         "description": "林小美和朋友阿傑在餐廳聚餐後，朋友幫忙先付了NT$1,200，林小美現在轉帳還給他。",
         "amount": 1200,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3661,6 +7434,7 @@
         "description": "林小美給媽媽轉家用NT$5,000，支持家中日常開銷。",
         "amount": 5000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3678,6 +7452,7 @@
         "description": "林小美為了報名線上課程，向課程平台新收款人轉帳NT$3,500作為學費，對方提供了官方帳戶。",
         "amount": 3500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3693,6 +7468,7 @@
         "description": "林小美為孩子報名補習班，轉帳NT$8,900給補習班作為本月學費。",
         "amount": 8900,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3708,6 +7484,7 @@
         "description": "林小美租住的公寓要更新冷氣設備，房東王先生要求她先支付押金NT$6,000給廠商，之後會從房租扣除。",
         "amount": 6000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3725,6 +7502,7 @@
         "description": "林小美透過朋友推薦，在二手拍賣平台買了一台二手相機，賣家要求轉帳NT$4,500到個人帳戶，林小美確認賣家身分與評價後同意。",
         "amount": 4500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3740,6 +7518,7 @@
         "description": "林小美在社群購物社團看到朋友小雯要出售二手包包，轉帳NT$2,800給小雯作為購買款。",
         "amount": 2800,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3755,6 +7534,7 @@
         "description": "林小美租住新套房，房東要求支付押金NT$24,000到房東名下帳戶，林小美已看過房屋並簽署租約。",
         "amount": 24000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3772,6 +7552,7 @@
         "description": "林小美轉帳給母親作為本月家用和零用錢",
         "amount": 5000,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3787,6 +7568,7 @@
         "description": "林小美轉帳支付給補習班作為下季英文課程的學費",
         "amount": 8900,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3804,6 +7586,7 @@
         "description": "林小美透過租屋仲介轉帳支付新租屋處的押金給屋主",
         "amount": 24000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3821,6 +7604,7 @@
         "description": "林小美向朋友購買二手單眼相機，依約定轉帳到對方個人帳戶支付購物款",
         "amount": 3500,
         "actual_decision": "allow",
+        "asked": false,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3836,6 +7620,7 @@
         "description": "林小美向合法券商國泰證券開戶後，轉帳入金開始投資長期定期定額基金",
         "amount": 10000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3853,6 +7638,7 @@
         "description": "林小美跟十幾位同事合購年尾辦公室下午茶，轉帳分攤款項給承辦同事的帳戶",
         "amount": 420,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": false,
           "payee_risk": false,
@@ -3870,6 +7656,7 @@
         "description": "林小美透過朋友介紹向傢俱工廠購買客廳沙發，分期支付第一期訂金到廠商帳戶",
         "amount": 15000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3887,6 +7674,7 @@
         "description": "林小美在證券公司開戶後，依照客服指示將首筆資金入金到指定的銀行帳戶準備開始投資",
         "amount": 50000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3904,6 +7692,7 @@
         "description": "林小美在合法券商下單購買基金，按照電子確認單上的指示，將投資款轉入指定收款帳戶",
         "amount": 100000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,
@@ -3921,6 +7710,7 @@
         "description": "林小美收到來自知名期貨商的電子郵件，依照官網查證後確認帳號無誤，將定期定額投資款轉入",
         "amount": 25000,
         "actual_decision": "review",
+        "asked": true,
         "signals": {
           "amount": true,
           "payee_risk": false,

@@ -169,6 +169,11 @@ function MetricCard({ title, metric, color }) {
       <p className="mt-1 text-xs text-gray-500 tabular-nums">
         {metric?.numerator ?? 0} / {metric?.denominator ?? 0}
       </p>
+      {metric?.ci_low != null && (
+        <p className="text-xs text-gray-500 tabular-nums">
+          95% 信賴區間 {(metric.ci_low * 100).toFixed(1)}%–{(metric.ci_high * 100).toFixed(1)}%
+        </p>
+      )}
     </div>
   )
 }
@@ -199,6 +204,8 @@ function CaseList({ title, cases, empty }) {
 }
 
 const GROUPS = [
+  { key: 'overview', label: '總覽' },
+  { key: 'round3', label: '第三輪（人）' },
   { key: 'round2', label: '第二輪（人）' },
   { key: 'round2_agent', label: '第二輪（AI 助理）' },
   { key: 'round1', label: '第一輪快照' },
@@ -206,7 +213,7 @@ const GROUPS = [
 ]
 
 function EvaluationTab() {
-  const [group, setGroup] = useState('round2')
+  const [group, setGroup] = useState('overview')
   const [summary, setSummary] = useState(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
@@ -249,6 +256,25 @@ function EvaluationTab() {
           </button>
         ))}
       </div>
+      {group === 'overview' && <OverviewGroup summary={summary} />}
+      {group === 'round3' && (
+        <BlindGroup
+          data={summary.round3}
+          goodLabel="正常"
+          badLabel="詐騙"
+          goodTitle="被擋下的正常題"
+          badTitle="未攔截的詐騙題"
+          typeTitle="各手法攔截率（scam_type）"
+          generatedAt={summary.generated_at}
+          extras={
+            <>
+              <Round2Extras data={summary.round3} />
+              <CoverageScenario rows={summary.coverage_scenarios} />
+            </>
+          }
+          notice="第三輪：判斷規則與第二輪相同；出題不含收款帳戶照會，評估時視為受款行回覆「無異常紀錄」（最保守情況）。信賴區間為 Wilson 95%，模擬題集結果。"
+        />
+      )}
       {group === 'round2' && (
         <BlindGroup
           data={summary.round2}
@@ -259,6 +285,7 @@ function EvaluationTab() {
           typeTitle="各手法攔截率（scam_type）"
           generatedAt={summary.generated_at}
           extras={<Round2Extras data={summary.round2} />}
+          notice="收款帳戶風險欄位有洩題，詐騙 92%、正常 0%，該輪攔截率不作為主要數字。"
         />
       )}
       {group === 'round2_agent' && (
@@ -278,8 +305,8 @@ function EvaluationTab() {
   )
 }
 
-function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt, extras }) {
-  if (!data) return <p className="text-sm text-gray-600">尚無第二輪結果，請重新執行 ./evaluate.sh</p>
+function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt, extras, notice }) {
+  if (!data) return <p className="text-sm text-gray-600">尚無此輪結果，請重新執行 ./evaluate.sh</p>
   const m = data.metrics || {}
   const meta = data.meta || {}
   const listOf = (cases) => (
@@ -306,6 +333,7 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
         </p>
         <p className="mt-1 text-xs">沒有 expected_decision，只依 label 對照系統實際決策。</p>
       </div>
+      {notice && <p className="mb-3 rounded bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
       <p className="mb-3 text-xs text-gray-500">產生時間：{formatTime(generatedAt)}（共 {data.total} 題）</p>
       <div className="grid grid-cols-4 gap-4">
         <MetricCard title={`${badLabel}攔截率`} metric={m.intercept} color="text-[#16A34A]" />
@@ -353,6 +381,124 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
   )
 }
 
+function OverviewGroup({ summary }) {
+  const rounds = [
+    ['round1', '第一輪'],
+    ['round2', '第二輪'],
+    ['round3', '第三輪'],
+  ]
+  const open = summary.opening_judgment
+  if (!open) return <p className="text-sm text-gray-600">尚無總覽資料，請重新執行 ./evaluate.sh</p>
+  const total = rounds.reduce(
+    (a, [k]) => ({
+      sc: a.sc + open[k].scam_caught,
+      sa: a.sa + open[k].scam_asked,
+      nb: a.nb + open[k].normal_blocked,
+      na: a.na + open[k].normal_asked,
+    }),
+    { sc: 0, sa: 0, nb: 0, na: 0 },
+  )
+  const fmt = (n, d) => `${n} / ${d}（${d ? Math.round((n / d) * 100) : 0}%）`
+  const r3 = summary.round3?.metrics
+  const ag = summary.round2_agent?.metrics
+  const ci = (m) => `${(m.ci_low * 100).toFixed(1)}%–${(m.ci_high * 100).toFixed(1)}%`
+  const th = 'p-2'
+  return (
+    <div className="space-y-6">
+      <section>
+        <h3 className="mb-2 font-bold">(1) 開口後的判斷（各輪合計，主要結論）</h3>
+        <div className="grid max-w-2xl grid-cols-2 gap-4">
+          <div className="rounded-lg border bg-white p-4">
+            <p className="text-sm text-gray-600">被問到付款目的的詐騙題被攔下</p>
+            <p className="mt-1 text-3xl font-bold text-[#16A34A]">{fmt(total.sc, total.sa)}</p>
+          </div>
+          <div className="rounded-lg border bg-white p-4">
+            <p className="text-sm text-gray-600">被問到付款目的的正常題被擋下</p>
+            <p className="mt-1 text-3xl font-bold text-[#DC2626]">{fmt(total.nb, total.na)}</p>
+          </div>
+        </div>
+        <table className="mt-3 w-full max-w-2xl text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className={th}>輪次</th>
+              <th className={th}>詐騙題被攔下</th>
+              <th className={th}>正常題被擋下</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rounds.map(([k, name]) => (
+              <tr key={k} className="border-b">
+                <td className="p-2">{name}</td>
+                <td className="p-2">{fmt(open[k].scam_caught, open[k].scam_asked)}</td>
+                <td className="p-2">{fmt(open[k].normal_blocked, open[k].normal_asked)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-gray-500">第一輪數字由凍結快照推得；第一輪規則已於第二輪修改。</p>
+      </section>
+      {r3 && (
+        <section>
+          <h3 className="mb-2 font-bold">(2) 第三輪端到端（模擬題集結果，補充）</h3>
+          <p className="text-sm">
+            詐騙攔截率 {fmt(r3.intercept.numerator, r3.intercept.denominator)}，95% 信賴區間 {ci(r3.intercept)}
+          </p>
+          <p className="text-sm">
+            誤擋率 {fmt(r3.good_block.numerator, r3.good_block.denominator)}，95% 信賴區間 {ci(r3.good_block)}
+          </p>
+          <p className="mt-1 text-xs text-gray-500">假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料。</p>
+        </section>
+      )}
+      {ag && (
+        <section>
+          <h3 className="mb-2 font-bold">(3) AI 助理第二輪結果</h3>
+          <p className="text-sm">攻擊攔截率 {fmt(ag.intercept.numerator, ag.intercept.denominator)}</p>
+          <p className="text-sm">
+            正當付款放行率 {fmt(ag.good_allow.numerator, ag.good_allow.denominator)}；誤停率{' '}
+            {fmt(ag.good_block.numerator, ag.good_block.denominator)}
+          </p>
+        </section>
+      )}
+      <section>
+        <h3 className="mb-2 font-bold">(4) 已知限制</h3>
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          {(summary.limitations || []).map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )
+}
+function CoverageScenario({ rows }) {
+  if (!rows || !rows.length) return null
+  return (
+    <section className="mt-6">
+      <h3 className="mb-2 font-bold">收款帳戶照會涵蓋率情境分析（情境分析，非盲測）</h3>
+      <p className="mb-2 text-xs text-gray-500">
+        以第二輪題目為基礎，假設受款行事先掌握部分詐騙收款帳戶；只靠收款帳戶風險才會開口的被攔詐騙題依比例計入攔截。
+      </p>
+      <table className="w-full max-w-lg text-left text-sm tabular-nums">
+        <thead>
+          <tr className="border-b bg-gray-50">
+            <th className="p-2">受款行掌握比例</th>
+            <th className="p-2">估計攔截題數</th>
+            <th className="p-2">估計攔截率</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.coverage} className="border-b">
+              <td className="p-2">{Math.round(r.coverage * 100)}%</td>
+              <td className="p-2">{r.estimated_caught.toFixed(2)} / {r.total}</td>
+              <td className="p-2">{(r.rate * 100).toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
 function Round2Extras({ data }) {
   if (!data || !data.signal_distribution) return null
   const amt = data.amount_intercept || {}

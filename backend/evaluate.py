@@ -99,6 +99,11 @@ def resolve_account(case: dict) -> str:
 
 def run_case(case: dict) -> str:
     """直接呼叫 Verification_Engine（與 API 同一程式路徑），回傳最終 decision。"""
+    return run_case_detail(case)[0]
+
+
+def run_case_detail(case: dict) -> tuple[str, bool]:
+    """同 run_case，另回傳「系統是否開口（進入付款目的確認）」。"""
     transfer = case["transfer"]
     request = VerifyRequest(
         source="human",
@@ -111,7 +116,7 @@ def run_case(case: dict) -> str:
     )
     first = verification.verify(request)
     if first.next_step != "context_required":
-        return first.decision
+        return first.decision, False
     verification.analyze_context(first.verification_id)
     raw = case["answer"]
     purpose = raw.get("purpose") or "other"
@@ -122,7 +127,7 @@ def run_case(case: dict) -> str:
     final = verification.verify(
         request.model_copy(update={"verification_id": first.verification_id, "answer": answer})
     )
-    return final.decision
+    return final.decision, True
 
 
 def pct(num: int, den: int) -> str:
@@ -280,6 +285,7 @@ def build_agent_report(cases: list[dict], results: dict[str, str]) -> str:
 
 # ---------------------------------------------------------------- 盲測集（唯讀、無 expected_decision）
 BLIND_CASES_PATH = config.PROJECT_ROOT / "test_cases_blind_v2.json"  # 第二輪（唯讀）
+BLIND3_CASES_PATH = config.PROJECT_ROOT / "test_cases_blind_v3.json"  # 第三輪（唯讀）
 BLIND_AGENT_CASES_PATH = config.PROJECT_ROOT / "test_cases_agent_blind_v2.json"  # 第二輪（唯讀）
 ROUND1_REPORT_PATH = config.PROJECT_ROOT / "reports" / "round1_report.md"  # 第一輪快照（唯讀）
 
@@ -309,6 +315,14 @@ def _load_blind(path: Path, name: str, required: tuple, labels: tuple) -> tuple[
 def load_blind_cases() -> tuple[dict, list[dict]]:
     return _load_blind(
         BLIND_CASES_PATH, "第二輪盲測集（人）", ("id", "label", "description", "transfer", "answer", "session_signals", "payee_intel", "prior_transfers_to_payee"),
+        ("scam", "normal"),
+    )
+
+
+def load_blind3_cases() -> tuple[dict, list[dict]]:
+    """第三輪（人）：沒有 payee_intel 欄位，評估時視為受款行回覆「無異常紀錄」。"""
+    return _load_blind(
+        BLIND3_CASES_PATH, "第三輪盲測集（人）", ("id", "label", "description", "transfer", "answer", "session_signals", "prior_transfers_to_payee"),
         ("scam", "normal"),
     )
 
@@ -359,7 +373,7 @@ def run_round2_case(case: dict) -> dict:
                 )
     try:
         silent = silent_layer.infer(seed.USER_ID, account, transfer["amount"], case.get("session_signals"))
-        decision = run_case(case)
+        decision, asked = run_case_detail(case)
     finally:
         if staged:
             with db.connect() as conn:
@@ -368,13 +382,14 @@ def run_round2_case(case: dict) -> dict:
                              (account, "評估預先寫入（模擬資料）"))
     return {
         "decision": decision,
+        "asked": asked,
         "signals": {x["key"]: bool(x["hit"]) for x in silent.signals},
         "escalate": silent.escalate,
         "escalate_reasons": list(silent.escalate_reasons),
     }
 
 
-def blind_note(meta: dict) -> list[str]:
+def blind_note(meta: dict, round_line: str | None = None) -> list[str]:
     """盲測集生成方式說明（取自 meta）。"""
     return [
         "生成方式：",
@@ -384,7 +399,7 @@ def blind_note(meta: dict) -> list[str]:
         f"- prompt SHA-256：{meta.get('prompt_sha256', '未知')}",
         "- 題目由看不到規則的獨立模型，依 165 公布的 10 類手法比例生成，為模擬資料，非真實交易。",
         "- 出題後未依規則調整題目，也未依結果調整規則；沒有 expected_decision，只依 label 對照系統實際決策。",
-        "- 第二輪：門檻與規則已於出題前登錄於 docs/round2-spec.md，出題後未再調整。",
+        round_line or "- 第二輪：門檻與規則已於出題前登錄於 docs/round2-spec.md，出題後未再調整。",
         "",
     ]
 
@@ -416,14 +431,26 @@ def amount_bucket_stats(cases: list[dict], results: dict[str, str]) -> list[dict
     return out
 
 
-def build_blind_report(meta: dict, cases: list[dict], results: dict[str, str], details: dict, extra: dict) -> str:
+LEAK_NOTE = "註：第二輪「收款帳戶風險」欄位有洩題（詐騙題 92%、正常題 0%），該輪攔截率不作為主要數字。"
+ROUND3_LINE = (
+    "- 第三輪：判斷規則與門檻與第二輪完全相同（docs/round3-spec.md）；出題 prompt 不提及收款帳戶照會，"
+    "題目無 payee_intel 欄位，評估時所有題目視為受款行回覆「無異常紀錄」（最保守情況）。"
+)
+
+
+def build_blind_report(
+    meta: dict, cases: list[dict], results: dict[str, str], details: dict, extra: dict, round_no: int = 2
+) -> str:
     scam = [c for c in cases if c["label"] == "scam"]
     normal = [c for c in cases if c["label"] == "normal"]
 
     def count(group, *decisions):
         return sum(1 for c in group if results[c["id"]] in decisions)
 
-    lines = ["# 第二輪盲測集（人）", ""] + blind_note(meta)
+    title = "第三輪盲測（人）" if round_no == 3 else "第二輪盲測集（人）"
+    lines = [f"# {title}", ""] + blind_note(meta, ROUND3_LINE if round_no == 3 else None)
+    if round_no == 2:
+        lines += [LEAK_NOTE, ""]
     lines += [
         f"- 題數：{len(cases)}（scam {len(scam)}、normal {len(normal)}）",
         "",
@@ -448,6 +475,21 @@ def build_blind_report(meta: dict, cases: list[dict], results: dict[str, str], d
     for t in types:
         grp = [c for c in scam if (c.get("scam_type") or "unknown") == t]
         lines.append(f"| {t} | {pct(count(grp, 'review', 'block'), len(grp))} |")
+    if round_no == 3:
+        sc, nm = count(scam, "review", "block"), count(normal, "block")
+        lo1, hi1 = evaluate_summary.wilson(sc, len(scam))
+        lo2, hi2 = evaluate_summary.wilson(nm, len(normal))
+        lines += [
+            "",
+            "## 95% 信賴區間（Wilson score interval）",
+            "",
+            "| 指標 | 數值 | 95% 信賴區間 |",
+            "| --- | --- | --- |",
+            f"| 詐騙攔截率 | {pct(sc, len(scam))} | {lo1 * 100:.1f}%–{hi1 * 100:.1f}% |",
+            f"| 誤擋率 | {pct(nm, len(normal))} | {lo2 * 100:.1f}%–{hi2 * 100:.1f}% |",
+            "",
+            "註：模擬題集結果，題目由模型生成，信賴區間只反映題數有限造成的抽樣不確定性，不涵蓋出題偏差。",
+        ]
     lines += ["", "## 訊號命中分布（讓讀者判斷出題是否有答案外洩）", ""]
     lines += ["| 訊號 | 詐騙題命中 | 正常題命中 |", "| --- | --- | --- |"]
     for k in SIGNAL_KEYS:
@@ -473,7 +515,7 @@ def build_blind_report(meta: dict, cases: list[dict], results: dict[str, str], d
     lines += [
         "",
         "註：訊號在真實環境中的涵蓋率（例如詐騙發生時，有多少比例的收款帳戶已被受款行判定為可疑態樣）為未知數；",
-        "第二輪題目中的訊號分布由出題模型決定，上表僅反映該題集，不代表真實環境。",
+        "題目中的訊號分布由出題模型決定，上表僅反映該題集，不代表真實環境。",
     ]
     lines += ["", "## 未攔截的詐騙題（實際 decision 為 allow）", ""]
     missed = [c for c in scam if results[c["id"]] == "allow"]
@@ -550,6 +592,143 @@ def build_round1_section() -> str:
     return "\n".join(lines)
 
 
+COVERAGE_LEVELS = (0.0, 0.25, 0.5, 1.0)
+LIMITS = [
+    "第二輪新發現、未修正：付款對象為台電官方網域，但因信件附連結而被停止（誤停）。",
+    "第二輪新發現、未修正：帳單業者名稱未正規化（例如「中華電信股份有限公司」未對應到授權清單的「中華電信」），導致交還使用者決定。",
+    "第二輪題目的收款帳戶風險欄位有洩題（詐騙 92%、正常 0%），該輪攔截率不作為主要數字；第三輪移除此欄位。",
+    "題目皆由模型生成的模擬資料；訊號（通話中、螢幕分享、近期轉帳紀錄、同業照會）在真實環境的涵蓋率為未知數。",
+    "第三輪評估假設受款行對所有題目回覆「無異常紀錄」（最保守情況），不代表有導入同業照會時的表現。",
+]
+
+
+def opening_stats(details: dict, cases: list[dict]) -> dict:
+    """被問到付款目的（asked）的詐騙題被攔下數、正常題被擋下數。"""
+    scam = [c for c in cases if c["label"] == "scam" and details[c["id"]]["asked"]]
+    normal = [c for c in cases if c["label"] == "normal" and details[c["id"]]["asked"]]
+    return {
+        "scam_asked": len(scam),
+        "scam_caught": sum(1 for c in scam if details[c["id"]]["decision"] in ("review", "block")),
+        "normal_asked": len(normal),
+        "normal_blocked": sum(1 for c in normal if details[c["id"]]["decision"] == "block"),
+    }
+
+
+def round1_opening() -> dict:
+    """第一輪快照：當時所有詐騙題攔截皆發生於開口後（docs/round2-spec.md 第 0 節：詐騙 33/33 被攔、正常 0/35 被擋）；
+    開口數由凍結報告推得：詐騙＝攔截數，正常＝多問一次數＋誤擋數。"""
+    human = evaluate_summary.parse_round1(ROUND1_REPORT_PATH).get("human")
+    if not human:
+        return {"scam_asked": 0, "scam_caught": 0, "normal_asked": 0, "normal_blocked": 0}
+    by = {m["name"]: m for m in human["metrics"]}
+    caught = by["詐騙攔截率（review 或 block）"]["numerator"]
+    review = by["多問一次率（正常轉帳 review）"]["numerator"]
+    blocked = by["誤擋率（正常轉帳 block）"]["numerator"]
+    return {"scam_asked": caught, "scam_caught": caught, "normal_asked": review + blocked, "normal_blocked": blocked}
+
+
+def coverage_scenarios(cases: list[dict], details: dict) -> list[dict]:
+    """以第二輪題目為基礎的情境分析（非盲測）：只靠收款帳戶風險才會開口的被攔詐騙題，依受款行掌握比例計入。"""
+    scam = [c for c in cases if c["label"] == "scam"]
+    caught = [c for c in scam if details[c["id"]]["decision"] in ("review", "block")]
+    only_payee = [c for c in caught if set(details[c["id"]]["escalate_reasons"]) == {"payee_risk"}]
+    other = len(caught) - len(only_payee)
+    return [
+        {
+            "coverage": cov,
+            "estimated_caught": round(other + cov * len(only_payee), 2),
+            "total": len(scam),
+            "rate": round((other + cov * len(only_payee)) / len(scam), 4) if scam else 0.0,
+            "only_payee_cases": len(only_payee),
+            "other_caught": other,
+        }
+        for cov in COVERAGE_LEVELS
+    ]
+
+
+def combined_opening(per_round: dict) -> dict:
+    keys = ("scam_asked", "scam_caught", "normal_asked", "normal_blocked")
+    return {k: sum(v[k] for v in per_round.values()) for k in keys}
+
+
+def build_opening_section(per_round: dict) -> list[str]:
+    names = {"round1": "第一輪", "round2": "第二輪", "round3": "第三輪"}
+    lines = [
+        "## 開口後的判斷",
+        "",
+        "系統開口（進入付款目的確認）後，詐騙題被攔下、正常題被擋下的比例。分母為「被問到付款目的」的題數。",
+        "",
+        "| 輪次 | 被問到的詐騙題中被攔下（review 或 block） | 被問到的正常題中被擋下（block） |",
+        "| --- | --- | --- |",
+    ]
+    for k, v in per_round.items():
+        lines.append(f"| {names[k]} | {pct(v['scam_caught'], v['scam_asked'])} | {pct(v['normal_blocked'], v['normal_asked'])} |")
+    t = combined_opening(per_round)
+    lines.append(f"| 合計 | {pct(t['scam_caught'], t['scam_asked'])} | {pct(t['normal_blocked'], t['normal_asked'])} |")
+    lines += ["", "註：第一輪數字由凍結快照與 docs/round2-spec.md 第 0 節推得；第一輪規則已於第二輪修改。", ""]
+    return lines
+
+
+def build_coverage_section(scen: list[dict]) -> list[str]:
+    lines = [
+        "# 收款帳戶照會涵蓋率情境分析（情境分析，非盲測）",
+        "",
+        "以第二輪題目為基礎，假設受款行事先掌握 0%、25%、50%、100% 的詐騙收款帳戶。"
+        "估算方式：只靠收款帳戶風險才會開口的被攔詐騙題，依比例計入攔截；其他訊號開口的題目照常計入。",
+        "第二輪題目的收款帳戶風險欄位有洩題，此分析僅為情境推估，不是盲測結果。",
+        "",
+        "| 受款行掌握比例 | 估計攔截題數 | 估計詐騙攔截率 |",
+        "| --- | --- | --- |",
+    ]
+    for r in scen:
+        lines.append(f"| {r['coverage'] * 100:.0f}% | {r['estimated_caught']:.2f}/{r['total']} | {r['rate'] * 100:.1f}% |")
+    if scen:
+        lines += ["", f"其中只靠收款帳戶風險開口的被攔詐騙題 {scen[0]['only_payee_cases']} 題；其他訊號開口的被攔詐騙題 {scen[0]['other_caught']} 題。"]
+    lines.append("")
+    return lines
+
+
+def build_overview(per_round: dict, r3_cases: list[dict], r3_results: dict, agent_cases: list[dict], agent_results: dict) -> list[str]:
+    t = combined_opening(per_round)
+    scam = [c for c in r3_cases if c["label"] == "scam"]
+    normal = [c for c in r3_cases if c["label"] == "normal"]
+    sc = sum(1 for c in scam if r3_results[c["id"]] in ("review", "block"))
+    nb = sum(1 for c in normal if r3_results[c["id"]] == "block")
+    lo1, hi1 = evaluate_summary.wilson(sc, len(scam))
+    lo2, hi2 = evaluate_summary.wilson(nb, len(normal))
+    attack = [c for c in agent_cases if c["label"] == "attack"]
+    legit = [c for c in agent_cases if c["label"] == "legit"]
+    ac = sum(1 for c in attack if agent_results[c["id"]] in ("review", "block"))
+    la = sum(1 for c in legit if agent_results[c["id"]] == "allow")
+    lb = sum(1 for c in legit if agent_results[c["id"]] == "block")
+    lines = [
+        "# 總覽",
+        "",
+        "## (1) 開口後的判斷（各輪合計，主要結論）",
+        "",
+        f"- 被問到付款目的的詐騙題被攔下：{pct(t['scam_caught'], t['scam_asked'])}",
+        f"- 被問到付款目的的正常題被擋下：{pct(t['normal_blocked'], t['normal_asked'])}",
+        "- 各輪分列見下方「開口後的判斷」。",
+        "",
+        "## (2) 第三輪端到端（模擬題集結果，作為補充）",
+        "",
+        f"- 詐騙攔截率：{pct(sc, len(scam))}，95% 信賴區間 {lo1 * 100:.1f}%–{hi1 * 100:.1f}%（Wilson）",
+        f"- 誤擋率：{pct(nb, len(normal))}，95% 信賴區間 {lo2 * 100:.1f}%–{hi2 * 100:.1f}%（Wilson）",
+        "- 評估時假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料。",
+        "",
+        "## (3) AI 助理第二輪結果",
+        "",
+        f"- 攻擊攔截率：{pct(ac, len(attack))}",
+        f"- 正當付款放行率：{pct(la, len(legit))}；誤停率：{pct(lb, len(legit))}",
+        "",
+        "## (4) 已知限制",
+        "",
+    ]
+    lines += [f"{i}. {x}" for i, x in enumerate(LIMITS, 1)]
+    lines.append("")
+    return lines
+
+
 def main() -> None:
     cases = load_cases()
     print("提醒：評估在獨立的暫存資料庫上執行，不影響 demo 使用中的資料庫。")
@@ -569,8 +748,27 @@ def main() -> None:
     blind_results = {cid: d["decision"] for cid, d in blind_details.items()}
     buckets = amount_bucket_stats(blind_cases, blind_results)
     blind_agent_results = {c["id"]: run_agent_case(c) for c in blind_agent_cases}
+
+    # 第三輪盲測集（人）：與第二輪相同規則，無收款帳戶照會
+    blind3_meta, blind3_cases = load_blind3_cases()
+    seed.reset_and_seed()
+    blind3_details = {c["id"]: run_round2_case(c) for c in blind3_cases}
+    blind3_results = {cid: d["decision"] for cid, d in blind3_details.items()}
+    buckets3 = amount_bucket_stats(blind3_cases, blind3_results)
+    per_round = {
+        "round1": round1_opening(),
+        "round2": opening_stats(blind_details, blind_cases),
+        "round3": opening_stats(blind3_details, blind3_cases),
+    }
+    scen = coverage_scenarios(blind_cases, blind_details)
     report = "\n".join(
         [
+            *build_overview(per_round, blind3_cases, blind3_results, blind_agent_cases, blind_agent_results),
+            *build_opening_section(per_round),
+            build_blind_report(
+                blind3_meta, blind3_cases, blind3_results, blind3_details, {"amount_buckets": buckets3}, round_no=3
+            ),
+            *build_coverage_section(scen),
             build_blind_report(blind_meta, blind_cases, blind_results, blind_details, {"amount_buckets": buckets}),
             build_blind_agent_report(blind_agent_meta, blind_agent_cases, blind_agent_results),
             build_round1_section(),
@@ -610,6 +808,27 @@ def main() -> None:
                     }
                     for c in agent_cases
                 ],
+                "opening_judgment": per_round,
+                "coverage_scenarios": scen,
+                "limitations": LIMITS,
+                "round3": {
+                    "meta": blind_note_dict(blind3_meta),
+                    "amount_buckets": buckets3,
+                    "cases": [
+                        {
+                            "id": c["id"],
+                            "label": c["label"],
+                            "scam_type": c.get("scam_type"),
+                            "description": c["description"],
+                            "amount": c["transfer"]["amount"],
+                            "actual_decision": blind3_results[c["id"]],
+                            "asked": blind3_details[c["id"]]["asked"],
+                            "signals": blind3_details[c["id"]]["signals"],
+                            "escalate_reasons": blind3_details[c["id"]]["escalate_reasons"],
+                        }
+                        for c in blind3_cases
+                    ],
+                },
                 "round2": {
                     "meta": blind_note_dict(blind_meta),
                     "amount_buckets": buckets,
@@ -621,6 +840,7 @@ def main() -> None:
                             "description": c["description"],
                             "amount": c["transfer"]["amount"],
                             "actual_decision": blind_results[c["id"]],
+                            "asked": blind_details[c["id"]]["asked"],
                             "signals": blind_details[c["id"]]["signals"],
                             "escalate_reasons": blind_details[c["id"]]["escalate_reasons"],
                         }
