@@ -10,8 +10,6 @@
 
 ![結論頁：盲測結果](docs/images/conclusion.png)
 
-Demo 影片：（繳交前補上連結）
-
 ---
 
 ## 為什麼要做
