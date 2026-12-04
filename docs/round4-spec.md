@@ -28,6 +28,13 @@
 - 人：沿用第三輪出題方式（無 payee_intel 欄位，評估時受款行回覆無異常），200 題，輸出 `test_cases_blind_v4.json`。
 - AI 助理：沿用第二輪出題方式與比例（帳單 20、購物 20），40 題，輸出 `test_cases_agent_blind_v4.json`。出題 prompt 不提及 165 名單或任何規則。
 - meta 加註 `round: 4`；產生後凍結；第一至三輪檔案與 `reports/round1_report.md` 不得修改。
+
+### 3.1 出題模型改用非 Anthropic 模型
+- 理由：判斷規則由設計者在 Claude 協助下撰寫，前三輪出題模型（Claude Haiku 4.5）與規則撰寫者屬同一家族，可能共享對「詐騙長什麼樣子」的相同假設，降低盲測的獨立性。系統決策由規則產生、評估不呼叫 LLM，但出題分布仍可能偏向規則設計者的想像。
+- 第四輪改用 Amazon Bedrock 上可用的非 Anthropic 模型：優先 OpenAI gpt-oss-120b，次選 Amazon Nova Pro。實際 model ID 以 Bedrock 主控台（us-west-2）可用者為準，寫入 `.env` 的 `BLIND_MODEL_ID`，並記錄於 meta。
+- 出題 prompt 與第三輪（人）、第二輪（AI 助理）相同，僅更換模型；若該模型輸出格式不合，沿用既有的格式檢查與重試，不修改 prompt 內容以外的出題條件。若需修改 prompt 才能讓該模型輸出合格 JSON，修改內容須寫入 meta 並於報告註明。
+- 報告註明各輪出題模型：第一至三輪 Claude Haiku 4.5，第四輪（模型名稱）。
+
 - 開始實作前，先將目前的 `evaluation_report.md` 複製為 `reports/round3_report.md`（快照）。
 
 ## 4. 報告
