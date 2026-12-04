@@ -91,7 +91,7 @@ export default function ConclusionPage({ onOpenReport }) {
       {r4 && (
         <section className="rounded-card bg-card-bg px-8 py-6 shadow-card">
           <p className="text-[14px] text-ink-600">
-            測試資料：由未接觸判斷規則之獨立模型（{modelLabel(meta?.blind_model_id)}），依 165 打詐儀表板之手法比例生成（模擬資料）
+            測試資料：以 LLM（{modelLabel(meta?.blind_model_id)}）依 165 打詐儀表板之手法比例生成之模擬交易；出題模型無法取得系統的判斷規則
           </p>
           <div className="mt-4 grid grid-cols-[120px_1fr_1fr_1fr] items-start gap-x-8 gap-y-6 border-t border-[#D2D2D7] pt-5">
             <p className="pt-1 text-[16px] font-semibold text-ink-900">本人轉帳</p>
