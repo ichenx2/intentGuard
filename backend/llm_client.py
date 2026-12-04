@@ -78,16 +78,25 @@ def _validate_intent(raw: str) -> dict | None:
 
 
 def _validate_context_question(raw: str, ctx: dict) -> str | None:
-    text = raw.strip()
-    if not text or "第一次" not in text or "詐騙" in text or _has_english(text):
+    text = raw.strip().strip('「」"')
+    reason = None
+    if not text:
+        reason = "空白"
+    elif "第一次" not in text and "首次" not in text:
+        reason = "未提及首次轉帳"
+    elif "詐騙" in text:
+        reason = "含「詐騙」"
+    elif _has_english(text):
+        reason = "夾雜英文"
+    elif not text.endswith(fallback_store.QUESTION_END):
+        reason = "結尾不符"
+    elif len(text) > 110:
+        reason = f"過長（{len(text)} 字）"
+    elif "倍" in text:  # 金額訊號改為第 90 百分位後，問題不應再提「幾倍」
+        reason = "含「倍」"
+    if reason:
+        logger.warning("context_question 不合格：%s｜%s", reason, text[:120].replace("\n", " "))
         return None
-    if not text.endswith(fallback_store.QUESTION_END):
-        return None
-    multiple = ctx.get("multiple")
-    if multiple is not None:
-        candidates = {fallback_store._fmt_multiple(multiple), str(multiple)}
-        if not any(c in text for c in candidates):
-            return None
     return text
 
 
@@ -166,11 +175,17 @@ def _converse(system: str, user: str) -> str:
         modelId=config.BEDROCK_MODEL_ID,
         system=[{"text": system}],
         messages=[{"role": "user", "content": [{"text": user}]}],
-        inferenceConfig={"maxTokens": 512},
+        inferenceConfig={"maxTokens": 2048},
     )
     # 部分模型會先回傳 reasoningContent 區塊；只取含 text 的區塊
     blocks = response["output"]["message"]["content"]
-    return "".join(b["text"] for b in blocks if "text" in b)
+    text = "".join(b["text"] for b in blocks if "text" in b)
+    if not text.strip():
+        logger.warning(
+            "Bedrock 回傳無文字：stopReason=%s，區塊=%s",
+            response.get("stopReason"), [list(b.keys())[0] for b in blocks],
+        )
+    return text
 
 
 def call_llm(purpose: str, system: str, user: str, fallback_ctx: dict | None) -> LLMResult:

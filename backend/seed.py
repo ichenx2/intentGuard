@@ -57,24 +57,35 @@ BROKER_ACCOUNTS = [
 # claim_key, option_text, purpose, knowledge_full, knowledge_short,
 # check_type, check_target, check_hit_text, check_miss_text, sort_order
 CLAIM_RULES = [
-    ("cancel_installment", "客服說訂單被設成分期，要轉帳解除", "follow_official_instruction",
+    ("cancel_installment", "依購物平台客服指示，處理訂單或分期問題", "follow_official_instruction",
      "解除分期不需要轉帳，任何要求轉帳解除分期的說法都是詐騙話術。",
      "解除分期不需轉帳", "table_empty", "installments", "查無分期設定", "查到分期設定", 1),
-    ("police_supervised_account", "檢警說帳戶涉案，要轉到監管帳戶", "follow_official_instruction",
+    ("police_supervised_account", "依檢警機關指示，配合案件調查", "follow_official_instruction",
      "檢警不會要求民眾轉帳到任何帳戶，更不會要求轉入「監管帳戶」。",
      "檢警不會要求轉帳", "account_not_in_list", "gov_accounts", "非政府機關帳戶", "為政府機關帳戶", 2),
-    ("bank_verify_account", "銀行人員要驗證帳戶", "follow_official_instruction",
+    ("bank_verify_account", "依銀行人員指示，進行帳戶驗證", "follow_official_instruction",
      "銀行不會要求民眾轉帳來驗證帳戶，驗證只會透過官方 App 或臨櫃進行。",
      "銀行不會要求轉帳驗證", "none", None, "此說法無需查核資料", "此說法無需查核資料", 3),
-    ("investment_teacher", "投資老師說入金就能獲利", "investment",
+    ("investment_teacher", "投資平台入金，依專人指示匯款", "investment",
      "合法投資不會要求民眾把錢轉到個人帳戶，也沒有保證獲利。",
      "合法投資不轉個人戶", "account_not_in_list", "licensed_broker_accounts",
      "非合法券商帳戶", "為合法券商帳戶", 4),
-    ("marketplace_prepay", "網拍賣家要求私下先匯款", "shopping",
+    ("broker_settlement", "申購股票或基金，匯入券商帳戶", "investment",
+     "合法證券商與投信的收款帳戶皆為公司帳戶，不會使用個人帳戶。",
+     "合法券商不使用個人帳戶", "account_not_in_list", "licensed_broker_accounts",
+     "非合法券商帳戶", "為合法券商帳戶", 4),
+    ("marketplace_prepay", "向個人賣家購買商品，先行匯款", "shopping",
      "正規平台交易不需要私下匯款，應透過平台的付款機制。",
      "正規平台不需私下匯款", "no_matching_einvoice", "einvoice_records",
      "發票查無對應交易", "發票有對應交易", 5),
-    ("relative_new_number", "親友換了新號碼，急著借錢", "repay_known_person",
+    ("platform_purchase", "於購物平台下單，付款給商家", "shopping",
+     "正規平台交易會留有訂單與電子發票紀錄，並透過平台的付款機制付款。",
+     "平台交易有發票紀錄", "no_matching_einvoice", "einvoice_records",
+     "發票查無對應交易", "發票有對應交易", 5),
+    ("repay_acquaintance", "還款給認識的人", "repay_known_person",
+     "還款對象通常為過去曾往來的帳戶；首次往來帳戶應先以原有管道確認對方身分。",
+     "還款對象應為曾往來帳戶", "not_in_payees", "payees", "收款人非常用對象", "收款人為常用對象", 6),
+    ("relative_new_number", "借款或周轉給親友", "repay_known_person",
      "親友換號碼借錢，應先用舊號碼或當面確認，不要直接轉帳。",
      "換號碼借錢先確認", "not_in_payees", "payees", "收款人非常用對象", "收款人為常用對象", 6),
 ]
@@ -227,7 +238,7 @@ _SCENARIO2_ACCOUNT = "000-1234-5678-901"
 
 
 def _validate() -> None:
-    assert len(CLAIM_RULES) == 6
+    assert len(CLAIM_RULES) == 9
     for r in CLAIM_RULES:
         assert r[5] in _CHECK_TYPES, r[0]
         for text in (r[4], r[7], r[8]):

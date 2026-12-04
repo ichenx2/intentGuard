@@ -282,8 +282,9 @@ NONE_OF_ABOVE_LABEL = "都不是"
 
 CONTEXT_SYSTEM = (
     "你是銀行轉帳確認助理。請用繁體中文寫一段問題開頭，說明這是第一次轉帳給此帳戶、"
-    "金額為平時單筆轉帳的幾倍，並可提到最近一筆消費。語氣中性，不要使用「詐騙」一詞，"
-    "最後以「這筆轉帳是要做什麼？」結尾。只輸出問題純文字。"
+    "若要提及金額，請寫「此金額高於您近三個月九成的一般轉帳」（不要說「幾倍」），只可提到使用者資料中明列的命中訊號與消費，不得提到未列出的資料。"
+    "最多兩句、全文約 60 字以內。以「您」稱呼使用者，用語正式專業如銀行通知，語氣尊重中性，不暗示使用者被騙，不要使用「詐騙」一詞，"
+    "最後以「請問這筆轉帳的用途為何？」結尾。只輸出問題純文字。"
 )
 CLAIM_SYSTEM = "請用繁體中文只寫一句話結論，說明這筆轉帳的判斷與建議。只輸出該句純文字。"
 
@@ -320,12 +321,14 @@ def analyze_context(verification_id: int) -> dict:
             " ORDER BY invoice_date DESC LIMIT 1",
             (req["user_id"], config.DEMO_TODAY),
         ).fetchone()
+    hits = log.get("evidence") or []
+    # 只在與本次轉帳相關時才提發票：收款帳戶無可疑態樣、且轉帳時正在通話（疑似解除分期）
+    use_invoice = inv is not None and "收款帳戶有可疑態樣" not in hits and "轉帳時正在通話" in hits
     ctx: dict[str, Any] = {"multiple": log["multiple"], "amount": req["amount"]}
     user_lines = [
         f"本次轉帳金額：NT${req['amount']:,}",
-        f"金額為平時單筆轉帳的 {fallback_store._fmt_multiple(log['multiple'])} 倍",
-    ]
-    if inv is not None:
+    ] + [f"命中訊號：{h}" for h in hits if h not in ("新收款人", "無合理用途")]
+    if use_invoice:
         d = datetime.fromisoformat(inv["invoice_date"])
         ctx.update(
             invoice_date=f"{d.month:02d}/{d.day:02d}",
@@ -348,6 +351,11 @@ def analyze_context(verification_id: int) -> dict:
         "follow_up": FOLLOW_UP,
         "none_of_above_label": NONE_OF_ABOVE_LABEL,
         "llm_source": updated["llm_source"],
+        "invoice": (
+            {"date": ctx["invoice_date"], "merchant": ctx["merchant"], "amount": ctx["invoice_amount"]}
+            if use_invoice
+            else None
+        ),
         "trace": [
             TraceStep(
                 step="context",

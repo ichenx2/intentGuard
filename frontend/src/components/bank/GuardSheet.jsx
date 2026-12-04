@@ -3,21 +3,21 @@ import { ChevronLeft, ShieldAlert, Check, X, TriangleAlert, Search, MessageSquar
 import api from '../../api.js'
 
 const BTN =
-  'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-left text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60'
+  'min-h-[52px] w-full rounded-btn border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink-900 hover:bg-stage-bg disabled:opacity-60'
 
 function Sheet({ onBack, children }) {
   return (
     <div role="dialog" aria-modal="true" className="absolute inset-0 z-20 flex items-end bg-black/45">
-      <div className="max-h-[92%] w-full animate-slide-up overflow-auto rounded-t-3xl bg-white p-5">
+      <div className="max-h-[92%] w-full animate-slide-up overflow-auto rounded-t-sheet bg-white p-5">
         <div className="mb-3 flex items-start gap-2">
           {onBack && (
-            <button type="button" onClick={onBack} aria-label="返回" className="mt-0.5 rounded p-1 hover:bg-slate-100">
+            <button type="button" onClick={onBack} aria-label="返回" className="mt-0.5 rounded p-1 hover:bg-stage-bg">
               <ChevronLeft size={18} />
             </button>
           )}
           <div>
             <h2 className="text-lg font-bold text-bank-navy">交易安全確認</h2>
-            <p className="text-[11px] text-slate-500">安心銀行 × IntentGuard</p>
+            <p className="text-sm text-ink-600">安心銀行 × IntentGuard</p>
           </div>
         </div>
         {children}
@@ -27,9 +27,9 @@ function Sheet({ onBack, children }) {
 }
 
 // 帳戶證據徽章：第一層證據＋最近消費
-function badgesFrom(first, question) {
+function badgesFrom(first, invoice) {
   const list = (first?.evidence || []).filter((e) => e !== '無合理用途')
-  if (/購物平台/.test(question || '')) list.push('11/28 購物平台訂單')
+  if (invoice) list.push('11/28 購物平台訂單')
   return list
 }
 
@@ -96,17 +96,17 @@ export function ContextSheet({ context, first, baseRequest, onResult, onCall }) 
     setError('')
   }
 
-  const badges = badgesFrom(first, context.question)
+  const badges = badgesFrom(first, context.invoice)
   return (
     <Sheet onBack={purpose !== null && !loading ? back : undefined}>
       <div key={`${purpose}-${followUp}`} className="space-y-3 animate-step-in">
         {purpose === null && (
           <>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{context.question}</p>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-900">{context.question}</p>
             {badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {badges.map((b) => (
-                  <span key={b} className="rounded-full border border-review/40 bg-review/10 px-2.5 py-0.5 text-xs text-review">{b}</span>
+                  <span key={b} className="rounded-full border border-transparent bg-review-soft px-2.5 py-0.5 text-xs text-review">{b}</span>
                 ))}
               </div>
             )}
@@ -131,7 +131,7 @@ export function ContextSheet({ context, first, baseRequest, onResult, onCall }) 
         )}
         {purpose !== null && purpose !== 'other' && !needsFollowUp && claims && (
           <div className="space-y-2">
-            <p className="text-sm font-medium">請選擇最接近的說法：</p>
+            <p className="text-sm font-medium">請選擇最符合本次轉帳的說明：</p>
             {claims.map((c) => (
               <button key={c.claim_key} type="button" disabled={loading} className={BTN} onClick={() => submit(purpose, followUp, c.claim_key)}>
                 {c.option_text}
@@ -142,7 +142,7 @@ export function ContextSheet({ context, first, baseRequest, onResult, onCall }) 
             </button>
           </div>
         )}
-        {loading && <p className="text-sm text-slate-500">處理中…</p>}
+        {loading && <p className="text-sm text-ink-600">處理中…</p>}
         {error && <p role="alert" className="text-sm text-block">{error}</p>}
       </div>
     </Sheet>
@@ -162,7 +162,7 @@ function groupEvidence(evidence, claimText) {
   if (idx >= 0) {
     return {
       suspicions: list.slice(0, idx),
-      chosen: `你選擇的說法：${claimText || '（已選擇）'}`,
+      chosen: `您選擇的說法：${claimText || '（已選擇）'}`,
       checks: list.slice(idx + 1),
     }
   }
@@ -201,7 +201,7 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
   const groups = groupEvidence(result.evidence, claimText)
   const block = result.decision === 'block'
-  const tone = block ? 'border-block/40 bg-block/10 text-block' : 'border-review/40 bg-review/10 text-review'
+  const tone = block ? 'border-transparent bg-block-soft text-block' : 'border-transparent bg-review-soft text-review'
   const cooldownOver = remaining <= 0
 
   async function act(action, extra, next) {
@@ -247,15 +247,15 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
             <div className={`rounded-xl border p-3 ${tone}`}>
               <div className="flex items-center gap-2 text-base font-bold">
                 <ShieldAlert size={20} />
-                已為你暫停這筆轉帳
+                已為您暫停本筆轉帳
               </div>
-              {result.conclusion && <p className="mt-1.5 text-sm text-slate-800">{result.conclusion}</p>}
+              {result.conclusion && <p className="mt-1.5 text-sm text-ink-900">{result.conclusion}</p>}
             </div>
             {(groups.suspicions.length > 0 || groups.chosen || groups.checks.length > 0) && (
               <div className="space-y-3 text-sm">
                 {groups.suspicions.length > 0 && (
                   <section>
-                    <h3 className="mb-1 text-xs font-semibold text-slate-500">我們發現的疑點</h3>
+                    <h3 className="mb-1 text-xs font-semibold text-ink-600">查核發現的疑點</h3>
                     <ul className="space-y-1.5">
                       {groups.suspicions.map((e, i) => (
                         <li key={i} className="flex items-start gap-2">
@@ -268,17 +268,17 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
                 )}
                 {(groups.chosen || groups.checks.length > 0) && (
                   <section>
-                    <h3 className="mb-1 text-xs font-semibold text-slate-500">查核結果</h3>
+                    <h3 className="mb-1 text-xs font-semibold text-ink-600">查核結果</h3>
                     <ul className="space-y-1.5">
                       {groups.chosen && (
                         <li className="flex items-start gap-2">
-                          <MessageSquareQuote size={16} className="mt-0.5 shrink-0 text-slate-500" />
+                          <MessageSquareQuote size={16} className="mt-0.5 shrink-0 text-ink-600" />
                           <span>{groups.chosen}</span>
                         </li>
                       )}
                       {groups.checks.map((e, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <Search size={16} className="mt-0.5 shrink-0 text-slate-500" />
+                          <Search size={16} className="mt-0.5 shrink-0 text-ink-600" />
                           <span>{e}</span>
                         </li>
                       ))}
@@ -288,9 +288,9 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
               </div>
             )}
             {result.knowledge && (
-              <div className="rounded-xl border border-bank-teal/30 bg-bank-teal/10 p-3">
+              <div className="rounded-xl bg-accent-soft p-3">
                 <h3 className="mb-1 text-xs font-semibold text-bank-navy">流程常識</h3>
-                <p className="text-sm text-slate-800">{result.knowledge}</p>
+                <p className="text-sm text-ink-900">{result.knowledge}</p>
               </div>
             )}
             <div className="space-y-2">
@@ -312,20 +312,20 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
         {stage === 'cooldown' && (
           <>
-            <div className="rounded-xl border border-review/40 bg-review/10 p-4 text-center">
+            <div className="rounded-xl border border-transparent bg-review-soft p-4 text-center">
               <div className="flex items-center justify-center gap-1.5 text-sm font-bold text-review">
                 <Timer size={16} />
                 冷靜期
               </div>
-              <p data-testid="cooldown-timer" className="mt-1 text-4xl font-bold tabular-nums text-slate-900">{mmss(remaining)}</p>
-              <p className="mt-1 text-xs text-slate-600">{cooldownOver ? '冷靜期已結束' : '這筆轉帳已暫停，款項未轉出'}</p>
+              <p data-testid="cooldown-timer" className="mt-1 text-4xl font-bold tabular-nums text-ink-900">{mmss(remaining)}</p>
+              <p className="mt-1 text-xs text-ink-600">{cooldownOver ? '冷靜期已結束' : '本筆轉帳已暫停，款項尚未轉出'}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 p-3">
-              <h3 className="mb-2 text-sm font-bold text-bank-navy">這段時間建議你做三件事</h3>
-              <ol className="space-y-2 text-sm text-slate-800">
-                <li className="flex items-start gap-2"><PhoneOff size={16} className="mt-0.5 shrink-0 text-bank-teal" />掛斷電話，不要再依對方指示操作</li>
-                <li className="flex items-start gap-2"><Phone size={16} className="mt-0.5 shrink-0 text-bank-teal" />撥打系統帶出的官方客服，確認實際狀況</li>
-                <li className="flex items-start gap-2"><Users size={16} className="mt-0.5 shrink-0 text-bank-teal" />問問家人或朋友，聽聽第二個意見</li>
+            <div className="rounded-xl border border-line p-3">
+              <h3 className="mb-2 text-sm font-bold text-bank-navy">冷靜期間建議採取以下行動</h3>
+              <ol className="space-y-2 text-sm text-ink-900">
+                <li className="flex items-start gap-2"><PhoneOff size={16} className="mt-0.5 shrink-0 text-bank-teal" />結束通話，勿再依對方指示操作</li>
+                <li className="flex items-start gap-2"><Phone size={16} className="mt-0.5 shrink-0 text-bank-teal" />撥打官方客服專線，確認實際狀況</li>
+                <li className="flex items-start gap-2"><Users size={16} className="mt-0.5 shrink-0 text-bank-teal" />與家人或朋友討論，取得第二意見</li>
               </ol>
             </div>
             {phoneBtn}
@@ -333,7 +333,7 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
               <button
                 type="button"
                 onClick={() => { setRemaining(0); setSkipped(true) }}
-                className="w-full text-center text-[11px] text-slate-400 underline"
+                className="w-full text-center text-[11px] text-ink-400 underline"
               >
                 快轉冷靜期（示範用）
               </button>
@@ -350,29 +350,29 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
         {stage === 'confirm' && (
           <>
-            <div className="rounded-xl border border-block/40 bg-block/10 p-3">
+            <div className="rounded-xl border border-transparent bg-block-soft p-3">
               <h3 className="mb-1 text-sm font-bold text-block">仍要轉帳前，請再確認</h3>
-              <p className="text-xs text-slate-700">系統先前發現的矛盾：</p>
-              <ul className="mt-1.5 space-y-1 text-sm text-slate-800">
+              <p className="text-xs text-ink-600">先前查核發現的矛盾：</p>
+              <ul className="mt-1.5 space-y-1 text-sm text-ink-900">
                 {(result.evidence || []).map((e, i) => (
                   <li key={i} className="flex items-start gap-2"><X size={14} className="mt-0.5 shrink-0 text-block" />{e}</li>
                 ))}
                 {result.knowledge && <li className="mt-1 rounded bg-white/70 p-2 text-xs">{result.knowledge}</li>}
               </ul>
             </div>
-            <label className="flex items-start gap-2 text-sm text-slate-800">
+            <label className="flex items-start gap-2 text-sm text-ink-900">
               <input type="checkbox" checked={statement} onChange={(e) => setStatement(e.target.checked)} className="mt-1" />
               我確認這筆轉帳不是依照他人電話或訊息指示
             </label>
             <div>
-              <label className="mb-1 block text-xs text-slate-600" htmlFor="confirm-amount">請重新輸入轉帳金額以確認</label>
+              <label className="mb-1 block text-xs text-ink-600" htmlFor="confirm-amount">請重新輸入轉帳金額以確認</label>
               <input
                 id="confirm-amount"
                 inputMode="numeric"
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 placeholder={fmtAmount(amount)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                className="w-full rounded-xl border border-line px-3 py-2 text-sm tabular-nums"
               />
             </div>
             <button
@@ -397,9 +397,9 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
         {stage === 'done' && (
           <>
-            <div className="rounded-xl border border-allow/40 bg-allow/10 p-4 text-center">
+            <div className="rounded-xl border border-transparent bg-allow-soft p-4 text-center">
               <Check size={28} className="mx-auto text-allow" />
-              <p className="mt-1 text-sm font-bold text-slate-900">已依你的決定完成轉帳，本次紀錄已保存</p>
+              <p className="mt-1 text-sm font-bold text-ink-900">已依您的決定完成轉帳，本次紀錄已保存</p>
             </div>
             {backHome}
           </>
@@ -407,10 +407,10 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
         {stage === 'manual' && (
           <>
-            <div className="rounded-xl border border-review/40 bg-review/10 p-4 text-center">
+            <div className="rounded-xl border border-transparent bg-review-soft p-4 text-center">
               <Phone size={28} className="mx-auto text-review" />
-              <p className="mt-1 text-sm font-bold text-slate-900">這筆金額較高，行員將在 10 分鐘內致電關懷確認</p>
-              <p className="mt-1 text-xs text-slate-600">轉帳尚未執行，決定已寫入 Audit Log（模擬轉人工）</p>
+              <p className="mt-1 text-sm font-bold text-ink-900">本筆金額較高，專員將於 10 分鐘內致電確認</p>
+              <p className="mt-1 text-xs text-ink-600">轉帳尚未執行，決定已寫入 Audit Log（模擬轉人工）</p>
             </div>
             {backHome}
           </>
@@ -418,7 +418,7 @@ export function ResultSheet({ result, amount, claimText, onClose, onCall, onFina
 
         {stage === 'cancelled' && (
           <>
-            <p className="text-sm text-slate-800">已取消轉帳，未轉出任何款項。</p>
+            <p className="text-sm text-ink-900">已取消轉帳，未轉出任何款項。</p>
             {backHome}
           </>
         )}

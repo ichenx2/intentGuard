@@ -1,9 +1,9 @@
 import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react'
 
 export const DECISION_STYLES = {
-  allow: { label: 'ALLOW', text: '放行', cls: 'bg-allow/10 text-allow border-allow/40', Icon: CheckCircle2 },
-  review: { label: 'REVIEW', text: '多問一次', cls: 'bg-review/10 text-review border-review/40', Icon: AlertTriangle },
-  block: { label: 'BLOCK', text: '攔阻', cls: 'bg-block/10 text-block border-block/40', Icon: XCircle },
+  allow: { label: 'ALLOW', text: '放行', cls: 'bg-allow-soft text-allow border-transparent', Icon: CheckCircle2 },
+  review: { label: 'REVIEW', text: '多問一次', cls: 'bg-review-soft text-review border-transparent', Icon: AlertTriangle },
+  block: { label: 'BLOCK', text: '攔阻', cls: 'bg-block-soft text-block border-transparent', Icon: XCircle },
 }
 
 export default function StatusBadge({ decision, size = 'md', showText = false }) {

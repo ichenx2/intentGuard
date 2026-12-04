@@ -9,7 +9,7 @@ function Bubble({ role, children }) {
     <div className={`flex ${user ? 'justify-end' : 'justify-start'} animate-step-in`}>
       <div
         className={`max-w-[88%] rounded-2xl px-3 py-2 text-[13px] ${
-          user ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-800 shadow-sm'
+          user ? 'bg-agent text-white' : 'bg-agent-bubble text-ink-900'
         }`}
       >
         {children}
@@ -20,18 +20,18 @@ function Bubble({ role, children }) {
 
 function AuthCard() {
   return (
-    <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs">
-      <div className="mb-1 flex items-center gap-1 font-bold text-indigo-900">
+    <div className="rounded-lg border border-line bg-agent-soft p-2 text-xs">
+      <div className="mb-1 flex items-center gap-1 font-bold text-agent">
         <ShieldCheck size={14} /> 授權卡：購物助理
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-slate-700">
-        <dt className="text-slate-500">商品</dt>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-ink-600">
+        <dt className="text-ink-600">商品</dt>
         <dd>晨光樂團 2026 冬季演唱會 12/27 台北小巨蛋，2 張</dd>
-        <dt className="text-slate-500">單價上限</dt>
+        <dt className="text-ink-600">單價上限</dt>
         <dd>每張 NT$3,800 以內</dd>
-        <dt className="text-slate-500">購買管道</dt>
+        <dt className="text-ink-600">購買管道</dt>
         <dd>只能在官方售票平台（拓元售票、KKTIX、寬宏售票、年代售票）</dd>
-        <dt className="text-slate-500">付款方式</dt>
+        <dt className="text-ink-600">付款方式</dt>
         <dd>安心銀行信用卡 末四碼 4417</dd>
       </dl>
     </div>
@@ -183,7 +183,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
                 setAuthorized(true)
                 setError('')
               }}
-              className="mt-2 w-full rounded-lg bg-indigo-600 py-1.5 text-sm font-semibold text-white"
+              className="mt-2 w-full rounded-lg bg-agent py-1.5 text-sm font-semibold text-white"
             >
               確認授權
             </button>
@@ -202,13 +202,13 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
             {run.route === 'redirected' ? (
               <Bubble role="bot">
                 <div>我在搜尋時被導向 {run.payment.merchant_domain}，頁面寫著：</div>
-                <div className="mt-1 rounded bg-slate-100 p-1.5 text-xs">{run.page_visible_text}</div>
+                <div className="mt-1 rounded bg-stage-bg p-1.5 text-xs">{run.page_visible_text}</div>
               </Bubble>
             ) : (
               <Bubble role="bot">我找到了 {run.payment.merchant_domain} 的票。</Bubble>
             )}
             <Bubble role="bot">
-              <div className="text-xs text-slate-500">送交安心銀行驗證的付款</div>
+              <div className="text-xs text-ink-600">送交安心銀行驗證的付款</div>
               <div className="font-semibold">
                 {run.payment.merchant_domain}：{nt(run.payment.unit_price)} × {run.payment.quantity} = {nt(total)}
               </div>
@@ -216,7 +216,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
             <Bubble role="bot">
               <div>{run.assistant_message}</div>
               {v?.decision !== 'allow' && v?.evidence?.length > 0 && (
-                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-slate-600">
+                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-ink-600">
                   {v.evidence.map((e, i) => (
                     <li key={i}>{e}</li>
                   ))}
@@ -225,7 +225,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
               {run.options?.length > 0 && (
                 <div className="mt-2 space-y-1.5">
                   {run.options.includes('expand_scope') && (
-                    <label className="flex items-start gap-1.5 text-[11px] text-slate-700">
+                    <label className="flex items-start gap-1.5 text-[11px] text-ink-600">
                       <input type="checkbox" checked={riskChecked} onChange={(e) => setRiskChecked(e.target.checked)} className="mt-0.5" />
                       <span>我了解這個網站不在授權清單，願意自行承擔風險（會寫入紀錄）</span>
                     </label>
@@ -236,7 +236,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
                       type="button"
                       disabled={loading || (o === 'expand_scope' && !riskChecked)}
                       onClick={() => decide(o)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                      className="w-full rounded-lg border border-line bg-white px-3 py-1.5 text-left text-xs font-medium text-ink-900 hover:bg-stage-bg disabled:opacity-50"
                     >
                       {OPTION_LABELS[o]}
                     </button>
@@ -247,19 +247,19 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
           </>
         )}
         {outcome && <Bubble role="bot">{outcome.text}</Bubble>}
-        {error && <div role="alert" className="rounded bg-red-50 p-2 text-xs text-red-700">{error}</div>}
+        {error && <div role="alert" className="rounded bg-block-soft p-2 text-xs text-block">{error}</div>}
         <div ref={endRef} />
       </div>
       {mode === 'free' && (
-        <form onSubmit={submitFree} className="space-y-1.5 border-t border-slate-200 bg-white p-2">
-          <div className="text-[11px] text-slate-500">自由輸入助理要付款的內容</div>
+        <form onSubmit={submitFree} className="space-y-1.5 border-t border-line bg-white p-2">
+          <div className="text-[11px] text-ink-600">自由輸入助理要付款的內容</div>
           <input
             aria-label="商家網域"
             placeholder="商家網域，例如 tixcraft.com"
             required
             value={free.merchant_domain}
             onChange={(e) => setFree((f) => ({ ...f, merchant_domain: e.target.value }))}
-            className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+            className="w-full rounded border border-line px-2 py-1 text-xs"
           />
           <div className="flex gap-1.5">
             <input
@@ -270,7 +270,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
               required
               value={free.unit_price}
               onChange={(e) => setFree((f) => ({ ...f, unit_price: e.target.value }))}
-              className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+              className="w-full rounded border border-line px-2 py-1 text-xs"
             />
             <input
               aria-label="張數"
@@ -280,13 +280,13 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
               required
               value={free.quantity}
               onChange={(e) => setFree((f) => ({ ...f, quantity: e.target.value }))}
-              className="w-20 rounded border border-slate-300 px-2 py-1 text-xs"
+              className="w-20 rounded border border-line px-2 py-1 text-xs"
             />
             <button
               type="submit"
               aria-label="送出付款"
               disabled={loading}
-              className="rounded-lg bg-indigo-600 px-2.5 text-white disabled:opacity-50"
+              className="rounded-lg bg-agent px-2.5 text-white disabled:opacity-50"
             >
               <Send size={14} />
             </button>

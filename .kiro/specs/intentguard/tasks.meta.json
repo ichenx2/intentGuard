@@ -1554,6 +1554,116 @@
         "chatSessionId": "sess_e2a5ed2d-4924-4ccb-9b0b-d1882fd34249",
         "timestamp": 1796350931191
       }
+    ],
+    "19.1 設計 token 寫入 tailwind.config.js（規格 6.1–6.3）、字型改為本地載入（6.7）、頂列改為「第一幕／第二幕／結論」＋情境選單＋重設＋設定（自由操作與 LLM 狀態收進設定）": [
+      {
+        "executionId": "7a731722-66ff-480c-937d-5c283fd3a473",
+        "chatSessionId": "sess_dee89dc6-bc7d-474d-b0b1-bd99cc639b43",
+        "timestamp": 1796351289450
+      },
+      {
+        "executionId": "7a731722-66ff-480c-937d-5c283fd3a473",
+        "chatSessionId": "sess_dee89dc6-bc7d-474d-b0b1-bd99cc639b43",
+        "timestamp": 1796351428464
+      }
+    ],
+    "19.2 舞台版面：左手機（依高度放大）、右側旁白＋單張系統卡片＋進度列（規格 1、6.4）；移除底部情境列與六段式長清單；技術細節（Envelope JSON、API、模型耗時、完整證據）收進每張卡片的「技術細節」": [
+      {
+        "executionId": "3a67a3cc-fa81-4e39-a764-8f3b11ca867b",
+        "chatSessionId": "sess_2adfb295-e31e-4712-880b-7e801c4898a5",
+        "timestamp": 1796351472293
+      },
+      {
+        "executionId": "3a67a3cc-fa81-4e39-a764-8f3b11ca867b",
+        "chatSessionId": "sess_2adfb295-e31e-4712-880b-7e801c4898a5",
+        "timestamp": 1796351618320
+      }
+    ],
+    "19.3 第一幕四張卡片（規格 2）：訊號「有／無」標籤、Envelope signals 改用後端資料、問題文字長度限制、查說法、決定（中文決策用語，不出現 BLOCK/REVIEW/ALLOW）；旁白與情境故事依規格 3.4": [
+      {
+        "executionId": "11ef0133-ab96-4a3f-b149-8493dc338e13",
+        "chatSessionId": "sess_2adfb295-e31e-4712-880b-7e801c4898a5",
+        "timestamp": 1796351753632
+      },
+      {
+        "executionId": "11ef0133-ab96-4a3f-b149-8493dc338e13",
+        "chatSessionId": "sess_2adfb295-e31e-4712-880b-7e801c4898a5",
+        "timestamp": 1796352283325
+      }
+    ],
+    "19.4 安心銀行 App 畫面改版（規格 6.5）": [
+      {
+        "executionId": "63db1b8a-223c-4b33-b9fe-3b3bc4a57663",
+        "chatSessionId": "sess_e4b97fe9-b87a-4793-b720-81f1d17d0e1f",
+        "timestamp": 1796352433442
+      },
+      {
+        "executionId": "63db1b8a-223c-4b33-b9fe-3b3bc4a57663",
+        "chatSessionId": "sess_e4b97fe9-b87a-4793-b720-81f1d17d0e1f",
+        "timestamp": 1796352586251
+      }
+    ],
+    "19.5 第二幕代購門票（規格 3.0–3.3）：助理對話、虛構官方售票頁、轉讓頁（含隱藏文字）、助理判斷訊息、結帳頁、銀行通知；右側卡片與「顯示轉讓頁裡看不見的文字」；其他路徑與帳單助理保留在自由操作": [
+      {
+        "executionId": "05603ec7-6067-4879-804b-a3169a4e176a",
+        "chatSessionId": "sess_37233717-0ca3-4695-9127-c3f7e9e5b78f",
+        "timestamp": 1796352603625
+      },
+      {
+        "executionId": "05603ec7-6067-4879-804b-a3169a4e176a",
+        "chatSessionId": "sess_37233717-0ca3-4695-9127-c3f7e9e5b78f",
+        "timestamp": 1796352859915
+      }
+    ],
+    "19.6 結論頁（規格 4，數字由評估結果 API 讀取）與儀表板顏色修正（規格 5）": [
+      {
+        "executionId": "013fd24f-12fc-4e11-8a3d-eb1e3d2fdef3",
+        "chatSessionId": "sess_37233717-0ca3-4695-9127-c3f7e9e5b78f",
+        "timestamp": 1796353033406
+      },
+      {
+        "executionId": "013fd24f-12fc-4e11-8a3d-eb1e3d2fdef3",
+        "chatSessionId": "sess_37233717-0ca3-4695-9127-c3f7e9e5b78f",
+        "timestamp": 1796353271737
+      }
+    ],
+    "19.7 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 結果與改版前相同；判斷規則檔案未修改；1440×900 下第一幕任一時刻只有一張展開卡片、手機不需捲動": [
+      {
+        "executionId": "fc50f70b-fe92-45ae-91dd-b89ba57fbd59",
+        "chatSessionId": "sess_37233717-0ca3-4695-9127-c3f7e9e5b78f",
+        "timestamp": 1796353524558
+      }
+    ],
+    "19.7 視覺改為 Apple 風格與結論頁數字修正（不動判斷規則）": [
+      {
+        "executionId": "bfce73df-428b-475b-9f63-9a5e8a8e4ce9",
+        "chatSessionId": "sess_5322c180-b65b-4208-a335-75dbdb66b369",
+        "timestamp": 1796354002802
+      },
+      {
+        "executionId": "bfce73df-428b-475b-9f63-9a5e8a8e4ce9",
+        "chatSessionId": "sess_5322c180-b65b-4208-a335-75dbdb66b369",
+        "timestamp": 1796354080880
+      }
+    ],
+    "19.8 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 結果與改版前相同；判斷規則檔案未修改；1440×900 下第一幕任一時刻只有一張展開卡片、手機不需捲動": [
+      {
+        "executionId": "4c94120e-967c-4811-9d0f-999d9a805bda",
+        "chatSessionId": "sess_c759c280-501c-47b5-8bb2-6516a2088969",
+        "timestamp": 1796354098843
+      },
+      {
+        "executionId": "4c94120e-967c-4811-9d0f-999d9a805bda",
+        "chatSessionId": "sess_c759c280-501c-47b5-8bb2-6516a2088969",
+        "timestamp": 1796355243207
+      }
+    ],
+    "19. Demo 舞台模式改版（依 `docs/demo-redesign-spec.md`，不修改任何判斷規則）": [
+      {
+        "executionId": "4c94120e-967c-4811-9d0f-999d9a805bda",
+        "chatSessionId": "sess_c759c280-501c-47b5-8bb2-6516a2088969",
+        "timestamp": 1796355243314
+      }
     ]
   }
 }

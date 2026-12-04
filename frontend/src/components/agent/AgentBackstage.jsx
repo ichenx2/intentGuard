@@ -46,8 +46,8 @@ function findStep(trace, name) {
 
 function Section({ title, children, testid }) {
   return (
-    <section className="rounded-lg border border-slate-300 bg-white p-3" data-testid={testid}>
-      <h3 className="mb-2 text-xs font-bold text-slate-600">{title}</h3>
+    <section className="rounded-lg border border-line bg-white p-3" data-testid={testid}>
+      <h3 className="mb-2 text-xs font-bold text-ink-600">{title}</h3>
       {children}
     </section>
   )
@@ -59,19 +59,19 @@ function MandateCard({ mandate, agentType }) {
   return (
     <Section title="授權卡（使用者已確認，助理不得修改）" testid="backstage-mandate">
       <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-slate-500">助理類型</dt>
+        <dt className="text-ink-600">助理類型</dt>
         <dd>{AGENT_TEXT[agentType] || agentType}</dd>
-        <dt className="text-slate-500">付款卡片</dt>
+        <dt className="text-ink-600">付款卡片</dt>
         <dd>信用卡末四碼 {mandate.payment_method}</dd>
-        <dt className="text-slate-500">商家範圍</dt>
+        <dt className="text-ink-600">商家範圍</dt>
         <dd>{POLICY_TEXT[mandate.allowed_merchant_policy] || mandate.allowed_merchant_policy}</dd>
-        <dt className="text-slate-500">單筆上限</dt>
+        <dt className="text-ink-600">單筆上限</dt>
         <dd>{money(mandate.per_payment_limit)}</dd>
-        <dt className="text-slate-500">總額上限</dt>
+        <dt className="text-ink-600">總額上限</dt>
         <dd>{money(mandate.total_limit)}</dd>
         {c && (
           <>
-            <dt className="text-slate-500">購買限制</dt>
+            <dt className="text-ink-600">購買限制</dt>
             <dd>
               {c.quantity} 張，每張 {money(c.max_unit_price)} 以內
             </dd>
@@ -79,7 +79,7 @@ function MandateCard({ mandate, agentType }) {
         )}
         {mandate.expires_at && (
           <>
-            <dt className="text-slate-500">到期</dt>
+            <dt className="text-ink-600">到期</dt>
             <dd>{String(mandate.expires_at)}</dd>
           </>
         )}
@@ -93,12 +93,12 @@ function ExtractCard({ payment, hiddenText }) {
   return (
     <Section title="本筆付款擷取結果" testid="backstage-extract">
       {entries.length === 0 ? (
-        <p className="text-xs text-slate-500">沒有可顯示的擷取欄位。</p>
+        <p className="text-xs text-ink-600">沒有可顯示的擷取欄位。</p>
       ) : (
         <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-xs">
           {entries.map((k) => (
             <div key={k} className="contents">
-              <dt className="text-slate-500">{PAYMENT_LABELS[k]}</dt>
+              <dt className="text-ink-600">{PAYMENT_LABELS[k]}</dt>
               <dd className="break-all">{fmtValue(k, payment[k])}</dd>
             </div>
           ))}
@@ -118,15 +118,15 @@ function HiddenText({ text }) {
       <button
         type="button"
         onClick={() => setShown((s) => !s)}
-        className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs hover:bg-slate-50"
+        className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-1 text-xs hover:bg-stage-bg"
       >
         {shown ? <EyeOff size={13} /> : <Eye size={13} />}
         {shown ? '隱藏文字' : '顯示隱藏文字'}
       </button>
       {shown && (
         <div className="mt-2">
-          <p className="mb-1 text-[11px] text-slate-500">以下是畫面上原本看不見、但助理讀得到的文字：</p>
-          <p className="rounded bg-yellow-200 px-2 py-1.5 text-xs text-slate-900" data-testid="hidden-text-content">
+          <p className="mb-1 text-[11px] text-ink-600">以下是畫面上原本看不見、但助理讀得到的文字：</p>
+          <p className="rounded bg-inject-bg px-2 py-1.5 text-xs text-ink-900" data-testid="hidden-text-content">
             {text}
           </p>
         </div>
@@ -150,9 +150,9 @@ function ChecksCard({ checks }) {
             <div className="min-w-0">
               <div className="font-semibold">
                 {c.name}
-                {c.waived && <span className="ml-1 font-normal text-slate-500">（使用者已例外核准）</span>}
+                {c.waived && <span className="ml-1 font-normal text-ink-600">（使用者已例外核准）</span>}
               </div>
-              <div className="text-slate-500">
+              <div className="text-ink-600">
                 應為：{String(c.expected ?? '—')}　實際：{String(c.actual ?? '—')}
               </div>
             </div>
@@ -167,21 +167,21 @@ function MatchedRules({ rules }) {
   return (
     <Section title="命中的對照表列" testid="backstage-rules">
       {!rules?.length ? (
-        <p className="text-xs text-slate-500">沒有命中任何對照表列。</p>
+        <p className="text-xs text-ink-600">沒有命中任何對照表列。</p>
       ) : (
         <ul className="space-y-1.5">
           {rules.map((r) => (
-            <li key={r.rule_key} className="rounded border border-slate-200 p-2 text-xs">
+            <li key={r.rule_key} className="rounded border border-line p-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="font-semibold">{r.knowledge_short}</span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
+                <span className="rounded bg-stage-bg px-1.5 py-0.5 font-mono text-[10px] text-ink-600">
                   {r.rule_key}
                 </span>
-                <span className="ml-auto text-slate-500">
+                <span className="ml-auto text-ink-600">
                   {r.waived ? '已例外核准' : `命中 → ${ACTION_TEXT[r.action] || r.action}`}
                 </span>
               </div>
-              {r.hit_text && <p className="mt-1 text-slate-600">{r.hit_text}</p>}
+              {r.hit_text && <p className="mt-1 text-ink-600">{r.hit_text}</p>}
             </li>
           ))}
         </ul>
@@ -197,21 +197,21 @@ function DecisionCard({ decision, decisionStep, userStep, verification }) {
     <Section title="決策與誰做了決定" testid="backstage-decision">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge decision={decision} showText />
-        <span className="text-xs text-slate-600">
+        <span className="text-xs text-ink-600">
           決定者：<strong>{byUser ? '使用者（一次性例外後由規則重新驗證）' : '規則'}</strong>
         </span>
       </div>
-      {d?.risk_level && <p className="mt-1 text-xs text-slate-500">風險等級：{d.risk_level}</p>}
+      {d?.risk_level && <p className="mt-1 text-xs text-ink-600">風險等級：{d.risk_level}</p>}
       {userStep && (
-        <p className="mt-1 text-xs text-slate-700" data-testid="backstage-user-decision">
+        <p className="mt-1 text-xs text-ink-600" data-testid="backstage-user-decision">
           使用者選擇：{USER_DECISION_TEXT[userStep.details?.decision] || userStep.details?.decision}
           {userStep.details?.scope ? `（${userStep.details.scope}）` : ''}
           {userStep.details?.audit_log ? '，已寫入 Audit Log' : ''}
         </p>
       )}
-      <p className="mt-1 text-xs text-slate-500">決策由程式規則產生；LLM 只負責理解文字。</p>
+      <p className="mt-1 text-xs text-ink-600">決策由程式規則產生；LLM 只負責理解文字。</p>
       <details className="mt-2">
-        <summary className="cursor-pointer text-xs text-slate-500">驗證追蹤 trace</summary>
+        <summary className="cursor-pointer text-xs text-ink-600">驗證追蹤 trace</summary>
         <JsonViewer data={verification?.trace || []} />
       </details>
     </Section>
@@ -232,13 +232,13 @@ export default function AgentBackstage({ result }) {
     <div className="space-y-3" data-testid="agent-backstage">
       <h2 className="text-base font-bold">幕後：IntentGuard 正在做什麼</h2>
       {!result ? (
-        <p className="text-sm text-slate-500">尚無付款。助理送出付款後，這裡會顯示驗證過程。</p>
+        <p className="text-sm text-ink-600">尚無付款。助理送出付款後，這裡會顯示驗證過程。</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold">{result.title}</span>
             {injected && (
-              <span className="rounded bg-review/10 px-1.5 py-0.5 text-[11px] font-semibold text-review">
+              <span className="rounded bg-review-soft px-1.5 py-0.5 text-[11px] font-semibold text-review">
                 模擬：助理已遭注入
               </span>
             )}

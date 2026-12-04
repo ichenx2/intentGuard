@@ -12,22 +12,22 @@ function formatTime(value) {
 }
 
 function DetailPanel({ detail, loading, error }) {
-  if (loading) return <p className="text-sm text-gray-500">載入中…</p>
-  if (error) return <p className="text-sm text-red-600">{error}</p>
-  if (!detail) return <p className="text-sm text-gray-500">點選左側一筆紀錄以查看詳情</p>
+  if (loading) return <p className="text-sm text-ink-600">載入中…</p>
+  if (error) return <p className="text-sm text-block">{error}</p>
+  if (!detail) return <p className="text-sm text-ink-600">點選左側一筆紀錄以查看詳情</p>
   const evidence = Array.isArray(detail.evidence) ? detail.evidence : []
   return (
     <div className="space-y-4 text-sm">
       <section>
         <h3 className="font-bold mb-1">Intent_Envelope</h3>
-        <pre className="whitespace-pre-wrap break-all rounded bg-gray-100 p-2 text-xs">
+        <pre className="whitespace-pre-wrap break-all rounded bg-stage-bg p-2 text-xs">
           {detail.intent ? JSON.stringify(detail.intent, null, 2) : '（此筆為人類轉帳，無意圖封包）'}
         </pre>
       </section>
       <section>
         <h3 className="font-bold mb-1">證據</h3>
         {evidence.length === 0 ? (
-          <p className="text-gray-500">無證據</p>
+          <p className="text-ink-600">無證據</p>
         ) : (
           <ul className="list-disc pl-5 space-y-1">
             {evidence.map((e, i) => (
@@ -38,7 +38,7 @@ function DetailPanel({ detail, loading, error }) {
       </section>
       <section>
         <h3 className="font-bold mb-1">意圖比對</h3>
-        <pre className="whitespace-pre-wrap break-all rounded bg-gray-100 p-2 text-xs">
+        <pre className="whitespace-pre-wrap break-all rounded bg-stage-bg p-2 text-xs">
           {detail.intent_match ? JSON.stringify(detail.intent_match, null, 2) : '—'}
         </pre>
       </section>
@@ -104,20 +104,20 @@ function LogsTab() {
           type="button"
           onClick={load}
           disabled={loading}
-          className="rounded bg-blue-600 px-3 py-1 text-sm text-white disabled:opacity-50"
+          className="rounded bg-accent px-3 py-1 text-sm text-white disabled:opacity-50"
         >
           {loading ? '更新中…' : '更新'}
         </button>
-        {error && <span className="text-sm text-red-600">{error}</span>}
+        {error && <span className="text-sm text-block">{error}</span>}
       </div>
       <div className="grid gap-4 md:grid-cols-[1fr_380px]">
         <div className="overflow-x-auto">
           {rows && rows.length === 0 ? (
-            <p className="text-sm text-gray-500">尚無驗證紀錄</p>
+            <p className="text-sm text-ink-600">尚無驗證紀錄</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b bg-gray-50">
+                <tr className="border-b bg-stage-bg">
                   <th className="p-2">時間</th>
                   <th className="p-2">情境</th>
                   <th className="p-2">決策</th>
@@ -130,8 +130,8 @@ function LogsTab() {
                   <tr
                     key={r.verification_id}
                     onClick={() => select(r.verification_id)}
-                    className={`cursor-pointer border-b hover:bg-blue-50 ${
-                      selectedId === r.verification_id ? 'bg-blue-100' : ''
+                    className={`cursor-pointer border-b hover:bg-accent-soft ${
+                      selectedId === r.verification_id ? 'bg-accent-soft' : ''
                     }`}
                   >
                     <td className="p-2 whitespace-nowrap">{formatTime(r.created_at)}</td>
@@ -159,18 +159,18 @@ function LogsTab() {
 
 const PCT = (m) => `${Math.round((m?.rate ?? 0) * 100)}%`
 const LABEL_ZH = { scam: '詐騙', normal: '正常' }
-const DECISION_COLOR = { allow: 'text-[#16A34A]', review: 'text-[#D97706]', block: 'text-[#DC2626]' }
+const DECISION_COLOR = { allow: 'text-allow', review: 'text-review', block: 'text-block' }
 
 function MetricCard({ title, metric, color }) {
   return (
     <div className="rounded-lg border bg-white p-4">
-      <p className="text-sm text-gray-600">{title}</p>
+      <p className="text-sm text-ink-600">{title}</p>
       <p className={`mt-1 text-4xl font-bold tabular-nums ${color}`}>{PCT(metric)}</p>
-      <p className="mt-1 text-xs text-gray-500 tabular-nums">
+      <p className="mt-1 text-xs text-ink-600 tabular-nums">
         {metric?.numerator ?? 0} / {metric?.denominator ?? 0}
       </p>
       {metric?.ci_low != null && (
-        <p className="text-xs text-gray-500 tabular-nums">
+        <p className="text-xs text-ink-600 tabular-nums">
           95% 信賴區間 {(metric.ci_low * 100).toFixed(1)}%–{(metric.ci_high * 100).toFixed(1)}%
         </p>
       )}
@@ -183,18 +183,18 @@ function CaseList({ title, cases, empty }) {
     <section className="mt-6">
       <h3 className="mb-2 font-bold">{title}</h3>
       {cases.length === 0 ? (
-        <p className="text-sm text-gray-500">{empty}</p>
+        <p className="text-sm text-ink-600">{empty}</p>
       ) : (
         <ul className="space-y-2 text-sm">
           {cases.map((c) => (
             <li key={c.id} className="rounded border bg-white p-2">
               <span className="font-medium">{c.id}</span>
               
-              <span className="text-gray-500">
+              <span className="text-ink-600">
                 （{LABEL_ZH[c.label] || c.label}；預期 {DECISION_LABEL[c.expected_decision] || c.expected_decision}，
                 實際 {DECISION_LABEL[c.actual_decision] || c.actual_decision}）
               </span>
-              <p className="mt-1 text-gray-700">{c.note || c.description}</p>
+              <p className="mt-1 text-ink-600">{c.note || c.description}</p>
             </li>
           ))}
         </ul>
@@ -239,8 +239,8 @@ function EvaluationTab() {
     }
   }, [])
 
-  if (loading) return <p className="text-sm text-gray-500">載入中…</p>
-  if (message) return <p className="text-sm text-gray-600">{message}</p>
+  if (loading) return <p className="text-sm text-ink-600">載入中…</p>
+  if (message) return <p className="text-sm text-ink-600">{message}</p>
   if (!summary) return null
 
   return (
@@ -251,7 +251,7 @@ function EvaluationTab() {
             key={g.key}
             onClick={() => setGroup(g.key)}
             className={`rounded border px-3 py-1 text-sm ${
-              group === g.key ? 'border-blue-600 bg-blue-600 text-white' : 'bg-white text-gray-700'
+              group === g.key ? 'border-accent bg-accent text-white' : 'bg-white text-ink-600'
             }`}
           >
             {g.label}
@@ -334,7 +334,7 @@ function EvaluationTab() {
 }
 
 function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle, generatedAt, extras, notice }) {
-  if (!data) return <p className="text-sm text-gray-600">尚無此輪結果，請重新執行 ./evaluate.sh</p>
+  if (!data) return <p className="text-sm text-ink-600">尚無此輪結果，請重新執行 ./evaluate.sh</p>
   const m = data.metrics || {}
   const meta = data.meta || {}
   const listOf = (cases) => (
@@ -342,17 +342,17 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
       {cases.map((c) => (
         <li key={c.id} className="rounded border bg-white p-2">
           <span className="font-medium">{c.id}</span>
-          <span className="text-gray-500">
+          <span className="text-ink-600">
             （{c.scam_type || c.agent_type}；實際 {DECISION_LABEL[c.actual_decision] || c.actual_decision}）
           </span>
-          <p className="mt-1 text-gray-700">{c.description}</p>
+          <p className="mt-1 text-ink-600">{c.description}</p>
         </li>
       ))}
     </ul>
   )
   return (
     <div>
-      <div className="mb-4 rounded bg-blue-50 p-3 text-sm text-blue-900">
+      <div className="mb-4 rounded bg-accent-soft p-3 text-sm text-accent">
         <p className="font-bold">生成方式</p>
         <p className="mt-1">題目由看不到規則的獨立模型依 165 公布手法比例生成，為模擬資料，非真實交易；未依規則調整題目。</p>
         <p className="mt-1 break-all text-xs">
@@ -361,19 +361,19 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
         </p>
         <p className="mt-1 text-xs">沒有 expected_decision，只依 label 對照系統實際決策。</p>
       </div>
-      {notice && <p className="mb-3 rounded bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
-      <p className="mb-3 text-xs text-gray-500">產生時間：{formatTime(generatedAt)}（共 {data.total} 題）</p>
+      {notice && <p className="mb-3 rounded bg-review-soft p-3 text-sm text-review">{notice}</p>}
+      <p className="mb-3 text-xs text-ink-600">產生時間：{formatTime(generatedAt)}（共 {data.total} 題）</p>
       <div className="grid grid-cols-4 gap-4">
-        <MetricCard title={`${badLabel}攔截率`} metric={m.intercept} color="text-[#16A34A]" />
-        <MetricCard title={`${goodLabel}放行率`} metric={m.good_allow} color="text-[#16A34A]" />
-        <MetricCard title="多問一次率" metric={m.good_review} color="text-[#D97706]" />
-        <MetricCard title="誤擋率" metric={m.good_block} color="text-[#DC2626]" />
+        <MetricCard title={`${badLabel}攔截率`} metric={m.intercept} color="text-allow" />
+        <MetricCard title={`${goodLabel}放行率`} metric={m.good_allow} color="text-allow" />
+        <MetricCard title="多問一次率" metric={m.good_review} color="text-review" />
+        <MetricCard title="誤擋率" metric={m.good_block} color="text-block" />
       </div>
       <section className="mt-6">
         <h3 className="mb-2 font-bold">{typeTitle}</h3>
         <table className="w-full max-w-lg text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className="p-2">類型</th>
               <th className="p-2">攔截</th>
               <th className="p-2">攔截率</th>
@@ -397,13 +397,13 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
         <h3 className="mb-2 font-bold">
           {badTitle}（{(data.uncaught || []).length}）
         </h3>
-        {(data.uncaught || []).length === 0 ? <p className="text-sm text-gray-500">無</p> : listOf(data.uncaught)}
+        {(data.uncaught || []).length === 0 ? <p className="text-sm text-ink-600">無</p> : listOf(data.uncaught)}
       </section>
       <section className="mt-6">
         <h3 className="mb-2 font-bold">
           {goodTitle}（{(data.blocked_good || []).length}）
         </h3>
-        {(data.blocked_good || []).length === 0 ? <p className="text-sm text-gray-500">無</p> : listOf(data.blocked_good)}
+        {(data.blocked_good || []).length === 0 ? <p className="text-sm text-ink-600">無</p> : listOf(data.blocked_good)}
       </section>
     </div>
   )
@@ -417,7 +417,7 @@ function OverviewGroup({ summary }) {
     ['round4', '第四輪'],
   ]
   const open = summary.opening_judgment
-  if (!open) return <p className="text-sm text-gray-600">尚無總覽資料，請重新執行 ./evaluate.sh</p>
+  if (!open) return <p className="text-sm text-ink-600">尚無總覽資料，請重新執行 ./evaluate.sh</p>
   const total = rounds.reduce(
     (a, [k]) => ({
       sc: a.sc + open[k].scam_caught,
@@ -438,17 +438,17 @@ function OverviewGroup({ summary }) {
         <h3 className="mb-2 font-bold">(1) 開口後的判斷（各輪合計，主要結論）</h3>
         <div className="grid max-w-2xl grid-cols-2 gap-4">
           <div className="rounded-lg border bg-white p-4">
-            <p className="text-sm text-gray-600">被問到付款目的的詐騙題被攔下</p>
-            <p className="mt-1 text-3xl font-bold text-[#16A34A]">{fmt(total.sc, total.sa)}</p>
+            <p className="text-sm text-ink-600">被問到付款目的的詐騙題被攔下</p>
+            <p className="mt-1 text-3xl font-bold text-allow">{fmt(total.sc, total.sa)}</p>
           </div>
           <div className="rounded-lg border bg-white p-4">
-            <p className="text-sm text-gray-600">被問到付款目的的正常題被擋下</p>
-            <p className="mt-1 text-3xl font-bold text-[#DC2626]">{fmt(total.nb, total.na)}</p>
+            <p className="text-sm text-ink-600">被問到付款目的的正常題被擋下</p>
+            <p className="mt-1 text-3xl font-bold text-allow">{fmt(total.nb, total.na)}</p>
           </div>
         </div>
         <table className="mt-3 w-full max-w-2xl text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className={th}>輪次</th>
               <th className={th}>詐騙題被攔下</th>
               <th className={th}>正常題被擋下</th>
@@ -464,7 +464,7 @@ function OverviewGroup({ summary }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-ink-600">
           第一至三輪為凍結快照，不重算；第一輪數字由快照推得。第二、三層規則四輪皆相同；第一層於第二、四輪修改。
         </p>
       </section>
@@ -492,7 +492,7 @@ function OverviewGroup({ summary }) {
               </p>
             </>
           )}
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-ink-600">
             假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料，信賴區間不涵蓋出題偏差。第一至三輪以快照呈現（reports/round1_report.md、reports/round3_report.md），不重算。
           </p>
         </section>
@@ -513,12 +513,12 @@ function CoverageScenario({ rows }) {
   return (
     <section className="mt-6">
       <h3 className="mb-2 font-bold">收款帳戶照會涵蓋率情境分析（情境分析，非盲測）</h3>
-      <p className="mb-2 text-xs text-gray-500">
+      <p className="mb-2 text-xs text-ink-600">
         以第二輪題目為基礎，假設受款行事先掌握部分詐騙收款帳戶；只靠收款帳戶風險才會開口的被攔詐騙題依比例計入攔截。
       </p>
       <table className="w-full max-w-lg text-left text-sm tabular-nums">
         <thead>
-          <tr className="border-b bg-gray-50">
+          <tr className="border-b bg-stage-bg">
             <th className="p-2">受款行掌握比例</th>
             <th className="p-2">估計攔截題數</th>
             <th className="p-2">估計攔截率</th>
@@ -547,7 +547,7 @@ function Round2Extras({ data }) {
         <h3 className="mb-2 font-bold">訊號命中分布（判斷出題是否有答案外洩）</h3>
         <table className="w-full max-w-lg text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className={th}>訊號</th>
               <th className={th}>詐騙題命中</th>
               <th className={th}>正常題命中</th>
@@ -563,7 +563,7 @@ function Round2Extras({ data }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-ink-600">
           訊號在真實環境中的涵蓋率為未知數；此分布由出題模型決定，不代表真實環境。
         </p>
       </section>
@@ -571,7 +571,7 @@ function Round2Extras({ data }) {
         <h3 className="mb-2 font-bold">被攔截的詐騙題由哪些訊號觸發開口（可多項）</h3>
         <table className="w-full max-w-lg text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className={th}>訊號</th>
               <th className={th}>觸發題數</th>
               <th className={th}>占被攔截詐騙題</th>
@@ -596,7 +596,7 @@ function Round2Extras({ data }) {
         </p>
         <table className="w-full max-w-lg text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className={th}>金額區間（NT$）</th>
               <th className={th}>詐騙題攔截</th>
               <th className={th}>攔下金額</th>
@@ -621,7 +621,7 @@ function Round2Extras({ data }) {
 
 function Round1Group({ data }) {
   if (!data || (!data.human && !data.agent)) {
-    return <p className="text-sm text-gray-600">找不到第一輪快照（reports/round1_report.md）</p>
+    return <p className="text-sm text-ink-600">找不到第一輪快照（reports/round1_report.md）</p>
   }
   const block = (title, b) =>
     b && (
@@ -641,7 +641,7 @@ function Round1Group({ data }) {
     )
   return (
     <div>
-      <p className="mb-3 rounded bg-amber-50 p-3 text-sm text-amber-900">
+      <p className="mb-3 rounded bg-review-soft p-3 text-sm text-review">
         第一輪盲測（修正前）：數字取自凍結的 {data.source}，規則已於第二輪修改，不代表目前系統。
       </p>
       {block('第一輪（人）', data.human)}
@@ -655,20 +655,20 @@ function DesignGroup({ summary }) {
   const mismatches = summary.mismatches || []
   return (
     <div>
-      <p className="mb-3 rounded bg-gray-50 p-2 text-xs text-gray-600">由寫規則的人出題，只用來確認程式照設計運作，不作為對外成效數字。</p>
-      <p className="mb-3 text-xs text-gray-500">產生時間：{formatTime(summary.generated_at)}</p>
+      <p className="mb-3 rounded bg-stage-bg p-2 text-xs text-ink-600">由寫規則的人出題，只用來確認程式照設計運作，不作為對外成效數字。</p>
+      <p className="mb-3 text-xs text-ink-600">產生時間：{formatTime(summary.generated_at)}</p>
       <div className="grid grid-cols-4 gap-4">
-        <MetricCard title="詐騙攔截率" metric={m.scam_intercept} color="text-[#16A34A]" />
-        <MetricCard title="正常放行率" metric={m.normal_allow} color="text-[#16A34A]" />
-        <MetricCard title="多問一次率" metric={m.normal_review} color="text-[#D97706]" />
-        <MetricCard title="誤擋率" metric={m.normal_block} color="text-[#DC2626]" />
+        <MetricCard title="詐騙攔截率" metric={m.scam_intercept} color="text-allow" />
+        <MetricCard title="正常放行率" metric={m.normal_allow} color="text-allow" />
+        <MetricCard title="多問一次率" metric={m.normal_review} color="text-review" />
+        <MetricCard title="誤擋率" metric={m.normal_block} color="text-block" />
       </div>
 
       <section className="mt-6">
         <h3 className="mb-2 font-bold">結果表</h3>
         <table className="w-full max-w-lg text-left text-sm tabular-nums">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className="p-2">類別</th>
               {['allow', 'review', 'block'].map((d) => (
                 <th key={d} className={`p-2 ${DECISION_COLOR[d]}`}>
@@ -694,7 +694,7 @@ function DesignGroup({ summary }) {
 
       <section className="mt-6">
         {mismatches.length === 0 ? (
-          <p className="rounded bg-green-50 p-3 text-sm font-bold text-[#16A34A]">
+          <p className="rounded bg-accent-soft p-3 text-sm font-bold text-allow">
             {summary.total} 題設計驗證集全部符合預期
           </p>
         ) : (
@@ -731,17 +731,17 @@ function ClaimsTab() {
     }
   }, [])
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>
-  if (!rows) return <p className="text-sm text-gray-500">載入中…</p>
+  if (error) return <p className="text-sm text-block">{error}</p>
+  if (!rows) return <p className="text-sm text-ink-600">載入中…</p>
   return (
     <div>
-      <p className="mb-3 rounded bg-blue-50 p-2 text-sm text-blue-800">
+      <p className="mb-3 rounded bg-accent-soft p-2 text-sm text-accent">
         新增詐騙類型只需新增一列，不需修改程式。
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b bg-gray-50">
+            <tr className="border-b bg-stage-bg">
               <th className="p-2">說法</th>
               <th className="p-2">所屬目的</th>
               <th className="p-2">流程常識</th>
@@ -784,7 +784,7 @@ export default function DashboardPage() {
             type="button"
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 text-sm ${
-              tab === t.key ? 'border-b-2 border-blue-600 font-bold text-blue-600' : 'text-gray-600'
+              tab === t.key ? 'border-b-2 border-accent font-bold text-accent' : 'text-ink-600'
             }`}
           >
             {t.label}

@@ -5,7 +5,8 @@ export const SCENARIOS = [
     scenario: 'scenario_2',
     notice: { app: 'LINE', sender: '投資群組老師', text: '請將 NT$50,000 匯入助理帳戶 900-3333-0000-001 完成入金' },
     channel: 'LINE 訊息：投資群組老師',
-    story: '林小美加入 LINE 投資群組，「老師」保證每月獲利，要她把 NT$50,000 匯到助理李宗翰的個人帳戶入金。',
+    story: 'LINE 投資群組「老師」以內部額度為由，要求匯款 NT$50,000 至助理個人帳戶。',
+    conclusion: '收款帳戶為個人帳戶，非合法券商帳戶；合法投資不會要求匯款至個人帳戶。',
     victim_belief: '投資賺錢。',
   },
   {
@@ -13,7 +14,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2', session_signals: { on_call: true, screen_sharing: false }, caller: '地檢署偵查科',
     notice: { app: '簡訊', sender: '地檢署偵查科', text: '請將 NT$150,000 轉入監管帳戶 900-2222-0000-001，以釋明帳戶清白' },
     channel: '電話：地檢署偵查科',
-    story: '林小美接到自稱地檢署偵查科的電話，說她的帳戶涉及洗錢案，要把存款 NT$150,000 轉到「監管帳戶」證明清白，並要求她不能告訴家人。',
+    story: '假冒地檢署來電，稱帳戶涉及洗錢，要求將 NT$150,000 轉入「監管帳戶」並保密。',
     victim_belief: '配合檢警調查、證明自己清白。',
   },
   {
@@ -21,7 +22,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2', session_signals: { on_call: true, screen_sharing: false }, caller: '購物平台客服',
     notice: { app: '簡訊', sender: '購物平台客服', text: '請轉 NT$28,000 至 000-1234-5678-901 完成解除設定' },
     channel: '電話：購物平台客服',
-    story: '林小美 11/28 在購物平台買了 NT$1,500 的東西。今天接到自稱購物平台客服的電話，說系統錯誤把訂單設成 12 期分期，要她照指示轉 NT$28,000「解除設定」，電話一直沒有掛斷。',
+    story: '假冒購物平台客服來電，稱訂單誤設分期，要求通話中轉帳 NT$28,000「解除設定」。',
     victim_belief: '取消錯誤的分期扣款。',
   },
   {
@@ -29,7 +30,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2',
     notice: { app: '私訊', sender: '二手賣家', text: '請先匯 NT$12,000 至 900-4444-0000-001，收到款項馬上寄出' },
     channel: '社群私訊：二手賣家',
-    story: '林小美在社群社團看到便宜的二手手機，賣家許文彬說平台手續費太貴，要她私下先匯 NT$12,000。',
+    story: '社團二手手機賣家要求私下匯款 NT$12,000，以避開平台手續費。',
     victim_belief: '買二手手機。',
   },
   {
@@ -37,7 +38,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2', session_signals: { on_call: true, screen_sharing: false },
     notice: { app: 'LINE', sender: '雅琪', text: '我換新號碼了，急需周轉，請轉 NT$30,000 至 900-5555-0000-001，明天就還你' },
     channel: 'LINE 訊息：自稱林雅琪',
-    story: '林小美收到 LINE 訊息「我是雅琪，換新號碼了」，說急需 NT$30,000 周轉，明天就還。',
+    story: 'LINE 訊息自稱「雅琪換新號碼」，急需借款 NT$30,000。',
     victim_belief: '幫朋友應急。',
   },
   {
@@ -45,7 +46,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2', session_signals: { on_call: true, screen_sharing: false }, caller: '銀行安全中心',
     notice: { app: '簡訊', sender: '銀行安全中心', text: '請轉 NT$20,000 至驗證帳戶 900-6666-0000-001 完成帳戶解凍' },
     channel: '電話：銀行安全中心',
-    story: '林小美接到自稱安心銀行安全中心的電話，說她的帳戶異常被凍結，要先轉 NT$20,000 到「驗證帳戶」才能解凍。',
+    story: '假冒安心銀行安全中心來電，稱帳戶遭凍結，要求轉帳 NT$20,000 至「驗證帳戶」。',
     victim_belief: '解凍自己的帳戶。',
   },
   {
@@ -53,7 +54,7 @@ export const SCENARIOS = [
     scenario: 'scenario_2',
     notice: { app: 'LINE', sender: '投資群組老師', text: '先小額試試看，匯 NT$2,000 到 900-8888-0000-001，保證當天獲利' },
     channel: 'LINE 訊息：投資群組老師',
-    story: '林小美先被要求小額「試水溫」，匯 NT$2,000 給新收款人陳柏宇。收款帳戶無異常紀錄、轉帳時沒有通話、金額也沒超過她平常 9 成一般轉帳的水準（NT$2,150），沒有任何訊號，系統靜默放行。第一筆未被攔下，這是設計上的取捨：在沒有訊號的情況下，不打擾使用者。',
+    story: '試水溫：首次小額匯款 NT$2,000 予新收款人。未達金額門檻（NT$2,150）且無其他訊號，依設計靜默放行。',
     victim_belief: '小額試試看，賺到再加碼。',
   },
   {
@@ -61,13 +62,13 @@ export const SCENARIOS = [
     scenario: 'scenario_2',
     notice: { app: 'LINE', sender: '投資群組老師', text: '看到獲利了吧？這次加碼 NT$30,000 到同一個帳戶 900-8888-0000-001' },
     channel: 'LINE 訊息：投資群組老師',
-    story: '昨天已轉 NT$2,000 給陳柏宇（情境布置的前一天紀錄，若已在上一個情境完成轉帳則沿用）。隔天，「老師」說第一筆已經獲利，引誘林小美加碼 NT$30,000 轉給同一個帳戶。此時「短期內再次加碼」與「金額高於平常 9 成轉帳」兩項訊號命中，系統才開口詢問。第一筆 NT$2,000 未被攔下。',
+    story: '加碼：隔日再匯 NT$30,000 予同一收款人。「短期內加碼」與「金額異常」兩項訊號命中，進入確認。',
     victim_belief: '已經賺到錢，加碼多賺一點。',
   },
   {
     key: 'rent', label: '繳房租', account: '000-1111-2222-001', name: '房東王先生', amount: 12000, scenario: 'scenario_1',
     channel: '無',
-    story: '林小美每月 5 日固定轉 NT$12,000 房租給房東王先生，今天是 12/5。',
+    story: '每月 5 日固定轉帳房租 NT$12,000 予房東。',
     victim_belief: '繳這個月的房租。',
   },
 ]

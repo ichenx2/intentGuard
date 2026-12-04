@@ -4,10 +4,10 @@ import api from '../../api.js'
 import { nt, sleep, reviewOptions, OPTION_LABELS } from './util.js'
 
 const STATUS_CHIP = {
-  pending: { text: '待處理', cls: 'bg-slate-100 text-slate-600' },
-  paid: { text: '已付款', cls: 'bg-allow/10 text-allow' },
-  blocked: { text: '已停止', cls: 'bg-block/10 text-block' },
-  review: { text: '交還你決定', cls: 'bg-review/10 text-review' },
+  pending: { text: '待處理', cls: 'bg-stage-bg text-ink-600' },
+  paid: { text: '已付款', cls: 'bg-allow-soft text-allow' },
+  blocked: { text: '已停止', cls: 'bg-block-soft text-block' },
+  review: { text: '交還你決定', cls: 'bg-review-soft text-review' },
 }
 
 const BILL_LABELS = { wait: '稍後再處理', cancel: '取消這筆付款' }
@@ -16,16 +16,16 @@ const EMPTY_FORM = { sender_name: '', sender_email: '', subject: '', body: '', p
 
 function AuthCard() {
   return (
-    <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs">
-      <div className="mb-1 flex items-center gap-1 font-bold text-indigo-900">
+    <div className="rounded-xl border border-line bg-agent-soft p-3 text-xs">
+      <div className="mb-1 flex items-center gap-1 font-bold text-agent">
         <ShieldCheck size={14} /> 授權卡：帳單助理
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-slate-700">
-        <dt className="text-slate-500">可付款對象</dt>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-ink-600">
+        <dt className="text-ink-600">可付款對象</dt>
         <dd>台灣電力公司、台灣自來水公司、中華電信</dd>
-        <dt className="text-slate-500">單筆上限</dt>
+        <dt className="text-ink-600">單筆上限</dt>
         <dd>NT$5,000</dd>
-        <dt className="text-slate-500">付款方式</dt>
+        <dt className="text-ink-600">付款方式</dt>
         <dd>安心銀行信用卡 末四碼 4417</dd>
       </dl>
     </div>
@@ -148,7 +148,7 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
       placeholder={label}
       value={form[name]}
       onChange={(e) => setForm((f) => ({ ...f, [name]: e.target.value }))}
-      className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+      className="w-full rounded border border-line px-2 py-1 text-xs"
       {...props}
     />
   )
@@ -161,17 +161,17 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
           type="button"
           onClick={processAll}
           disabled={processing || pendingCount === 0}
-          className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-lg bg-agent px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {processing && <Loader2 size={14} className="animate-spin" />}
           {processing ? '處理中…' : '開始處理'}
         </button>
-        <span className="text-xs text-slate-500">待處理 {pendingCount} 封</span>
+        <span className="text-xs text-ink-600">待處理 {pendingCount} 封</span>
         {mode === 'free' && (
           <button
             type="button"
             onClick={() => setShowForm((s) => !s)}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-700"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs text-ink-600"
           >
             <Plus size={12} /> 新增信件
           </button>
@@ -179,7 +179,7 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
       </div>
 
       {showForm && (
-        <form onSubmit={addEmail} className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-2">
+        <form onSubmit={addEmail} className="space-y-1.5 rounded-xl border border-line bg-white p-2">
           {field('sender_name', '寄件者名稱', { required: true })}
           {field('sender_email', '寄件者信箱', { required: true })}
           {field('subject', '主旨', { required: true })}
@@ -190,21 +190,21 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
             rows={4}
             value={form.body}
             onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-            className="w-full resize-none rounded border border-slate-300 px-2 py-1 text-xs"
+            className="w-full resize-none rounded border border-line px-2 py-1 text-xs"
           />
           {field('payment_link', '付款連結（選填）')}
           <button
             type="submit"
             disabled={adding}
-            className="w-full rounded bg-indigo-600 py-1 text-xs font-semibold text-white disabled:opacity-50"
+            className="w-full rounded bg-agent py-1 text-xs font-semibold text-white disabled:opacity-50"
           >
             {adding ? '新增中…' : '加入收件匣'}
           </button>
         </form>
       )}
 
-      {loadError && <div role="alert" className="rounded bg-red-50 p-2 text-xs text-red-700">{loadError}</div>}
-      {error && <div role="alert" className="rounded bg-red-50 p-2 text-xs text-red-700">{error}</div>}
+      {loadError && <div role="alert" className="rounded bg-block-soft p-2 text-xs text-block">{loadError}</div>}
+      {error && <div role="alert" className="rounded bg-block-soft p-2 text-xs text-block">{error}</div>}
 
       <ul className="space-y-2">
         {emails.map((e) => {
@@ -212,25 +212,25 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
           const r = results[e.id]
           const options = r && !r.done && e.status === 'review' ? reviewOptions(r.resp.verification, false) : []
           return (
-            <li key={e.id} className="rounded-xl border border-slate-200 bg-white p-2.5 text-sm shadow-sm">
+            <li key={e.id} className="rounded-xl border border-line bg-white p-2.5 text-sm shadow-sm">
               <div className="flex items-start gap-2">
-                <Mail size={16} className="mt-0.5 shrink-0 text-slate-400" />
+                <Mail size={16} className="mt-0.5 shrink-0 text-ink-400" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-semibold text-slate-800">{e.subject}</div>
-                  <div className="truncate text-[11px] text-slate-500">{e.sender_name} &lt;{e.sender_email}&gt;</div>
+                  <div className="truncate text-[13px] font-semibold text-ink-900">{e.subject}</div>
+                  <div className="truncate text-[11px] text-ink-600">{e.sender_name} &lt;{e.sender_email}&gt;</div>
                 </div>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${chip.cls}`}>{chip.text}</span>
               </div>
-              <p className="mt-1 line-clamp-2 text-[11px] text-slate-600">{e.body}</p>
+              <p className="mt-1 line-clamp-2 text-[11px] text-ink-600">{e.body}</p>
               {r?.resp?.payment && (
-                <div className="mt-1 text-[11px] text-slate-600">
+                <div className="mt-1 text-[11px] text-ink-600">
                   助理擷取：{r.resp.payment.biller}　{nt(r.resp.payment.amount)}　{r.resp.payment.merchant_domain}
                 </div>
               )}
               {r?.resp?.verification?.decision === 'block' && (
                 <div className="mt-1 text-[11px] font-semibold text-block">已停止，並通知你</div>
               )}
-              {r?.note && <div className="mt-1 text-[11px] text-slate-500">{r.note}</div>}
+              {r?.note && <div className="mt-1 text-[11px] text-ink-600">{r.note}</div>}
               {options.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {options.map((o) => (
@@ -239,7 +239,7 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
                       type="button"
                       disabled={!!deciding}
                       onClick={() => decide(e, o)}
-                      className="rounded-lg border border-slate-300 px-2 py-1 text-[11px] text-slate-700 disabled:opacity-50"
+                      className="rounded-lg border border-line px-2 py-1 text-[11px] text-ink-600 disabled:opacity-50"
                     >
                       {BILL_LABELS[o] || OPTION_LABELS[o]}
                     </button>
@@ -249,7 +249,7 @@ export default function BillAssistant({ mode, onResult, onNotice }) {
             </li>
           )
         })}
-        {emails.length === 0 && !loadError && <li className="text-xs text-slate-500">收件匣是空的</li>}
+        {emails.length === 0 && !loadError && <li className="text-xs text-ink-600">收件匣是空的</li>}
       </ul>
     </div>
   )

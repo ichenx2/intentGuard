@@ -22,10 +22,10 @@ INTENT_PARSE_FALLBACK: dict[str, Any] = {
     ],
 }
 
-QUESTION_END = "這筆轉帳是要做什麼？"
+QUESTION_END = "請問這筆轉帳的用途為何？"
 
 CONTEXT_QUESTION_HEAD = (
-    "這是你第一次轉帳給這個帳戶，金額約為你平常單筆轉帳的 {multiple} 倍。"
+    "這是您第一次轉帳至此帳戶，請協助確認以下資訊。"
 )
 CONTEXT_QUESTION_INVOICE = "你 {date} 在{merchant}有一筆 NT${amount} 的訂單。"
 

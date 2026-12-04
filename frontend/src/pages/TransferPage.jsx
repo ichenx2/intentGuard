@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import api from '../api.js'
 import SplitLayout from '../components/SplitLayout.jsx'
-import ScenarioBar from '../components/ScenarioBar.jsx'
 import BankPhone from '../components/bank/BankPhone.jsx'
 import { HomeScreen, TransferScreen, ConfirmScreen, SuccessScreen } from '../components/bank/Screens.jsx'
 import { ContextSheet, ResultSheet } from '../components/bank/GuardSheet.jsx'
@@ -12,7 +11,7 @@ import { SCENARIOS, parseChannel, INITIAL_BALANCE, NON_DESIGNATED_LIMIT, isDesig
 const USER_ID = 'lin_xiaomei'
 const EMPTY_FORM = { account: '', name: '', amount: '', memo: '', scenario: 'scenario_2', caller: undefined, session_signals: { on_call: false, screen_sharing: false } }
 
-export default function TransferPage({ mode = 'theater', showHints = false }) {
+export default function TransferPage({ mode = 'theater', showHints = false, pickRequest = null }) {
   const [screen, setScreen] = useState('home') // home | transfer | confirm | success
   const [form, setForm] = useState(EMPTY_FORM)
   const [picked, setPicked] = useState(mode === 'theater' ? 'investment' : '')
@@ -49,6 +48,9 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
   const logCall = (method, path, status) => setCalls((c) => [...c, { method, path, status }])
 
   const scenario = SCENARIOS.find((s) => s.key === picked)
+  // 首頁上的通知已由 App 內通知呈現；系統橫幅只保留通話列，避免橫幅覆蓋帳戶卡
+  let phoneChannel = scenario && screen !== 'success' && (mode === 'theater' || screen !== 'home') ? parseChannel(scenario.channel) : null
+  if (phoneChannel && screen === 'home' && phoneChannel.type !== 'call') phoneChannel = null
 
   function clearFlow() {
     setError('')
@@ -97,6 +99,14 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
     setForm({ account: s.account, name: s.name, amount: String(s.amount), memo: '', scenario: s.scenario, caller: s.caller, session_signals: s.session_signals || { on_call: false, screen_sharing: false } })
     setScreen('confirm') // 自動填好並停在確認頁
   }
+
+  // 頂列「情境」選單選定情境時套用
+  useEffect(() => {
+    if (!pickRequest) return
+    const s = SCENARIOS.find((x) => x.key === pickRequest.key)
+    if (s) handleSelect(s)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickRequest])
 
   function goHome() {
     clearFlow()
@@ -169,11 +179,14 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
     <>
       <SplitLayout
         left={
-          <div>
-          <BankPhone callEnded={callEnded} channel={scenario && screen !== 'success' && (mode === 'theater' || screen !== 'home') ? parseChannel(scenario.channel) : null}>
-            {screen === 'home' && <HomeScreen balance={balance} recentNew={recentNew} onTransfer={() => setScreen('transfer')} />}
-            {mode === 'theater' && screen === 'home' && scenario?.notice && !noticeGone && (
-              <Notification
+          <BankPhone callEnded={callEnded} channel={phoneChannel}>
+            {screen === 'home' && (
+              <HomeScreen
+                balance={balance}
+                recentNew={recentNew}
+                onTransfer={() => setScreen('transfer')}
+                topSlot={mode === 'theater' && scenario?.notice && !noticeGone ? (
+                  <Notification
                 key={scenario.key}
                 notice={scenario.notice}
                 expanded={noticeOpen}
@@ -184,6 +197,8 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
                   setNoticeGone(true)
                 }}
               />
+                ) : null}
+              />
             )}
             {screen === 'transfer' && (
               <TransferScreen balance={balance} form={form} setForm={setForm} onBack={goHome} onNext={() => setScreen('confirm')} />
@@ -191,9 +206,9 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
             {screen === 'transfer' && clipboard && !clipAsked && !form.account && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 px-6">
                 <div data-testid="clipboard-prompt" className="w-full rounded-2xl bg-white p-4 text-center shadow-xl">
-                  <p className="text-[14px] leading-relaxed text-slate-900">偵測到剪貼簿中的帳號 {clipboard}，是否帶入？</p>
+                  <p className="text-[14px] leading-relaxed text-ink-900">偵測到剪貼簿中的帳號 {clipboard}，是否帶入？</p>
                   <div className="mt-4 flex gap-2">
-                    <button type="button" onClick={() => setClipAsked(true)} className="flex-1 rounded-lg border border-slate-300 py-2 text-[13px] text-slate-700">
+                    <button type="button" onClick={() => setClipAsked(true)} className="flex-1 rounded-lg border border-line py-2 text-[13px] text-ink-600">
                       不用
                     </button>
                     <button
@@ -235,9 +250,12 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
                 onFinal={(r) => setUserAction(r?.trace?.find((t) => t.step === 'final_decision') || null)}
               />}
           </BankPhone>
+        }
+        right={
+          <>
           {mode === 'free' && (
-            <div data-testid="session-sim" className="mx-auto mt-3 max-w-[360px] space-y-1 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs text-slate-700">
-              <p className="text-[11px] text-slate-500">模擬開關（示範用，正式環境由行動銀行 App 經使用者同意後偵測）</p>
+            <div data-testid="session-sim" className="mb-3 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-dashed border-line bg-card-bg px-3 py-2 text-sm text-ink-600">
+              <p className="text-xs text-ink-400">模擬開關（示範用，正式環境由行動銀行 App 經使用者同意後偵測）</p>
               {[['on_call', '模擬：轉帳時正在通話'], ['screen_sharing', '模擬：偵測到螢幕分享']].map(([k, label]) => (
                 <label key={k} className="flex items-center gap-2">
                   <input
@@ -251,9 +269,6 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
               ))}
             </div>
           )}
-          </div>
-        }
-        right={
           <TransferExplainer
             mode={mode}
             showHints={showHints}
@@ -267,9 +282,9 @@ export default function TransferPage({ mode = 'theater', showHints = false }) {
             userAction={userAction}
             purposeKey={pickedPurpose}
           />
+          </>
         }
       />
-      {mode === 'theater' && <ScenarioBar scenarios={SCENARIOS} value={picked} onSelect={handleSelect} disabled={loading} />}
     </>
   )
 }

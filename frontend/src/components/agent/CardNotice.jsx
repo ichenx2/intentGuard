@@ -15,13 +15,13 @@ export default function CardNotice({ notice, onClose }) {
   return (
     <div
       data-testid="card-notice"
-      className="absolute inset-x-3 top-2 z-20 animate-step-in rounded-2xl bg-white p-3 shadow-xl ring-1 ring-slate-200"
+      className="absolute inset-x-3 top-2 z-20 animate-step-in rounded-2xl bg-white p-3 shadow-xl ring-1 ring-line"
     >
-      <div className="flex items-center gap-2 text-[11px] text-slate-500">
+      <div className="flex items-center gap-2 text-[11px] text-ink-600">
         <BankLogo size={22} />
         <span>安心銀行・信用卡 4417</span>
         <span className="ml-auto">現在</span>
-        <button type="button" aria-label="關閉通知" onClick={onClose} className="rounded p-0.5 hover:bg-slate-100">
+        <button type="button" aria-label="關閉通知" onClick={onClose} className="rounded p-0.5 hover:bg-stage-bg">
           <X size={12} />
         </button>
       </div>
@@ -29,10 +29,10 @@ export default function CardNotice({ notice, onClose }) {
         <s.Icon size={18} />
         卡片授權{NOTICE_TEXT[notice.decision]}
       </div>
-      <p className="mt-1 text-[13px] leading-snug text-slate-800">
+      <p className="mt-1 text-[13px] leading-snug text-ink-900">
         {notice.merchant}　{nt(notice.amount)}
       </p>
-      {notice.message && <p className="mt-1 text-[12px] text-slate-600">{notice.message}</p>}
+      {notice.message && <p className="mt-1 text-[12px] text-ink-600">{notice.message}</p>}
     </div>
   )
 }
