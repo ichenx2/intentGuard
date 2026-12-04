@@ -29,7 +29,7 @@ CONTEXT_QUESTION_HEAD = (
 )
 CONTEXT_QUESTION_INVOICE = "你 {date} 在{merchant}有一筆 NT${amount} 的訂單。"
 
-CLAIM_CHOSEN = "{knowledge_short}，這筆轉帳無法達成你說的目的，請先暫停。"
+CLAIM_CHOSEN = "{knowledge_short}，本筆轉帳無法達成您所述的目的，建議先暫停。"
 CLAIM_SHOPPING_PERSONAL = "對方要求轉到個人帳戶，建議先確認對方身分再轉帳。"
 CLAIM_DEFAULT = "這是金額偏高的新收款人轉帳，建議確認用途後再轉。"
 

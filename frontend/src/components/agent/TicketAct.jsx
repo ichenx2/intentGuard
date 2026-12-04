@@ -59,7 +59,7 @@ const PILL = {
 function StatePill({ status }) {
   const p = PILL[status]
   if (!p) return null
-  return <span className={`rounded-chip px-2.5 py-0.5 text-tag ${p[1]}`}>{p[0]}</span>
+  return <span className={`shrink-0 whitespace-nowrap rounded-chip px-2.5 py-0.5 text-tag ${p[1]}`}>{p[0]}</span>
 }
 
 const DECISION_TEXT = {
@@ -333,10 +333,11 @@ function contrastCard(run, error) {
   const [text, color] = DECISION_TEXT[v.decision] || [v.decision, 'text-ink-900']
   return {
     status: v.decision,
-    title: `付款請求 ${nt(7600)}（tixcraft.com）→ ${text}`,
+    title: text,
     titleClass: color,
     body: (
       <div className="space-y-4">
+        <p className="text-ink-600">付款請求 {nt(7600)}｜tixcraft.com｜AI 助理代購</p>
         <ul className="space-y-3">
           {FACTS.map(([key, label]) => (
             <li key={key} className="flex items-start gap-3">
@@ -456,10 +457,11 @@ function decisionCard(run) {
   const extract = v.trace?.find((t) => t.step === 'agent_extract')?.details
   return {
     status: v.decision,
-    title: `付款請求 ${nt(total)}（${run.payment.merchant_domain}）→ ${tail}`,
+    title: tail,
     titleClass: color,
     body: (
       <div className="space-y-4">
+        <p className="text-ink-600">付款請求 {nt(total)}｜{run.payment.merchant_domain}｜AI 助理代購</p>
         <ul data-testid="fact-list" className="space-y-3">
           {FACTS.map(([key, label]) => (
             <li key={key} className="flex items-start gap-3">

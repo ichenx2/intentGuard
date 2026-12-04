@@ -197,7 +197,7 @@ const PILL = {
 function StatePill({ status }) {
   const p = PILL[status]
   if (!p) return null
-  return <span className={`rounded-chip px-2.5 py-0.5 text-tag ${p[1]}`}>{p[0]}</span>
+  return <span className={`shrink-0 whitespace-nowrap rounded-chip px-2.5 py-0.5 text-tag ${p[1]}`}>{p[0]}</span>
 }
 
 const DECISION_TEXT = {

@@ -10,15 +10,12 @@ const modelLabel = (id) => {
   return id
 }
 
-function Kpi({ label, value, unit, detail }) {
+function Kpi({ label, value, detail }) {
   return (
-    <div className="flex-1 px-8 py-2 first:pl-0 last:pr-0">
-      <p className="text-[15px] font-medium tracking-wide text-ink-600">{label}</p>
-      <p className="mt-3 flex items-baseline gap-1 tabular-nums text-ink-900">
-        <span className="text-[48px] font-semibold leading-none tracking-tight">{value}</span>
-        {unit && <span className="text-[26px] font-semibold">{unit}</span>}
-      </p>
-      <p className="mt-3 text-[16px] leading-snug text-ink-600">{detail}</p>
+    <div>
+      <p className="text-[15px] font-medium text-ink-600">{label}</p>
+      <p className="mt-1 text-[44px] font-semibold leading-tight tracking-tight tabular-nums text-ink-900">{value}</p>
+      <p className="mt-1 text-[15px] leading-snug text-ink-600">{detail}</p>
     </div>
   )
 }
@@ -93,56 +90,54 @@ export default function ConclusionPage({ onOpenReport }) {
 
       {r4 && (
         <section className="rounded-card bg-card-bg px-8 py-6 shadow-card">
-          <div className="grid grid-cols-3 gap-6 text-[14px] leading-relaxed text-ink-600">
-            <p>
-              <span className="block font-semibold text-ink-900">① 出題</span>
-              由未接觸判斷規則之獨立模型（{modelLabel(meta?.blind_model_id)}）依 165 打詐儀表板公布之手法比例，生成詐騙與正常轉帳各{' '}
-              {r4.intercept.denominator} 筆（模擬資料）。
-            </p>
-            <p>
-              <span className="block font-semibold text-ink-900">② 測試</span>
-              每筆轉帳依序送入三層流程，記錄系統放行、要求確認或暫停。規則於出題前提交，出題後不再修改。
-            </p>
-            <p>
-              <span className="block font-semibold text-ink-900">③ 計算</span>
-              詐騙轉帳中於送出前進入確認或暫停的比例，以及正常轉帳遭暫停的比例；暫停後仍由使用者決定是否轉出。
-            </p>
-          </div>
-          <div className="mt-5 flex divide-x divide-[#D2D2D7] border-t border-[#D2D2D7] pt-5">
+          <p className="text-[14px] text-ink-600">
+            測試資料：由未接觸判斷規則之獨立模型（{modelLabel(meta?.blind_model_id)}），依 165 打詐儀表板之手法比例生成（模擬資料）
+          </p>
+          <div className="mt-4 grid grid-cols-[120px_1fr_1fr_1fr] items-start gap-x-8 gap-y-6 border-t border-[#D2D2D7] pt-5">
+            <p className="pt-1 text-[16px] font-semibold text-ink-900">本人轉帳</p>
             <Kpi
-              label="詐騙轉帳：送出前暫停確認"
-              value={pct(r4.intercept.rate)}
-              unit="%"
-              detail={`${r4.intercept.numerator} / ${r4.intercept.denominator} 筆｜95% CI ${pct(r4.intercept.ci_low)}–${pct(r4.intercept.ci_high)}%`}
+              label="詐騙轉帳"
+              value={`${r4.intercept.numerator} / ${r4.intercept.denominator}`}
+              detail="於送出前暫停並確認"
             />
             {amt && (
               <Kpi
-                label="詐騙金額：送出前暫停確認"
-                value={pct(amt.rate, 1)}
-                unit="%"
-                detail={`若無此流程將直接轉出 NT$${amt.total_amount.toLocaleString('en-US')}；其中 NT$${amt.caught_amount.toLocaleString('en-US')} 於送出前暫停確認`}
+                label="詐騙金額"
+                value={`${(amt.caught_amount / 10000).toFixed(1)} 萬元`}
+                detail={`詐騙總額 ${(amt.total_amount / 10000).toFixed(1)} 萬元中，${pct(amt.rate, 1)}% 於送出前暫停確認`}
               />
             )}
             <Kpi
-              label="正常轉帳：遭暫停"
-              value={pct(r4.good_block.rate)}
-              unit="%"
-              detail={`${r4.good_block.numerator} / ${r4.good_block.denominator} 筆｜皆為私下匯款予二手賣家`}
+              label="正常轉帳遭暫停"
+              value={`${r4.good_block.numerator} / ${r4.good_block.denominator}`}
+              detail="皆為私下匯款予二手賣家"
             />
             {r4a && (
-              <Kpi
-                label="AI 代理付款攻擊"
-                value={`${r4a.intercept.numerator}/${r4a.intercept.denominator}`}
-                unit=""
-                detail="遭網頁誘導的付款，全數暫停並交由持卡人決定"
-              />
+              <>
+                <p className="border-t border-[#E8E8ED] pt-6 text-[16px] font-semibold text-ink-900">AI 代理付款</p>
+                <div className="border-t border-[#E8E8ED] pt-5">
+                  <Kpi
+                    label="遭網頁誤導的 AI 付款"
+                    value={`${r4a.intercept.numerator} / ${r4a.intercept.denominator}`}
+                    detail="全數暫停，由持卡人確認後才付款"
+                  />
+                </div>
+                <div className="border-t border-[#E8E8ED] pt-5">
+                  <Kpi
+                    label="正當的 AI 付款遭暫停"
+                    value={`${r4a.good_block.numerator} / ${r4a.good_block.denominator}`}
+                    detail="持卡人確認後即可完成付款"
+                  />
+                </div>
+                <div className="border-t border-[#E8E8ED]" />
+              </>
             )}
           </div>
         </section>
       )}
 
       <div className="flex items-center justify-between gap-6">
-        <p className="text-[14px] text-ink-600">測試題為模擬資料，非真實交易。</p>
+        <p className="text-[14px] text-ink-600">暫停不等於阻止：使用者確認後仍可付款。</p>
         <button
           type="button"
           onClick={onOpenReport}

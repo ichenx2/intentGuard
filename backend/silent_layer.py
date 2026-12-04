@@ -147,7 +147,9 @@ def infer(
         ).fetchone()["d"]
         cutoff = (today - timedelta(days=NEW_PAYEE_DAYS)).isoformat()
         new_payee = payee is None and (first is None or first >= cutoff)
-        patterns = _payee_intel(conn, payee_account)
+        # 同業照會僅在「有辨識詐欺之必要」時發動（打詐條例）：首次往來帳戶才向受款行照會
+        queried = new_payee
+        patterns = _payee_intel(conn, payee_account) if queried else []
         acc_hit, acc_fact = _accumulation(conn, user_id, payee_account, amount, today)
         typical, multiple = typical_amount_and_multiple(conn, user_id, amount)
         p90, p90_fallback = amount_threshold(conn, user_id)
@@ -178,7 +180,9 @@ def infer(
             "key": "payee_risk", "name": "收款帳戶風險", "hit": bool(patterns),
             "fact": (
                 "受款行回覆：" + "；".join(PATTERN_TEXT.get(p, p) for p in patterns)
-                if patterns else "受款行回覆：無異常紀錄"
+                if patterns
+                else "受款行回覆：無異常紀錄" if queried
+                else "未照會：非首次往來帳戶"
             ),
             "evidence": "受款行照會：收款帳戶異常",
             "patterns": patterns,
