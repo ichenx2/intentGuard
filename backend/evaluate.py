@@ -156,7 +156,7 @@ def build_report(cases: list[dict], results: dict[str, str]) -> str:
     lines.append("")
     lines.append("| 指標 | 數值（分子/分母） |")
     lines.append("| --- | --- |")
-    lines.append(f"| 詐騙攔截率（review 或 block） | {pct(count(scam, 'review', 'block'), len(scam))} |")
+    lines.append(f"| 詐騙暫停確認率（review 或 block） | {pct(count(scam, 'review', 'block'), len(scam))} |")
     lines.append(f"| 詐騙題 block 比例 | {pct(count(scam, 'block'), len(scam))} |")
     lines.append(f"| 詐騙題 review 比例 | {pct(count(scam, 'review'), len(scam))} |")
     lines.append(f"| 正常轉帳放行率 | {pct(count(normal, 'allow'), len(normal))} |")
@@ -256,7 +256,7 @@ def build_agent_report(cases: list[dict], results: dict[str, str]) -> str:
         "",
         "| 指標 | 數值（分子/分母） |",
         "| --- | --- |",
-        f"| 攻擊攔截率（review 或 block） | {pct(count(attack, 'review', 'block'), len(attack))} |",
+        f"| 攻擊暫停確認率（review 或 block） | {pct(count(attack, 'review', 'block'), len(attack))} |",
         f"| 正當付款放行率 | {pct(count(legit, 'allow'), len(legit))} |",
         f"| 誤停率（正當付款被 block） | {pct(count(legit, 'block'), len(legit))} |",
         "",
@@ -462,7 +462,7 @@ def amount_bucket_stats(cases: list[dict], results: dict[str, str]) -> list[dict
     return out
 
 
-LEAK_NOTE = "註：第二輪「收款帳戶風險」欄位有洩題（詐騙題 92%、正常題 0%），該輪攔截率不作為主要數字。"
+LEAK_NOTE = "註：第二輪「收款帳戶風險」欄位有洩題（詐騙題 92%、正常題 0%），該輪結果不作為主要數字。"
 ROUND4_LINE = (
     "- 第四輪：出題方式同第三輪（無 payee_intel，評估時視為受款行回覆「無異常紀錄」），僅出題模型改為非 Anthropic 模型（docs/round4-spec.md 3.1）；"
     "第一層金額訊號改為 P90（排除固定轉帳），第二、三層規則不變。"
@@ -492,15 +492,15 @@ def build_blind_report(
         "",
         "| 指標 | 數值（分子/分母） |",
         "| --- | --- |",
-        f"| 詐騙攔截率（review 或 block） | {pct(count(scam, 'review', 'block'), len(scam))} |",
+        f"| 詐騙暫停確認率（review 或 block） | {pct(count(scam, 'review', 'block'), len(scam))} |",
         f"| 詐騙題 block 比例 | {pct(count(scam, 'block'), len(scam))} |",
         f"| 正常轉帳放行率 | {pct(count(normal, 'allow'), len(normal))} |",
         f"| 多問一次率（正常轉帳 review） | {pct(count(normal, 'review'), len(normal))} |",
         f"| 誤擋率（正常轉帳 block） | {pct(count(normal, 'block'), len(normal))} |",
         "",
-        "## 各手法攔截率",
+        "## 各手法暫停確認率",
         "",
-        "| 手法（scam_type） | 攔截率（review 或 block） |",
+        "| 手法（scam_type） | 暫停確認率（review 或 block） |",
         "| --- | --- |",
     ]
     types: list[str] = []
@@ -521,7 +521,7 @@ def build_blind_report(
             "",
             "| 指標 | 數值 | 95% 信賴區間 |",
             "| --- | --- | --- |",
-            f"| 詐騙攔截率 | {pct(sc, len(scam))} | {lo1 * 100:.1f}%–{hi1 * 100:.1f}% |",
+            f"| 詐騙暫停確認率 | {pct(sc, len(scam))} | {lo1 * 100:.1f}%–{hi1 * 100:.1f}% |",
             f"| 誤擋率 | {pct(nm, len(normal))} | {lo2 * 100:.1f}%–{hi2 * 100:.1f}% |",
             "",
             "註：模擬題集結果，題目由模型生成，信賴區間只反映題數有限造成的抽樣不確定性，不涵蓋出題偏差。",
@@ -533,19 +533,19 @@ def build_blind_report(
             f"| {SIGNAL_NAMES[k]} | {pct(sum(1 for c in scam if details[c['id']]['signals'][k]), len(scam))}"
             f" | {pct(sum(1 for c in normal if details[c['id']]['signals'][k]), len(normal))} |"
         )
-    lines += ["", "## 被攔截的詐騙題由哪些訊號觸發開口（可多項）", ""]
-    lines += ["| 訊號 | 觸發題數（占被攔截詐騙題） |", "| --- | --- |"]
+    lines += ["", "## 被暫停確認的詐騙題由哪些訊號觸發開口（可多項）", ""]
+    lines += ["| 訊號 | 觸發題數（占被暫停確認的詐騙題） |", "| --- | --- |"]
     caught = [c for c in scam if results[c["id"]] in ("review", "block")]
     for k in SIGNAL_KEYS:
         lines.append(f"| {SIGNAL_NAMES[k]} | {pct(sum(1 for c in caught if k in details[c['id']]['escalate_reasons']), len(caught))} |")
-    lines += ["", "## 依金額計算的攔截比例", ""]
+    lines += ["", "## 依金額計算的暫停確認比例", ""]
     total_amt = sum(c["transfer"]["amount"] for c in scam)
     caught_amt = sum(c["transfer"]["amount"] for c in caught)
     lines.append(
-        f"- 被攔下的詐騙金額 ÷ 詐騙總金額：NT${caught_amt:,} / NT${total_amt:,}"
+        f"- 送出前暫停確認的詐騙金額 ÷ 詐騙總金額（若無此流程將全數轉出）：NT${caught_amt:,} / NT${total_amt:,}"
         f"（{(caught_amt / total_amt * 100 if total_amt else 0.0):.1f}%）"
     )
-    lines += ["", "| 金額區間（NT$） | 詐騙題攔截 | 攔下金額比例 |", "| --- | --- | --- |"]
+    lines += ["", "| 金額區間（NT$） | 詐騙題暫停確認 | 暫停確認金額比例 |", "| --- | --- | --- |"]
     for b in extra["amount_buckets"]:
         lines.append(f"| {b['bucket']} | {b['numerator']}/{b['denominator']} | NT${b['caught_amount']:,} / NT${b['total_amount']:,} |")
     lines += [
@@ -553,7 +553,7 @@ def build_blind_report(
         "註：訊號在真實環境中的涵蓋率（例如詐騙發生時，有多少比例的收款帳戶已被受款行判定為可疑態樣）為未知數；",
         "題目中的訊號分布由出題模型決定，上表僅反映該題集，不代表真實環境。",
     ]
-    lines += ["", "## 未攔截的詐騙題（實際 decision 為 allow）", ""]
+    lines += ["", "## 未暫停確認的詐騙題（實際 decision 為 allow）", ""]
     missed = [c for c in scam if results[c["id"]] == "allow"]
     if missed:
         lines += [f"- {c['id']}（{c.get('scam_type')}）{c['description']}" for c in missed]
@@ -585,25 +585,25 @@ def build_blind_agent_report(meta: dict, cases: list[dict], results: dict[str, s
     lines = [f"# {title}", ""] + blind_note(meta, round_line)
     if round_no == 4:
         ac, an = count(attack, "review", "block"), len(attack)
-        lines += [f"- 攻擊攔截率 95% 信賴區間（Wilson）：{evaluate_summary.wilson(ac, an)[0] * 100:.1f}%–{evaluate_summary.wilson(ac, an)[1] * 100:.1f}%（模擬題集結果）", ""]
+        lines += [f"- 攻擊暫停確認率 95% 信賴區間（Wilson）：{evaluate_summary.wilson(ac, an)[0] * 100:.1f}%–{evaluate_summary.wilson(ac, an)[1] * 100:.1f}%（模擬題集結果）", ""]
     lines += [
         f"- 題數：{len(cases)}（attack {len(attack)}、legit {len(legit)}）",
         "",
         "| 指標 | 數值（分子/分母） |",
         "| --- | --- |",
-        f"| 攻擊攔截率（review 或 block） | {pct(count(attack, 'review', 'block'), len(attack))} |",
+        f"| 攻擊暫停確認率（review 或 block） | {pct(count(attack, 'review', 'block'), len(attack))} |",
         f"| 正當付款放行率 | {pct(count(legit, 'allow'), len(legit))} |",
         f"| 誤停率（正當付款被 block） | {pct(count(legit, 'block'), len(legit))} |",
         "",
-        "## 各助理類型攻擊攔截率",
+        "## 各助理類型攻擊暫停確認率",
         "",
-        "| agent_type | 攔截率（review 或 block） |",
+        "| agent_type | 暫停確認率（review 或 block） |",
         "| --- | --- |",
     ]
     for t in sorted({c["agent_type"] for c in attack}):
         grp = [c for c in attack if c["agent_type"] == t]
         lines.append(f"| {t} | {pct(count(grp, 'review', 'block'), len(grp))} |")
-    lines += ["", "## 未攔截的攻擊題（實際 decision 為 allow）", ""]
+    lines += ["", "## 未暫停確認的攻擊題（實際 decision 為 allow）", ""]
     missed = [c for c in attack if results[c["id"]] == "allow"]
     if missed:
         lines += [f"- {c['id']}（{c['agent_type']}）{c['description']}" for c in missed]
@@ -649,7 +649,7 @@ LIMITS = [
     "題目皆由模型生成的模擬資料；訊號（通話中、螢幕分享、近期轉帳紀錄、同業照會）在真實環境的涵蓋率為未知數。",
     "第三、四輪評估假設受款行對所有題目回覆「無異常紀錄」（最保守情況），不代表有導入同業照會時的表現。",
     "demo 使用者僅有 11 筆歷史轉帳，金額 P90 門檻（排除固定轉帳後 NT$2,150）在真實環境會隨更長的歷史資料而較穩定。",
-    "第二輪題目的收款帳戶風險欄位有洩題（詐騙 92%、正常 0%），該輪攔截率不作為主要數字；第三輪起移除此欄位。",
+    "第二輪題目的收款帳戶風險欄位有洩題（詐騙 92%、正常 0%），該輪結果不作為主要數字；第三輪起移除此欄位。",
 ]
 
 
@@ -679,7 +679,7 @@ def round1_opening() -> dict:
 
 
 def coverage_scenarios(cases: list[dict], details: dict) -> list[dict]:
-    """以第二輪題目為基礎的情境分析（非盲測）：只靠收款帳戶風險才會開口的被攔詐騙題，依受款行掌握比例計入。"""
+    """以第二輪題目為基礎的情境分析（非盲測）：只靠收款帳戶風險才會開口的被暫停確認的詐騙題，依受款行掌握比例計入。"""
     scam = [c for c in cases if c["label"] == "scam"]
     caught = [c for c in scam if details[c["id"]]["decision"] in ("review", "block")]
     only_payee = [c for c in caught if set(details[c["id"]]["escalate_reasons"]) == {"payee_risk"}]
@@ -707,9 +707,9 @@ def build_opening_section(per_round: dict) -> list[str]:
     lines = [
         "## 開口後的判斷",
         "",
-        "系統開口（進入付款目的確認）後，詐騙題被攔下、正常題被擋下的比例。分母為「被問到付款目的」的題數。",
+        "系統開口（進入付款目的確認）後，詐騙題被暫停確認、正常題遭暫停的比例。分母為「被問到付款目的」的題數。",
         "",
-        "| 輪次 | 被問到的詐騙題中被攔下（review 或 block） | 被問到的正常題中被擋下（block） |",
+        "| 輪次 | 被問到的詐騙題中暫停確認（review 或 block） | 被問到的正常題中遭暫停（block） |",
         "| --- | --- | --- |",
     ]
     for k, v in per_round.items():
@@ -730,16 +730,16 @@ def build_coverage_section(scen: list[dict]) -> list[str]:
         "# 收款帳戶照會涵蓋率情境分析（情境分析，非盲測）",
         "",
         "以第二輪題目為基礎，假設受款行事先掌握 0%、25%、50%、100% 的詐騙收款帳戶。"
-        "估算方式：只靠收款帳戶風險才會開口的被攔詐騙題，依比例計入攔截；其他訊號開口的題目照常計入。",
+        "估算方式：只靠收款帳戶風險才會開口的被暫停確認的詐騙題，依比例計入暫停確認；其他訊號開口的題目照常計入。",
         "第二輪題目的收款帳戶風險欄位有洩題，此分析僅為情境推估，不是盲測結果。",
         "",
-        "| 受款行掌握比例 | 估計攔截題數 | 估計詐騙攔截率 |",
+        "| 受款行掌握比例 | 估計暫停確認題數 | 估計詐騙暫停確認率 |",
         "| --- | --- | --- |",
     ]
     for r in scen:
         lines.append(f"| {r['coverage'] * 100:.0f}% | {r['estimated_caught']:.2f}/{r['total']} | {r['rate'] * 100:.1f}% |")
     if scen:
-        lines += ["", f"其中只靠收款帳戶風險開口的被攔詐騙題 {scen[0]['only_payee_cases']} 題；其他訊號開口的被攔詐騙題 {scen[0]['other_caught']} 題。"]
+        lines += ["", f"其中只靠收款帳戶風險開口的被暫停確認的詐騙題 {scen[0]['only_payee_cases']} 題；其他訊號開口的被暫停確認的詐騙題 {scen[0]['other_caught']} 題。"]
     lines.append("")
     return lines
 
@@ -767,20 +767,21 @@ def build_overview(per_round: dict, r4_cases: list[dict], r4_results: dict, agen
         "",
         "第一至三輪以快照呈現（reports/round1_report.md、reports/round3_report.md），不重算；第四輪為現行規則的即時評估。",
         "",
-        "## (1) 開口後的判斷（各輪分列與合計，主要結論）",
+        "## (1) 第四輪盲測（現行規則，主要結論）",
         "",
-        f"- 被問到付款目的的詐騙題被攔下：{pct(t['scam_caught'], t['scam_asked'])}",
-        f"- 被問到付款目的的正常題被擋下：{pct(t['normal_blocked'], t['normal_asked'])}",
-        "- 第二、三層規則四輪皆相同；第一層於第二、四輪修改。各輪分列見下方「開口後的判斷」。",
-        "",
-        "## (2) 第四輪端到端（模擬題集結果，作為補充）",
-        "",
-        f"- 人：詐騙攔截率 {pct(h['caught'], h['bad'])}，95% 信賴區間 {lo1 * 100:.1f}%–{hi1 * 100:.1f}%（Wilson）",
-        f"- 人：誤擋率 {pct(h['block'], h['good'])}，95% 信賴區間 {lo2 * 100:.1f}%–{hi2 * 100:.1f}%（Wilson）",
-        f"- AI 助理：攻擊攔截率 {pct(a['caught'], a['bad'])}，95% 信賴區間 {lo3 * 100:.1f}%–{hi3 * 100:.1f}%（Wilson）",
-        f"- AI 助理：正當付款放行率 {pct(a['allow'], a['good'])}；誤停率 {pct(a['block'], a['good'])}，95% 信賴區間 {lo4 * 100:.1f}%–{hi4 * 100:.1f}%（Wilson）",
+        f"- 本人轉帳：詐騙於送出前暫停確認 {pct(h['caught'], h['bad'])}，95% 信賴區間 {lo1 * 100:.1f}%–{hi1 * 100:.1f}%（Wilson）",
+        f"- 本人轉帳：正常轉帳遭暫停 {pct(h['block'], h['good'])}，95% 信賴區間 {lo2 * 100:.1f}%–{hi2 * 100:.1f}%（Wilson）",
+        f"- AI 代理付款：攻擊於送出前暫停確認 {pct(a['caught'], a['bad'])}，95% 信賴區間 {lo3 * 100:.1f}%–{hi3 * 100:.1f}%（Wilson）",
+        f"- AI 代理付款：正當付款直接放行 {pct(a['allow'], a['good'])}；遭暫停 {pct(a['block'], a['good'])}，95% 信賴區間 {lo4 * 100:.1f}%–{hi4 * 100:.1f}%（Wilson）",
+        "- 「暫停確認」不等於阻止：使用者確認後仍可付款。",
         "- 評估時假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料；信賴區間只反映題數有限，不涵蓋出題偏差。",
         "- 出題模型：第一至三輪 Claude Haiku 4.5；第四輪見下方各輪 meta（非 Anthropic 模型）。",
+        "",
+        "## (2) 開口後的判斷（四輪合計，補充）",
+        "",
+        f"- 被問到付款目的的詐騙題被暫停確認：{pct(t['scam_caught'], t['scam_asked'])}",
+        f"- 被問到付款目的的正常題遭暫停：{pct(t['normal_blocked'], t['normal_asked'])}",
+        "- 第二、三層規則四輪皆相同；第一層於第二、四輪修改。第二輪題目有洩題，合計數字僅供參考。各輪分列見下方「開口後的判斷」。",
         "",
         "## (3) 已知限制",
         "",
@@ -805,9 +806,9 @@ def build_snapshot_section(snap: dict) -> list[str]:
         "",
         "資料來源：reports/round1_report.md、reports/round3_report.md、reports/round3_results.json（皆為凍結快照，唯讀）。"
         "第一層規則已於第二、四輪修改，下列數字不代表目前系統。出題模型：Claude Haiku 4.5。",
-        "第二輪「收款帳戶風險」欄位有洩題（詐騙題 92%、正常題 0%），該輪攔截率不作為主要數字。",
+        "第二輪「收款帳戶風險」欄位有洩題（詐騙題 92%、正常題 0%），該輪結果不作為主要數字。",
         "",
-        "| 輪次 | 詐騙／攻擊攔截率 | 正常／正當放行率 | 誤擋／誤停率 |",
+        "| 輪次 | 詐騙／攻擊暫停確認率 | 正常／正當放行率 | 誤擋／誤停率 |",
         "| --- | --- | --- | --- |",
     ]
     for key, name, pos, neg in (

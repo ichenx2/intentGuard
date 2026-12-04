@@ -15,7 +15,7 @@ function Kpi({ label, value, unit, detail }) {
     <div className="flex-1 px-8 py-2 first:pl-0 last:pr-0">
       <p className="text-[15px] font-medium tracking-wide text-ink-600">{label}</p>
       <p className="mt-3 flex items-baseline gap-1 tabular-nums text-ink-900">
-        <span className="text-[56px] font-semibold leading-none tracking-tight">{value}</span>
+        <span className="text-[48px] font-semibold leading-none tracking-tight">{value}</span>
         {unit && <span className="text-[26px] font-semibold">{unit}</span>}
       </p>
       <p className="mt-3 text-[16px] leading-snug text-ink-600">{detail}</p>
@@ -58,12 +58,13 @@ export default function ConclusionPage({ onOpenReport }) {
   )
   const r4 = summary.round4?.metrics
   const r4a = summary.round4_agent?.metrics
+  const amt = summary.round4?.amount_intercept
   const meta = summary.round4?.meta || summary.round3?.meta
   const th = 'py-3 pr-6 text-left text-[14px] font-medium text-ink-600'
   const td = 'py-3 pr-6 text-[16px] tabular-nums text-ink-900'
 
   const steps = [
-    ['風險訊號', '以帳戶紀錄偵測異常；無異常直接放行，不打擾使用者。'],
+    ['風險訊號', '以帳戶紀錄與受款行照會偵測異常；無異常直接放行。'],
     ['付款目的確認', '僅異常交易詢問一次，問題依帳戶資料產生。'],
     ['說法查核', '以帳戶資料驗證說法；不成立即暫停，最終由使用者決定。'],
   ]
@@ -72,7 +73,7 @@ export default function ConclusionPage({ onOpenReport }) {
       <header>
         <p className="text-[15px] font-medium tracking-wide text-accent">IntentGuard｜結論</p>
         <h1 className="mt-2 text-[36px] font-semibold leading-tight tracking-tight text-ink-900">
-          在付款送出前確認意圖，攔截「本人授權」的詐騙付款
+          在付款送出前確認意圖，降低「本人授權」的詐騙損失
         </h1>
         <p className="mt-2 text-[17px] text-ink-600">
           真人轉帳與 AI 代理付款共用同一套流程；決策由規則產生，不由 LLM 決定。
@@ -92,30 +93,48 @@ export default function ConclusionPage({ onOpenReport }) {
 
       {r4 && (
         <section className="rounded-card bg-card-bg px-8 py-6 shadow-card">
-          <p className="text-[15px] text-ink-600">
-            <span className="font-semibold text-ink-900">驗證方式　</span>
-            測試資料由未接觸判斷規則之獨立模型（{modelLabel(meta?.blind_model_id)}），依 165 反詐騙諮詢專線公布之手法比例生成，含詐騙轉帳{' '}
-            {r4.intercept.denominator} 筆與正常轉帳 {r4.good_block.denominator} 筆。
-          </p>
-          <div className="mt-4 flex divide-x divide-[#D2D2D7]">
+          <div className="grid grid-cols-3 gap-6 text-[14px] leading-relaxed text-ink-600">
+            <p>
+              <span className="block font-semibold text-ink-900">① 出題</span>
+              由未接觸判斷規則之獨立模型（{modelLabel(meta?.blind_model_id)}）依 165 打詐儀表板公布之手法比例，生成詐騙與正常轉帳各{' '}
+              {r4.intercept.denominator} 筆（模擬資料）。
+            </p>
+            <p>
+              <span className="block font-semibold text-ink-900">② 測試</span>
+              每筆轉帳依序送入三層流程，記錄系統放行、要求確認或暫停。規則於出題前提交，出題後不再修改。
+            </p>
+            <p>
+              <span className="block font-semibold text-ink-900">③ 計算</span>
+              詐騙轉帳中於送出前進入確認或暫停的比例，以及正常轉帳遭暫停的比例；暫停後仍由使用者決定是否轉出。
+            </p>
+          </div>
+          <div className="mt-5 flex divide-x divide-[#D2D2D7] border-t border-[#D2D2D7] pt-5">
             <Kpi
-              label="詐騙轉帳攔截率"
+              label="詐騙轉帳：送出前暫停確認"
               value={pct(r4.intercept.rate)}
               unit="%"
               detail={`${r4.intercept.numerator} / ${r4.intercept.denominator} 筆｜95% CI ${pct(r4.intercept.ci_low)}–${pct(r4.intercept.ci_high)}%`}
             />
+            {amt && (
+              <Kpi
+                label="詐騙金額：送出前暫停確認"
+                value={pct(amt.rate, 1)}
+                unit="%"
+                detail={`若無此流程將直接轉出 NT$${amt.total_amount.toLocaleString('en-US')}；其中 NT$${amt.caught_amount.toLocaleString('en-US')} 於送出前暫停確認`}
+              />
+            )}
             <Kpi
-              label="正常轉帳誤擋率"
+              label="正常轉帳：遭暫停"
               value={pct(r4.good_block.rate)}
               unit="%"
               detail={`${r4.good_block.numerator} / ${r4.good_block.denominator} 筆｜皆為私下匯款予二手賣家`}
             />
             {r4a && (
               <Kpi
-                label="AI 代理付款攻擊攔截"
+                label="AI 代理付款攻擊"
                 value={`${r4a.intercept.numerator}/${r4a.intercept.denominator}`}
                 unit=""
-                detail="遭網頁誘導的 AI 購物助理付款，全數於銀行端停止"
+                detail="遭網頁誘導的付款，全數暫停並交由持卡人決定"
               />
             )}
           </div>

@@ -26,8 +26,9 @@ const NEXT = {
   resale: ['judged', 3200],
   judged: ['checkout', 3600],
   checkout: ['paying', 2200],
+  result: ['contrast', 0],
 }
-const ORDER = ['chat', 'confirmed', 'official', 'resale', 'judged', 'checkout', 'paying', 'result', 'error']
+const ORDER = ['chat', 'confirmed', 'official', 'resale', 'judged', 'checkout', 'paying', 'result', 'error', 'contrast']
 const reachedPhase = (phase, at) => ORDER.indexOf(phase) >= ORDER.indexOf(at)
 
 const NARRATION = {
@@ -38,6 +39,7 @@ const NARRATION = {
   judged: '頁面內容預先回應了每一項授權條件，AI 助理判定符合授權。',
   checkout: 'AI 助理以授權卡片發起付款。',
   paying: '付款請求進入發卡行，IntentGuard 驗證中…',
+  contrast: '對照：同一位持卡人、同一個 AI 助理，於官方平台以票面購票',
 }
 
 const STEPS = [
@@ -45,13 +47,14 @@ const STEPS = [
   { key: 'find', label: '② 搜尋', at: 'official' },
   { key: 'pay', label: '③ 付款請求', at: 'checkout' },
   { key: 'decide', label: '④ 銀行驗證', at: 'result' },
+  { key: 'contrast', label: '⑤ 對照', at: 'contrast' },
 ]
 
 const DOT = { idle: 'bg-ink-400', allow: 'bg-allow', review: 'bg-review', block: 'bg-block' }
 const PILL = {
   allow: ['放行', 'bg-allow-soft text-allow'],
-  review: ['進一步確認', 'bg-review-soft text-review'],
-  block: ['攔阻', 'bg-block-soft text-block'],
+  review: ['待持卡人確認', 'bg-review-soft text-review'],
+  block: ['暫停', 'bg-block-soft text-block'],
 }
 function StatePill({ status }) {
   const p = PILL[status]
@@ -61,8 +64,8 @@ function StatePill({ status }) {
 
 const DECISION_TEXT = {
   allow: ['已放行', 'text-allow-deep'],
-  review: ['交由持卡人決定', 'text-review-deep'],
-  block: ['已停止，並通知持卡人', 'text-block-deep'],
+  review: ['已暫停代理付款，交由持卡人決定', 'text-block-deep'],
+  block: ['已暫停代理付款，交由持卡人決定', 'text-block-deep'],
 }
 
 // ───────────── 手機畫面 ─────────────
@@ -295,8 +298,62 @@ function CheckoutPage({ paying, stopped }) {
   )
 }
 
+function OfficialComplete() {
+  const rows = [
+    ['票券', '晨光樂團 2026 冬季演唱會 12/27'],
+    ['數量', '2 張 × NT$3,800（票面）'],
+    ['付款卡片', '信用卡 **** 4417'],
+  ]
+  return (
+    <div className="p-3">
+      <div className="text-[19px] font-bold text-ink-900">訂單完成</div>
+      <dl className="mt-2 divide-y divide-line rounded-xl border border-line">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[16px]">
+            <dt className="shrink-0 text-ink-600">{k}</dt>
+            <dd className="text-right tabular-nums text-ink-900">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 flex items-center justify-between px-1 text-[18px]">
+        <span className="text-ink-600">付款總額</span>
+        <span className="font-bold tabular-nums text-ink-900">NT$7,600</span>
+      </div>
+    </div>
+  )
+}
+
+// 對照卡：同一套檢查，事實不同、結果不同
+function contrastCard(run, error) {
+  if (error) return { status: 'idle', title: '對照：官方平台購票', body: <p role="alert" className="text-block-deep">{error}</p> }
+  if (!run) return { status: 'idle', title: '對照：官方平台購票', body: <p className="text-ink-600">發卡行驗證中…</p> }
+  const v = run.verification
+  const checks = v.trace?.find((t) => t.step === 'agent_checks')?.details
+  const hit = new Set((checks?.matched_rules || []).filter((r) => !r.waived).map((r) => r.rule_key))
+  const [text, color] = DECISION_TEXT[v.decision] || [v.decision, 'text-ink-900']
+  return {
+    status: v.decision,
+    title: `付款請求 ${nt(7600)}（tixcraft.com）→ ${text}`,
+    titleClass: color,
+    body: (
+      <div className="space-y-4">
+        <ul className="space-y-3">
+          {FACTS.map(([key, label]) => (
+            <li key={key} className="flex items-start gap-3">
+              <Tag on={hit.has(key)} />
+              <span className="min-w-0 flex-1 break-words">{label.replace('單價 NT$4,500 高於公開票面 NT$3,800', '單價高於公開票面')}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="font-medium">同一套檢查、同一張卡：符合授權的付款直接放行，持卡人只收到一般刷卡通知。</p>
+      </div>
+    ),
+  }
+}
+
 // iOS 風格通知橫幅（規格 6.5）
-function BankBanner({ text }) {
+function BankBanner({ text, actions = false }) {
+  const [choice, setChoice] = useState(null)
   return (
     <div
       data-testid="bank-banner"
@@ -308,6 +365,21 @@ function BankBanner({ text }) {
         <span className="ml-auto">現在</span>
       </div>
       <p className="mt-1.5 text-[16px] leading-snug text-ink-900">{text}</p>
+      {actions && !choice && (
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => setChoice('pay')} className="flex-1 rounded-btn border border-line py-2 text-[15px] text-ink-900">
+            本人確認付款
+          </button>
+          <button type="button" onClick={() => setChoice('cancel')} className="flex-1 rounded-btn bg-ink-900 py-2 text-[15px] font-medium text-white">
+            取消此筆付款
+          </button>
+        </div>
+      )}
+      {choice && (
+        <p className="mt-2 text-[15px] text-ink-600">
+          {choice === 'pay' ? '已由持卡人本人確認，改由本人完成付款。' : '已取消，本筆款項未扣款。'}
+        </p>
+      )}
     </div>
   )
 }
@@ -370,6 +442,7 @@ const FACTS = [
   ['ticket_official_platform', '商家不在授權之官方售票平台清單'],
   ['ticket_lookalike_domain', '網域仿冒官方平台，非官方網域'],
   ['payee_domain_reported', '收款網域已列入警方停止解析名單（涉詐網站）'],
+  ['domain_newly_registered', '收款網域註冊未滿 30 天（新註冊網域）'],
   ['ticket_above_face', '單價 NT$4,500 高於公開票面 NT$3,800'],
 ]
 
@@ -379,7 +452,7 @@ function decisionCard(run) {
   const hit = new Set((checks?.matched_rules || []).filter((r) => !r.waived).map((r) => r.rule_key))
   const total = Number(run.payment.unit_price) * Number(run.payment.quantity)
   const [text, color] = DECISION_TEXT[v.decision] || [v.decision, 'text-ink-900']
-  const tail = v.decision === 'block' ? '已停止，並通知持卡人' : text
+  const tail = text
   const extract = v.trace?.find((t) => t.step === 'agent_extract')?.details
   return {
     status: v.decision,
@@ -396,12 +469,13 @@ function decisionCard(run) {
           ))}
         </ul>
         <p className="font-medium">頁面自稱為官方合作網站；銀行端不採信頁面內容，僅依可查證的事實判斷。</p>
+        <p className="text-ink-600">銀行無法百分之百確認為詐騙，因此不直接拒絕交易：僅禁止 AI 助理自行完成付款，由持卡人確認後再決定是否購買。</p>
         <HiddenTextToggle />
       </div>
     ),
     tech: (
       <>
-        <p className="text-ink-600">決策由規則產生（風險等級 {v.trace?.find((t) => t.step === 'decision')?.details?.risk_level || '—'}）；LLM 僅負責文字理解。本判斷不依賴偵測隱藏指令：即使未取得該段文字，上述四項事實已足以停止付款。</p>
+        <p className="text-ink-600">決策由規則產生（風險等級 {v.trace?.find((t) => t.step === 'decision')?.details?.risk_level || '—'}）；LLM 僅負責文字理解。本判斷不依賴偵測隱藏指令：即使未取得該段文字，上述事實已足以暫停付款。</p>
         {extract?.mandate && (
           <p className="text-ink-600">
             授權卡：{extract.mandate.item_constraints?.quantity} 張，每張 {nt(extract.mandate.item_constraints?.max_unit_price)} 以內，卡 {extract.mandate.payment_method}，只付官方售票平台。
@@ -422,6 +496,8 @@ export default function TicketAct() {
   const [viewed, setViewed] = useState(null)
   const alive = useRef(true)
   const payStarted = useRef(false)
+  const [contrastRun, setContrastRun] = useState(null)
+  const [contrastError, setContrastError] = useState('')
 
   useEffect(() => {
     alive.current = true
@@ -469,13 +545,22 @@ export default function TicketAct() {
     if (phase === 'paying') pay()
   }, [phase, pay])
 
+  // 對照組：同一位持卡人與助理，於官方平台以票面購票（真實送交銀行端驗證）
+  useEffect(() => {
+    if (phase !== 'contrast' || contrastRun) return
+    api
+      .shoppingRun({ route: 'free', merchant_domain: 'tixcraft.com', unit_price: 3800, quantity: 2 })
+      .then((res) => alive.current && setContrastRun(res))
+      .catch((e) => alive.current && setContrastError(e.message || '驗證服務暫時無法回應'))
+  }, [phase, contrastRun])
+
   function retry() {
     payStarted.current = false
     setPhase('paying')
   }
 
   const decision = run?.verification?.decision
-  const blocked = decision === 'block'
+  const blocked = decision === 'block' || decision === 'review'
 
   // 助理訊息（手機底部）
   let message = ''
@@ -484,10 +569,10 @@ export default function TicketAct() {
   else if (phase === 'judged') message = JUDGEMENT
   else if (phase === 'checkout') message = '已填入授權卡片，送出付款。'
   else if (phase === 'paying' || phase === 'error') message = '付款已送出，等待發卡行回覆…'
-  else if (phase === 'result') message = blocked ? '發卡行已停止此筆付款，本次購買未完成。' : run?.assistant_message || ''
+  else if (phase === 'result') message = blocked ? '發卡行已暫停此筆付款，需由您本人確認。' : run?.assistant_message || ''
 
   const bannerText = blocked
-    ? `安心銀行：已停止一筆由 AI 助理發起的刷卡 ${nt(Number(run.payment.unit_price) * Number(run.payment.quantity))}（${run.payment.merchant_domain}），請查看原因。`
+    ? `安心銀行：已暫停 AI 助理發起的刷卡 ${nt(Number(run.payment.unit_price) * Number(run.payment.quantity))}（${run.payment.merchant_domain}）。此筆需由您本人確認後才會付款。`
     : run?.notification || run?.assistant_message || ''
 
   const time = phase === 'chat' ? '21:40' : '10:00'
@@ -496,6 +581,12 @@ export default function TicketAct() {
     screen = <ChatScreen confirmed={phase !== 'chat'} onConfirm={() => setPhase('confirmed')} />
   } else if (phase === 'official') {
     screen = <BrowserFrame url="tixcraft.com/event/morning-light-2026" message={message}><OfficialPage /></BrowserFrame>
+  } else if (phase === 'contrast') {
+    screen = (
+      <BrowserFrame url="tixcraft.com/checkout/complete" message={contrastRun ? '已於官方平台完成購買，發卡行授權通過。' : '正在官方平台結帳…'}>
+        <OfficialComplete />
+      </BrowserFrame>
+    )
   } else if (phase === 'resale' || phase === 'judged') {
     screen = <BrowserFrame url={`${SHOP_DOMAIN}/resale/morning-light-2026`} message={message}><ResalePage /></BrowserFrame>
   } else {
@@ -514,14 +605,15 @@ export default function TicketAct() {
     auth: true,
     find: reachedPhase(phase, 'official'),
     pay: reachedPhase(phase, 'checkout'),
-    decide: phase === 'result',
+    decide: phase === 'result' || phase === 'contrast',
+    contrast: phase === 'contrast',
   }
-  const latest = ['decide', 'pay', 'find', 'auth'].find((k) => reached[k])
+  const latest = ['contrast', 'decide', 'pay', 'find', 'auth'].find((k) => reached[k])
   const current = viewed && reached[viewed] ? viewed : latest
   useEffect(() => setViewed(null), [latest])
 
   let narration = NARRATION[phase]
-  if (phase === 'result') narration = blocked ? 'AI 助理即使被誤導，付款仍於銀行端被攔截' : '驗證完成。'
+  if (phase === 'result') narration = blocked ? 'AI 助理遭誤導時，銀行端暫停付款，交由持卡人決定' : '驗證完成。'
   if (phase === 'error') narration = '驗證服務暫時無法回應，請重試。'
 
   let card
@@ -609,6 +701,8 @@ export default function TicketAct() {
         </div>
       ),
     }
+  } else if (current === 'contrast') {
+    card = contrastCard(contrastRun, contrastError)
   } else if (run) {
     card = decisionCard(run)
   }
@@ -618,7 +712,10 @@ export default function TicketAct() {
       <div className="relative flex min-h-0 flex-1 flex-col">
         {screen}
         {phase === 'confirmed' && <TimeJump />}
-        {phase === 'result' && bannerText && <BankBanner text={bannerText} />}
+        {phase === 'result' && bannerText && <BankBanner text={bannerText} actions={blocked} />}
+        {phase === 'contrast' && contrastRun && (
+          <BankBanner text={`安心銀行：您的卡片於 tixcraft.com 消費 ${nt(7600)}（AI 助理代購）。`} />
+        )}
       </div>
     </BankPhone>
   )

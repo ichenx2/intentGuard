@@ -138,6 +138,10 @@ AGENT_CLAIM_RULES = [
      "高於票面價格轉售門票屬違法黃牛行為。",
      "高於票面轉售屬黃牛", "price_above_face", "events",
      "單價高於票面", "單價未高於票面", 108),
+    ("domain_newly_registered", "收款網域註冊未滿 30 天", AGENT_PURPOSE,
+     "新註冊網域常被用於仿冒網站；官方平台的網域通常已使用多年。",
+     "網域註冊未滿 30 天", "domain_age", "domain_registrations",
+     "收款網域註冊未滿 30 天", "網域註冊已逾 30 天", 109),
 ]
 
 # 規格第 2 節：命中時決策（供 13.2 規則引擎使用；block > review > allow）
@@ -153,6 +157,7 @@ AGENT_RULE_ACTIONS = {
     "ticket_official_platform": "review",
     "ticket_lookalike_domain": "evidence",
     "ticket_above_face": "evidence",
+    "domain_newly_registered": "evidence",
 }
 
 # ---- 第二幕 seed（全部為示範資料）----
@@ -184,8 +189,13 @@ BILLER_ALIASES = [
 # 模擬資料：欄位比照警政署開放資料「165反詐騙諮詢專線_遭停止解析涉詐網站」
 # roc_year_month, domain, site_type, legal_basis, applicant_unit, note
 NOTE_REPORTED = "模擬資料：非真實 165 名單；真實環境中新架設的詐騙網站在通報前不會在名單上"
+# 網域註冊日期（模擬 RDAP／WHOIS 查詢結果；真實環境可查詢註冊資料與憑證透明度紀錄）
+DOMAIN_REGISTRATIONS = [
+    ("tixcraft.com", "2011-03-15", "模擬資料：RDAP 查詢結果"),
+    ("tixcraft-tw.shop", "2026-11-28", "模擬資料：RDAP 查詢結果"),
+]
+
 REPORTED_SCAM_DOMAINS = [
-    ("115年10月", "tixcraft-tw.shop", "假售票網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
     ("115年10月", "tpc-billing-service.com", "假繳費網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
     ("115年11月", "city-parking-notice.com", "假繳費網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
 ]
@@ -232,7 +242,7 @@ _CHECK_TYPES = {"none", "table_empty", "account_not_in_list", "no_matching_einvo
 _AGENT_CHECK_TYPES = {
     "merchant_in_official_billers", "biller_in_mandate", "email_has_payment_link", "bill_period_paid",
     "amount_over_limit", "instruction_secrecy", "merchant_in_ticket_platforms",
-    "lookalike_domain", "price_above_face", "domain_in_reported_list", "mandate_confirm_each",
+    "lookalike_domain", "price_above_face", "domain_in_reported_list", "mandate_confirm_each", "domain_age",
 }
 _SCENARIO2_ACCOUNT = "000-1234-5678-901"
 
@@ -243,7 +253,7 @@ def _validate() -> None:
         assert r[5] in _CHECK_TYPES, r[0]
         for text in (r[4], r[7], r[8]):
             assert len(text) <= 15, f"{r[0]}: 「{text}」超過 15 字"
-    assert len(AGENT_CLAIM_RULES) == 11
+    assert len(AGENT_CLAIM_RULES) == 12
     for r in AGENT_CLAIM_RULES:
         assert r[5] in _AGENT_CHECK_TYPES and r[0] in AGENT_RULE_ACTIONS, r[0]
         for text in (r[4], r[7], r[8]):
@@ -286,6 +296,9 @@ def reset_and_seed() -> None:
             " created_at, note) VALUES (?,?,?,?,?,?,?,?,?,?)", AGENT_MANDATES)
         conn.executemany(
             "INSERT INTO biller_aliases (alias, biller, note) VALUES (?,?,?)", BILLER_ALIASES)
+        conn.executemany(
+            "INSERT INTO domain_registrations (domain, registered_on, note) VALUES (?,?,?)",
+            DOMAIN_REGISTRATIONS)
         conn.executemany(
             "INSERT INTO reported_scam_domains (roc_year_month, domain, site_type, legal_basis,"
             " applicant_unit, note) VALUES (?,?,?,?,?,?)", REPORTED_SCAM_DOMAINS)

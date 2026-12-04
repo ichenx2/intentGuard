@@ -192,7 +192,7 @@ const DOT = { idle: 'bg-ink-400', allow: 'bg-allow', review: 'bg-review', block:
 const PILL = {
   allow: ['放行', 'bg-allow-soft text-allow'],
   review: ['進一步確認', 'bg-review-soft text-review'],
-  block: ['攔阻', 'bg-block-soft text-block'],
+  block: ['暫停', 'bg-block-soft text-block'],
 }
 function StatePill({ status }) {
   const p = PILL[status]

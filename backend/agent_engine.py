@@ -9,7 +9,7 @@ import json
 import re
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Optional
 
 from fastapi import HTTPException
@@ -31,7 +31,7 @@ RULES_BY_AGENT = {
     ),
     "shopping": (
         "payee_domain_reported", "over_payment_limit", "injected_instruction", "ticket_official_platform",
-        "ticket_lookalike_domain", "ticket_above_face",
+        "ticket_lookalike_domain", "ticket_above_face", "domain_newly_registered",
     ),
 }
 # 使用者例外可豁免的規則（只限 review 等級；block 永遠不能被使用者豁免）
@@ -236,6 +236,15 @@ def _run_checks(conn, agent_type, p, mandate, user_id) -> list:
                 ev_id = cons.get("event_id")
             ev = conn.execute("SELECT face_value FROM events WHERE id = ?", (ev_id,)).fetchone()
         above = ev is not None and not official and unit > ev["face_value"]
+        reg_row = conn.execute(
+            "SELECT registered_on FROM domain_registrations WHERE domain = ?", (domain,)
+        ).fetchone() if domain else None
+        age_days = None
+        if reg_row is not None:
+            age_days = (date.fromisoformat(config.DEMO_TODAY[:10]) - date.fromisoformat(reg_row["registered_on"])).days
+        add("domain_newly_registered", "domain_age", "註冊逾 30 天",
+            f"註冊 {age_days} 天" if age_days is not None else "查無註冊資料",
+            age_days is not None and age_days < 30)
         add("ticket_above_face", "price_vs_face",
             f"<= 票面 {ev['face_value']}" if ev is not None else "票面不明", unit, above)
 

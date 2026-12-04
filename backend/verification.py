@@ -323,7 +323,7 @@ def analyze_context(verification_id: int) -> dict:
         ).fetchone()
     hits = log.get("evidence") or []
     # 只在與本次轉帳相關時才提發票：收款帳戶無可疑態樣、且轉帳時正在通話（疑似解除分期）
-    use_invoice = inv is not None and "收款帳戶有可疑態樣" not in hits and "轉帳時正在通話" in hits
+    use_invoice = inv is not None and "受款行照會：收款帳戶異常" not in hits and "轉帳時正在通話" in hits
     ctx: dict[str, Any] = {"multiple": log["multiple"], "amount": req["amount"]}
     user_lines = [
         f"本次轉帳金額：NT${req['amount']:,}",

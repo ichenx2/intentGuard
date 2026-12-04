@@ -180,7 +180,7 @@ def infer(
                 "受款行回覆：" + "；".join(PATTERN_TEXT.get(p, p) for p in patterns)
                 if patterns else "受款行回覆：無異常紀錄"
             ),
-            "evidence": "收款帳戶有可疑態樣",
+            "evidence": "受款行照會：收款帳戶異常",
             "patterns": patterns,
         },
         {

@@ -136,6 +136,12 @@ CREATE TABLE IF NOT EXISTS biller_aliases (
 );
 
 -- 模擬：欄位比照警政署開放資料「165反詐騙諮詢專線_遭停止解析涉詐網站」
+CREATE TABLE IF NOT EXISTS domain_registrations (
+  domain TEXT PRIMARY KEY,
+  registered_on TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '模擬資料'
+);
+
 CREATE TABLE IF NOT EXISTS reported_scam_domains (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   roc_year_month TEXT NOT NULL,
