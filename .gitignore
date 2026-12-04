@@ -10,3 +10,5 @@ key.txt
 *.key
 
 *.db-journal
+list_models.sh
+test_blind_model.sh

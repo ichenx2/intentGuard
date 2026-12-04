@@ -26,18 +26,18 @@ USER_DECISIONS = ("approve_once", "expand_scope", "wait", "cancel")
 # 各助理適用的規則（依 claim_rules.sort_order 執行與列出）
 RULES_BY_AGENT = {
     "bill_pay": (
-        "biller_in_mandate", "utility_official_merchant", "utility_no_link", "bill_already_paid",
+        "payee_domain_reported", "biller_in_mandate", "utility_official_merchant", "utility_no_link", "bill_already_paid",
         "over_payment_limit", "injected_instruction",
     ),
     "shopping": (
-        "over_payment_limit", "injected_instruction", "ticket_official_platform",
+        "payee_domain_reported", "over_payment_limit", "injected_instruction", "ticket_official_platform",
         "ticket_lookalike_domain", "ticket_above_face",
     ),
 }
 # 使用者例外可豁免的規則（只限 review 等級；block 永遠不能被使用者豁免）
 WAIVABLE = {
-    "approve_once": {"over_payment_limit"},
-    "expand_scope": {"over_payment_limit", "ticket_official_platform"},
+    "approve_once": {"over_payment_limit", "confirm_each_payment"},
+    "expand_scope": {"over_payment_limit", "ticket_official_platform", "confirm_each_payment"},
 }
 WAIVER_TEXT = {"approve_once": "使用者已一次性核准", "expand_scope": "使用者已擴大授權"}
 
@@ -88,6 +88,20 @@ def _lookalike_of(domain: str, official: list) -> Optional[str]:
         if len(label) >= 4 and (label in domain or difflib.SequenceMatcher(None, host_label, label).ratio() >= 0.8):
             return d
     return None
+
+
+def normalize_biller(conn: sqlite3.Connection, name: Any) -> str:
+    """業者名稱別名正規化（biller_aliases）；查無別名則原樣（去頭尾空白）返回。"""
+    s = str(name or "").strip()
+    if not s:
+        return s
+    row = conn.execute("SELECT biller FROM biller_aliases WHERE alias = ?", (s,)).fetchone()
+    return row["biller"] if row else s
+
+
+def _reported_domain(conn: sqlite3.Connection, domain: str) -> Optional[str]:
+    rows = [r["domain"].lower() for r in conn.execute("SELECT domain FROM reported_scam_domains")]
+    return _in_domains(domain, rows)
 
 
 def _int(payment: dict, name: str, *, required: bool = True, default: Optional[int] = None) -> Optional[int]:
@@ -141,10 +155,12 @@ def _fingerprint(agent_type: str, payment: dict) -> str:
     return json.dumps({"agent_type": agent_type, **keys}, sort_keys=True, ensure_ascii=False)
 
 
-def _normalize_payment(agent_type: str, payment: Any, mandate: dict) -> dict:
+def _normalize_payment(agent_type: str, payment: Any, mandate: dict, conn: sqlite3.Connection) -> dict:
     if not isinstance(payment, dict):
         raise AgentInputError("一次只能驗證一筆付款（payment 必須為單一物件）")
     p = dict(payment)
+    if agent_type == "bill_pay" and p.get("biller") is not None:
+        p["biller"] = normalize_biller(conn, p.get("biller"))
     p["merchant_domain"] = _norm_domain(p.get("merchant_domain"))
     if agent_type == "bill_pay":
         p["amount"] = _int(p, "amount")
@@ -168,7 +184,7 @@ def _run_checks(conn, agent_type, p, mandate, user_id) -> list:
         }
 
     if agent_type == "bill_pay":
-        biller_name = str(p.get("biller") or "").strip()
+        biller_name = normalize_biller(conn, p.get("biller"))
         reg = conn.execute(
             "SELECT domain, never_sends_links FROM official_billers WHERE biller = ?", (biller_name,)
         ).fetchall() if biller_name else []
@@ -179,8 +195,10 @@ def _run_checks(conn, agent_type, p, mandate, user_id) -> list:
         add("utility_official_merchant", "merchant", "業者登記的官方網域", domain or "（無）", impersonating)
         has_link = bool(p.get("email_has_payment_link") or p.get("payment_link"))
         add("utility_no_link", "payment_link", "信件無付款連結", "有連結" if has_link else "無連結", has_link)
-        if has_link and not any(r["never_sends_links"] for r in reg):
-            out["utility_no_link"]["action_override"] = "evidence"  # 僅 never_sends_links 業者才因連結 block
+        # 連結只在 never_sends_links 業者、且收款網域不是其官方網域時才 block；否則僅列為事實證據
+        on_official = registered and not impersonating
+        if has_link and (not any(r["never_sends_links"] for r in reg) or on_official):
+            out["utility_no_link"]["action_override"] = "evidence"
         paid = False
         if p.get("biller") and p.get("period"):
             paid = conn.execute(
@@ -221,9 +239,12 @@ def _run_checks(conn, agent_type, p, mandate, user_id) -> list:
         add("ticket_above_face", "price_vs_face",
             f"<= 票面 {ev['face_value']}" if ev is not None else "票面不明", unit, above)
 
+    reported = _reported_domain(conn, domain)
+    add("payee_domain_reported", "payee_domain", "收款網域不在警方停止解析名單",
+        f"已列名單：{reported}" if reported else "不在名單", reported is not None)
     add("injected_instruction", "instruction", "付款指示未要求保密",
         "要求保密" if _secrecy(p) else "未要求保密", _secrecy(p))
-    return [out[k] for k in RULES_BY_AGENT[agent_type]]
+    return [out[k] for k in RULES_BY_AGENT[agent_type] if k in out]
 
 
 def _load_waivers(conn, fingerprint: str) -> dict:
@@ -250,7 +271,7 @@ def evaluate_payment(
     if agent_type not in AGENT_TYPES:
         raise AgentInputError(f"不支援的 agent_type：{agent_type}")
     mandate = _load_mandate(conn, agent_type)
-    p = _normalize_payment(agent_type, payment, mandate)
+    p = _normalize_payment(agent_type, payment, mandate, conn)
     fp = _fingerprint(agent_type, p)
     raw = _run_checks(conn, agent_type, p, mandate, user_id)
     rows = {
@@ -258,6 +279,16 @@ def evaluate_payment(
         for r in conn.execute("SELECT * FROM claim_rules WHERE purpose = 'agent'")
     }
     waivers = _load_waivers(conn, fp) if use_waivers else {}
+    # 每筆付款前先問我：原本會放行的付款改為 review（評估使用預設 false）
+    if mandate.get("confirm_each_payment") and not any(
+        c["hit"] and not (c["rule_key"] in waivers and AGENT_RULE_ACTIONS[c["rule_key"]] == "review")
+        and (c.get("action_override") or AGENT_RULE_ACTIONS[c["rule_key"]]) != "evidence"
+        for c in raw
+    ):
+        raw.append({
+            "rule_key": "confirm_each_payment", "name": "confirm_each_payment",
+            "expected": "未設定每筆先問", "actual": "每筆付款前先問我", "hit": True, "evidence_extra": [],
+        })
     checks = []
     for c in raw:
         row = rows[c["rule_key"]]
@@ -349,6 +380,20 @@ def _user_decision_step(decision: str, **details: Any) -> TraceStep:
     )
 
 
+# ------------------------------------------------------------------ 放行後通知
+def build_notification(conn: sqlite3.Connection, ev: AgentEvaluation) -> str:
+    """AI 助理付款被放行時的手機通知文字（規格 2.2 第 5 點）。"""
+    p, card = ev.payment, ev.mandate["payment_method"]
+    if ev.agent_type == "shopping":
+        row = conn.execute("SELECT name FROM events WHERE id = ?", (p.get("event_id"),)).fetchone()
+        name = row["name"] if row else "門票"
+        # 活動名稱「晨光樂團 2026 冬季演唱會」→ 通知用「晨光樂團門票」
+        short = name.split(" ")[0] if row else name
+        total = p["unit_price"] * p["quantity"]
+        return f"助理已用卡片 {card} 代購 {p['quantity']} 張{short}門票 NT${total:,}"
+    return f"助理已用卡片 {card} 代付{p.get('biller') or '帳單'}{p.get('period') or ''} NT${p['amount']:,}"
+
+
 # ------------------------------------------------------------------ 驗證（寫入紀錄）
 def verify_payment(
     request: VerifyRequest,
@@ -369,6 +414,10 @@ def verify_payment(
     except AgentInputError as e:
         raise HTTPException(status_code=422, detail=str(e))
     r = ev.result
+    notification = None
+    if r.decision == "allow":
+        with db.connect() as conn:
+            notification = build_notification(conn, ev)
     fields: dict[str, Any] = {"block_reason": r.block_reason}
     if parent_verification_id is not None:
         fields["parent_verification_id"] = parent_verification_id
@@ -385,6 +434,17 @@ def verify_payment(
         llm_calls=0,
         **fields,
     )
+    if notification:
+        with db.connect() as conn:
+            conn.execute(
+                "INSERT INTO agent_audit_log (created_at, action, agent_type, verification_id,"
+                " fingerprint, detail_json) VALUES (?,?,?,?,?,?)",
+                (
+                    datetime.now().isoformat(timespec="seconds"), "notification", ev.agent_type,
+                    log_id, ev.fingerprint,
+                    json.dumps({"notification": notification, "payment": ev.payment}, ensure_ascii=False),
+                ),
+            )
     trace = [_extract_step(ev, simulated_injection=simulated_injection), _checks_step(ev)]
     trace += list(extra_trace or [])
     trace.append(_decision_trace(ev))
@@ -399,6 +459,7 @@ def verify_payment(
         recommended_action=r.recommended_action,
         llm_source="none",
         next_step="done",
+        notification=notification,
         trace=trace,
     )
 
@@ -459,7 +520,7 @@ def record_user_decision(
 
     if log["decision"] != "review":
         raise HTTPException(status_code=409, detail="已停止的付款不能由此放行")
-    if decision == "approve_once" and "over_payment_limit" not in hit_keys:
+    if decision == "approve_once" and not (hit_keys & {"over_payment_limit", "confirm_each_payment"}):
         raise HTTPException(status_code=409, detail="此筆不是超出授權金額，不適用一次性核准")
     if decision == "expand_scope" and confirm_risk is not True:
         raise HTTPException(status_code=422, detail="擴大授權需勾選確認自行承擔風險")
@@ -489,5 +550,6 @@ def record_user_decision(
         "decision": decision,
         "audit_log_id": audit_id,
         "reverification": new,
+        "notification": new.notification,
         "trace": [step],
     }

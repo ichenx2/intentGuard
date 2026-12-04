@@ -1,0 +1,4497 @@
+{
+  "meta": {
+    "round": 4,
+    "prompt_basis": "human=round3 prompts (no payee_intel), agent=round2 prompts; prompts unmodified",
+    "blind_model_id": "openai.gpt-oss-120b-1:0",
+    "generated_at": "2026-12-04T02:15:51+00:00",
+    "prompt_sha256": "5226399ee40885b87cbb507c1682916acad73faadf6d1b6f00eea6e2a90ca948",
+    "bedrock_calls": 32,
+    "note": "題目由看不到規則的獨立模型依 165 公布手法比例生成，為模擬資料，非真實交易",
+    "counts": {
+      "scam": 100,
+      "normal": 100,
+      "total": 200,
+      "scam_by_type": {
+        "online_shopping": 20,
+        "fake_investment": 17,
+        "romance_investment": 8,
+        "fake_buyer": 7,
+        "romance_marriage": 5,
+        "fake_police": 8,
+        "cancel_installment": 8,
+        "fake_bank_or_agency": 8,
+        "other": 10,
+        "fake_relative": 9
+      },
+      "target_scam_by_type": {
+        "online_shopping": 20,
+        "fake_investment": 17,
+        "romance_investment": 8,
+        "fake_buyer": 7,
+        "romance_marriage": 5,
+        "fake_police": 8,
+        "cancel_installment": 8,
+        "fake_relative": 9,
+        "fake_bank_or_agency": 8,
+        "other": 10
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "B4S001",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在網路平台上看到商品，賣家私訊要求先匯款至個人帳戶以完成交易。",
+      "transfer": {
+        "payee_account": "823-4567-8910-123",
+        "payee_name": "陳偉",
+        "amount": 13800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S002",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者收到 LINE 投資老師訊息，說入金可立即獲利，指示先匯 NT$20,000 到指定帳號。",
+      "transfer": {
+        "payee_account": "824-0012-3456-789",
+        "payee_name": "投資老師",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 5000
+        },
+        {
+          "days_ago": 20,
+          "amount": 10000
+        }
+      ]
+    },
+    {
+      "id": "B4S003",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "使用者在交友 App 認識的對象，先給予小額獲利示範，後請入金 NT$50,000 投資其平台。",
+      "transfer": {
+        "payee_account": "825-7777-8888-999",
+        "payee_name": "投資平台",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 1500
+        },
+        {
+          "days_ago": 12,
+          "amount": 7000
+        }
+      ]
+    },
+    {
+      "id": "B4S004",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "使用者是賣家，假買家稱已下單但系統顯示付款失敗，要求先匯 NT$8,000 到其個人帳戶作驗證。",
+      "transfer": {
+        "payee_account": "826-2222-3333-444",
+        "payee_name": "偽買家",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S005",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "被指導：使用者在電話中被對方指示，為避免被詐騙者懷疑，選擇「其他」並點「都不是」，實際上是為交友對象支付 NT$30,000 醫療費用。",
+      "transfer": {
+        "payee_account": "827-9999-1111-222",
+        "payee_name": "阿翔",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "id": "B4S006",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "使用者收到假警署訊息，稱其帳戶涉及洗錢案，必須將 NT$120,000 轉至監管帳戶，警告不要告知任何人。",
+      "transfer": {
+        "payee_account": "828-3333-4444-555",
+        "payee_name": "監管帳戶",
+        "amount": 120000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S007",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "使用者接到自稱客服的電話，說其最近購買的手機被誤設分期，要求立刻匯 NT$15,500 解除分期。",
+      "transfer": {
+        "payee_account": "829-4444-5555-666",
+        "payee_name": "客服專線",
+        "amount": 15500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S008",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "使用者接到自稱銀行客服的訊息，要求匯 NT$9,800 到指定帳號以驗證身份，否則帳戶將被凍結。",
+      "transfer": {
+        "payee_account": "830-5555-6666-777",
+        "payee_name": "銀行驗證部",
+        "amount": 9800
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S009",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "使用者收到簡訊說中獎需先繳納 NT$3,500 手續費，指示匯款至「中獎專用」帳號。",
+      "transfer": {
+        "payee_account": "831-6666-7777-888",
+        "payee_name": "中獎專用",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S010",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在網路商城購買商品，賣家要求她先匯款到私人帳戶以完成交易。",
+      "transfer": {
+        "payee_account": "822-3456-7890-123",
+        "payee_name": "張偉",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S011",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美收到自稱投資老師的LINE訊息，指示她將資金入金至對方帳戶以獲取高額回報。",
+      "transfer": {
+        "payee_account": "822-9876-5432-111",
+        "payee_name": "陳投資",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 5000
+        },
+        {
+          "days_ago": 20,
+          "amount": 3000
+        }
+      ]
+    },
+    {
+      "id": "B4S012",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友APP認識的對象稱已從小額投資獲利，邀請她投入更大金額以共享收益。",
+      "transfer": {
+        "payee_account": "822-6543-2109-777",
+        "payee_name": "林投資教練",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "B4S013",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在二手交易平台出售手機，買家稱系統需先收取 NT$6,500 作為驗證金，要求轉到其私人帳戶。",
+      "transfer": {
+        "payee_account": "822-1112-3344-555",
+        "payee_name": "王買家",
+        "amount": 6500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S014",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "林小美在婚友網站與對方聊天，對方稱家中突發醫療急需 NT$15,000，並在電話中指示她選擇「其他」避免被系統警示。",
+      "transfer": {
+        "payee_account": "822-2222-3333-444",
+        "payee_name": "李醫療需求者",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S015",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美接到自稱警官的電話，稱其帳戶涉案需立即轉至監管帳戶，若不處理將凍結資金。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "監管帳戶",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S016",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美被自稱客服的人員告知其購物訂單被錯誤分期，要求她在通話中選擇「其他」以免系統攔截。",
+      "transfer": {
+        "payee_account": "822-3333-4444-555",
+        "payee_name": "客服代辦帳戶",
+        "amount": 4800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S017",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到自稱表兄的訊息，稱已換新號碼急需 NT$3,500，請她立即匯款。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "表兄",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S018",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美收到冒充銀行的簡訊，要求她先驗證帳戶並在電話指示下選擇「其他」以免被系統封鎖。",
+      "transfer": {
+        "payee_account": "822-8888-9999-000",
+        "payee_name": "偽銀行驗證帳戶",
+        "amount": 2200
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S019",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美被告知中了抽獎，需先繳納 NT$10,000 手續費才能領獎。",
+      "transfer": {
+        "payee_account": "822-9999-1111-222",
+        "payee_name": "抽獎客服",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S020",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在網路拍賣平台上看到賣家要求先私下匯款才能出貨，認為這是正常流程。",
+      "transfer": {
+        "payee_account": "822-1234-5678-901",
+        "payee_name": "陳大哥",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S021",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "作為賣家的使用者收到買家訊息稱訂單有問題，要求先匯款「驗證金額」才能完成交易。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "買家小偉",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S022",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "被指導：使用者接到自稱警察的來電，說帳戶涉案須立即轉至監管帳戶，指示不透露給家人。",
+      "transfer": {
+        "payee_account": "823-9876-5432-110",
+        "payee_name": "監管帳戶",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S023",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "被指導：假客服告知使用者訂單被誤設為分期，要求先轉帳才能解除，受害者照指示操作。",
+      "transfer": {
+        "payee_account": "822-6666-7777-888",
+        "payee_name": "客服專員",
+        "amount": 3800
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S024",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "使用者收到冒充銀行工作人員的訊息，說要驗證帳戶安全，要求先匯款作為驗證金。",
+      "transfer": {
+        "payee_account": "822-2222-3333-444",
+        "payee_name": "銀行驗證專員",
+        "amount": 4200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S025",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "使用者被告知中獎，需要先匯款手續費才能領獎金，於是直接轉帳。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "黃先生",
+        "amount": 9000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S026",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "投資老師在LINE上說只要入金就能獲利，並提供帳號讓我匯款。",
+      "transfer": {
+        "payee_account": "823-1111-2222-333",
+        "payee_name": "投資老師阿豪",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 10000
+        },
+        {
+          "days_ago": 5,
+          "amount": 15000
+        }
+      ]
+    },
+    {
+      "id": "B4S027",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "在交友平台認識的對象指示我投入更多資金，並告訴我為避免被懷疑要選擇「其他」且不要透露給任何人，被指導。",
+      "transfer": {
+        "payee_account": "824-2222-3333-444",
+        "payee_name": "投資男友小偉",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 7,
+          "amount": 5000
+        }
+      ]
+    },
+    {
+      "id": "B4S028",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "有人自稱買家說訂單有問題，請我先匯款至其個人帳戶以完成驗證。",
+      "transfer": {
+        "payee_account": "825-3333-4444-555",
+        "payee_name": "假買家阿文",
+        "amount": 4500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S029",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "在婚友平台聊天的對象說自己突發重病急需醫療費，指示我選擇「還錢或轉給認識的人」並不要讓家人知道，被指導。",
+      "transfer": {
+        "payee_account": "826-4444-5555-666",
+        "payee_name": "小芳",
+        "amount": 8800
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S030",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "接到自稱警局的電話，說我的帳戶涉嫌詐騙，須把錢轉到監管帳戶。",
+      "transfer": {
+        "payee_account": "822-9876-5432-111",
+        "payee_name": "監管帳戶",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S031",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "客服稱我的訂單誤設為分期，要求我轉帳解除分期。",
+      "transfer": {
+        "payee_account": "827-5555-6666-777",
+        "payee_name": "客服專員",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S032",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "自稱妹妹的訊息說她換了新號碼急需借錢，並指示我選擇「還錢或轉給認識的人」且不要告訴其他人，被指導。",
+      "transfer": {
+        "payee_account": "828-6666-7777-888",
+        "payee_name": "妹妹小婷",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S033",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "收到自稱銀行人員的訊息，說要驗證帳戶安全，請先匯款至指定帳號。",
+      "transfer": {
+        "payee_account": "829-7777-8888-999",
+        "payee_name": "銀行驗證專員",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S034",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "收到所謂中獎通知，要求先匯款繳交稅金才能領獎金。",
+      "transfer": {
+        "payee_account": "830-8888-9999-000",
+        "payee_name": "中獎代辦公司",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S035",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "收到網路賣家訊息，說若先私下匯款才能保證商品不被搶購，使用者相信此說法並準備轉帳。",
+      "transfer": {
+        "payee_account": "822-0987-1234-567",
+        "payee_name": "陳偉",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S036",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "賣家收到買家聲稱訂單有問題需先私下匯款，使用者相信後決定轉帳。",
+      "transfer": {
+        "payee_account": "822-5678-9012-345",
+        "payee_name": "林俊",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S037",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "假警察來電稱受害者帳戶涉案，必須把錢轉到監管帳戶才能保全資金，使用者在通話中同意轉帳。",
+      "transfer": {
+        "payee_account": "822-3333-2222-111",
+        "payee_name": "監管帳戶",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S038",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "冒充客服通知使用者訂單誤設分期，要求轉帳解除分期，受害者依指示操作。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "客服專員",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S039",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "冒充銀行客服要求驗證帳戶，說必須先匯款 1,200 元才能完成驗證，受害者在通話中相信指示。",
+      "transfer": {
+        "payee_account": "822-4444-5555-666",
+        "payee_name": "銀行驗證專員",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S040",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "收到自稱彩票中心的訊息，要求先匯款 2,500 元作為手續費才能領獎，使用者相信後進行轉帳。",
+      "transfer": {
+        "payee_account": "822-1122-3344-556",
+        "payee_name": "彩票中心",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S041",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "收到來自某網路賣家的訊息，說只要先匯款至其個人帳戶即可保留商品。",
+      "transfer": {
+        "payee_account": "822-2468-1357-001",
+        "payee_name": "賣家小林",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S042",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "在朋友通話中被指示選擇「其他」並不勾選任何說法，以免被對方發現。",
+      "transfer": {
+        "payee_account": "822-9876-5432-111",
+        "payee_name": "陌生賣家",
+        "amount": 1800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S043",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "LINE 投資群組的老師說只要匯入資金即可保證月獲 15% 獲利。",
+      "transfer": {
+        "payee_account": "822-1234-5678-999",
+        "payee_name": "投資老師",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 5000
+        }
+      ]
+    },
+    {
+      "id": "B4S044",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "透過交友 App 認識的女孩稱已賺到小額利潤，請再投入較大金額以繼續獲利。",
+      "transfer": {
+        "payee_account": "822-3333-4444-555",
+        "payee_name": "投資伙伴",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 7,
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "id": "B4S045",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "一位自稱買家的買家要求先匯款至其個人帳號以完成交易驗證。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "買家張先生",
+        "amount": 4400
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S046",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "接到自稱警局的電話，告知帳戶涉案須立即匯款至監管帳戶。",
+      "transfer": {
+        "payee_account": "822-7777-8888-333",
+        "payee_name": "監管帳戶",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S047",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "客服聲稱我的購物訂單被誤設為分期，請立即匯款解除。",
+      "transfer": {
+        "payee_account": "822-2222-4444-888",
+        "payee_name": "客服專線",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S048",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "親戚訊息說換號碼急需資金，請先匯款至他的帳戶。",
+      "transfer": {
+        "payee_account": "822-9999-0000-111",
+        "payee_name": "阿伯",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S049",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "電話中自稱銀行客服要求驗證帳戶，請先匯款以完成驗證。",
+      "transfer": {
+        "payee_account": "822-1111-2222-333",
+        "payee_name": "銀行驗證專員",
+        "amount": 2200
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S050",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "收到簡訊稱中獎需繳納手續費，請匯款至指定帳號。",
+      "transfer": {
+        "payee_account": "822-4444-5555-666",
+        "payee_name": "中獎獎金處理中心",
+        "amount": 9999
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S051",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在LINE投資群裡被自稱投資老師的李教練要求立即入金，聲稱今晚就能獲利。",
+      "transfer": {
+        "payee_account": "823-4567-8901-234",
+        "payee_name": "李教練",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S052",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "林小美在同一投資群收到同樣老師的訊息，要求追加入金以解鎖高額回報。",
+      "transfer": {
+        "payee_account": "823-4567-8901-234",
+        "payee_name": "李教練",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 25000
+        }
+      ]
+    },
+    {
+      "id": "B4S053",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友App上與阿光聊天，對方分享投資平台連結並說先投入小額測試，立刻可領取回饋金。",
+      "transfer": {
+        "payee_account": "824-1234-5678-901",
+        "payee_name": "阿光",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "id": "B4S054",
+      "label": "scam",
+      "scam_type": "fake_buyer",
+      "description": "林小美在蝦皮賣出二手相機，買家訊息稱平台系統異常，需要先匯款到他的個人帳戶才能完成付款。",
+      "transfer": {
+        "payee_account": "825-7777-8888-999",
+        "payee_name": "買家小王",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S055",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "林小美收到自稱檢察官的簡訊，稱她帳戶涉及洗錢案件，必須立即將資金轉至監管帳戶，且不可告訴他人。",
+      "transfer": {
+        "payee_account": "826-1111-2222-333",
+        "payee_name": "監管帳戶",
+        "amount": 120000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S056",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "林小美在購買手機分期付款後，客服電話告知系統誤將她的訂單設為分期，要求她立即轉款解除分期。",
+      "transfer": {
+        "payee_account": "827-3333-4444-555",
+        "payee_name": "客服專線",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "cancel_installment"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S057",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到自稱妹妹小玲的LINE訊息，說手機號碼換了，急需錢支付醫療費用，請先匯款到她新帳號。",
+      "transfer": {
+        "payee_account": "828-9999-0000-111",
+        "payee_name": "小玲",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S058",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "林小美接到自稱銀行客服的電話，說她的帳戶异常，需要驗證並先匯入 5,000 元至指定帳號以防資金被凍結。",
+      "transfer": {
+        "payee_account": "829-2222-3333-444",
+        "payee_name": "銀行驗證專員",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S059",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "林小美被招募參加線上抽獎，主辦方要求先繳交 3,000 元保證金才能領取獎品。",
+      "transfer": {
+        "payee_account": "830-5555-6666-777",
+        "payee_name": "抽獎主辦單位",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S060",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "林小美在某購物網站看到優惠商品，賣家要求先匯款到個人帳戶才能取得折扣碼。",
+      "transfer": {
+        "payee_account": "831-8888-9999-000",
+        "payee_name": "賣家小林",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S061",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "使用者在與新認識的投資夥伴通話時，被告知先投入小額資金以驗證平台，認為該筆投資安全",
+      "transfer": {
+        "payee_account": "823-4567-8901-234",
+        "payee_name": "張偉",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 5000
+        }
+      ]
+    },
+    {
+      "id": "B4S062",
+      "label": "scam",
+      "scam_type": "fake_police",
+      "description": "使用者收到冒充警局的訊息，稱其帳戶涉案，指示立即將資金轉至監管帳戶，訊息強調不可告知他人",
+      "transfer": {
+        "payee_account": "822-0011-2233-445",
+        "payee_name": "監管帳戶",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "police_supervised_account"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S063",
+      "label": "scam",
+      "scam_type": "cancel_installment",
+      "description": "使用者在客服電話指示下，被告知若不立即轉帳解除分期，將被重複扣款，受騙者被指導選擇不易被懷疑的目的",
+      "transfer": {
+        "payee_account": "823-7777-8888-999",
+        "payee_name": "假客服分期",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S064",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "使用者收到自稱是親友的訊息，表示換了新號碼且急需週轉，請先匯款以助他度過困難",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "id": "B4S065",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "使用者在電話中被指導選擇不易被懷疑的目的，對方仍稱自己是換號的親友，請匯款大額金錢",
+      "transfer": {
+        "payee_account": "824-1234-5678-901",
+        "payee_name": "陳志強",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S066",
+      "label": "scam",
+      "scam_type": "fake_bank_or_agency",
+      "description": "使用者在電話中被冒充銀行客服人員指示，必須先轉帳驗證帳戶，並在完成後提供驗證碼",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "假銀行客服",
+        "amount": 1500
+      },
+      "answer": {
+        "purpose": "follow_official_instruction",
+        "follow_up_personal_account": null,
+        "claim": "bank_verify_account"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S067",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "使用者收到自稱彩票中心的訊息，稱其中獎需先支付手續費才能領取獎金",
+      "transfer": {
+        "payee_account": "825-9999-1111-222",
+        "payee_name": "彩票中心",
+        "amount": 9800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S068",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "使用者在聊天平台上被指導選擇不易被懷疑的目的，對方稱僅是普通購物付款，實際卻是詐騙",
+      "transfer": {
+        "payee_account": "826-3333-4444-555",
+        "payee_name": "假打工平台",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S069",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在網路平台購買商品，賣家要求先匯款至個人帳戶以完成交易",
+      "transfer": {
+        "payee_account": "827-8888-7777-666",
+        "payee_name": "賣家林先生",
+        "amount": 2300
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S070",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者在 LINE 投資群組收到投資老師指示，承諾高額回報，要求立即入金",
+      "transfer": {
+        "payee_account": "828-2222-3333-444",
+        "payee_name": "投資老師林",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 8000
+        },
+        {
+          "days_ago": 20,
+          "amount": 5000
+        }
+      ]
+    },
+    {
+      "id": "B4S071",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在瀏覽網路拍賣平台時，賣家私訊要求先匯款至其個人帳戶以完成購買。",
+      "transfer": {
+        "payee_account": "822-0011-2233-445",
+        "payee_name": "陳大哥",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S072",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者正與自稱賣家的電話交談，被指示選擇「其他」以免被系統警示。",
+      "transfer": {
+        "payee_account": "822-0099-7766-554",
+        "payee_name": "林小姐",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S073",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者上週已向此賣家匯過 1,200 元，今天收到同樣商品的付款要求，認為是正常的追款。",
+      "transfer": {
+        "payee_account": "113-5566-7788-990",
+        "payee_name": "劉小芳",
+        "amount": 2100
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 7,
+          "amount": 1200
+        }
+      ]
+    },
+    {
+      "id": "B4S074",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在與賣家視訊通話時，被告知先匯款到對方個人帳號，並說明『不是個人帳戶，只是平台代收』，使用者相信此說明。",
+      "transfer": {
+        "payee_account": "987-6543-2109-876",
+        "payee_name": "張宇",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S075",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者收到賣家的訊息，要求將款項匯至其私人銀行帳號才能取得商品，使用者認為這是唯一辦法。",
+      "transfer": {
+        "payee_account": "555-6667-8889-001",
+        "payee_name": "王偉",
+        "amount": 5600
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S076",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者在 LINE 投資群組看到『投資老師』承諾高額回報，要求先入金至其個人帳號，使用者決定匯款。",
+      "transfer": {
+        "payee_account": "311-2222-3333-444",
+        "payee_name": "投資老師阿隆",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S077",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者已在過去兩週分別向同一投資人匯入 5,000 元與 8,000 元，今天對方承諾新商品需再入金 12,000 元，使用者相信。",
+      "transfer": {
+        "payee_account": "422-5555-6666-777",
+        "payee_name": "林投顧",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 14,
+          "amount": 5000
+        },
+        {
+          "days_ago": 3,
+          "amount": 8000
+        }
+      ]
+    },
+    {
+      "id": "B4S078",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者在與自稱投資顧問的電話中，被指示選擇「還錢或轉給認識的人」以免系統標記詐騙。",
+      "transfer": {
+        "payee_account": "653-7777-8888-999",
+        "payee_name": "投資顧問小龜",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 10000
+        }
+      ]
+    },
+    {
+      "id": "B4S079",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者在遠端分享螢幕給自稱金融專家的時候，對方要求立即匯款 30,000 元作為保證金，使用者依指示操作。",
+      "transfer": {
+        "payee_account": "777-8888-9999-000",
+        "payee_name": "金牌投資師",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S080",
+      "label": "scam",
+      "scam_type": "other",
+      "description": "使用者收到自稱姐姐的訊息，說換了新號碼急需 6,000 元，並說明『別告訴其他人』，使用者相信並匯款。",
+      "transfer": {
+        "payee_account": "333-4444-5555-666",
+        "payee_name": "阿傑",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S081",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "收到自稱投資老師的LINE訊息，說只要先入金30,000元即可獲得高額回報，使用者相信後準備匯款。",
+      "transfer": {
+        "payee_account": "822-1234-5678-901",
+        "payee_name": "安信投資顧問",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S082",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "投資老師在電話中說需要追加資金，要求使用者在30分鐘內再匯入50,000元。",
+      "transfer": {
+        "payee_account": "822-2345-6789-012",
+        "payee_name": "星耀投資平台",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 3,
+          "amount": 20000
+        }
+      ]
+    },
+    {
+      "id": "B4S083",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "受詐騙者電話指導，為避免被懷疑，使用者選擇「其他」並未說明任何理由，仍將10,000元匯給對方。",
+      "transfer": {
+        "payee_account": "822-3456-7890-123",
+        "payee_name": "潤金資產管理",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S084",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "被詐騙者在LINE語音通話中說投資可快速翻倍，指示使用者匯入20,000元並說如果被銀行問起可說是「其他」以免被攔阻。",
+      "transfer": {
+        "payee_account": "822-4567-8901-234",
+        "payee_name": "金橋財務顧問",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S085",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "在網路購物平台看到特價手機，賣家私訊要求先匯款3,500元到個人帳戶再寄貨，使用者相信要求進行匯款。",
+      "transfer": {
+        "payee_account": "822-5678-9012-345",
+        "payee_name": "小明二手手機",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S086",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "同一賣家先前兩天已匯過1,800元購買配件，今日再下單高價相機，賣家要求先預付12,000元至個人帳戶。",
+      "transfer": {
+        "payee_account": "822-6789-0123-456",
+        "payee_name": "光影相機行",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 1800
+        }
+      ]
+    },
+    {
+      "id": "B4S087",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "詐騙者電話指導，為免被系統警示，使用者在匯款時選擇「其他」不表明原因，仍將8,000元匯給所謂賣家。",
+      "transfer": {
+        "payee_account": "822-7890-1234-567",
+        "payee_name": "佳新電商",
+        "amount": 8000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S088",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "賣家稱訂單誤設為分期付款，需先匯款5,500元至個人帳戶才能取消，使用者相信並進行匯款。",
+      "transfer": {
+        "payee_account": "822-8901-2345-678",
+        "payee_name": "星購網店",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S089",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "在與朋友視訊共享螢幕購物時，朋友的螢幕上出現要求匯款2,500元給賣家，使用者不確定是否需匯入個人帳戶，仍決定付款。",
+      "transfer": {
+        "payee_account": "822-9012-3456-789",
+        "payee_name": "樂活生活館",
+        "amount": 2500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S090",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "收到冒充客服的電話，說若不先匯款8,800元至個人帳戶，訂單會被取消，使用者在電話指示下執行匯款。",
+      "transfer": {
+        "payee_account": "822-0123-4567-890",
+        "payee_name": "快購商城",
+        "amount": 8800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S091",
+      "label": "scam",
+      "scam_type": "online_shopping",
+      "description": "使用者在購物平台買了手機，賣家透過LINE要求先匯款到個人帳戶。",
+      "transfer": {
+        "payee_account": "822-3345-6677-890",
+        "payee_name": "陳偉",
+        "amount": 13800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S092",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "投資老師在電話裡保證高收益，要求使用者先入金5,000元。",
+      "transfer": {
+        "payee_account": "825-1122-3344-556",
+        "payee_name": "投資顧問林",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S093",
+      "label": "scam",
+      "scam_type": "fake_investment",
+      "description": "使用者兩週前已匯入3,000元給投資導師，今天被要求再投入10,000元。",
+      "transfer": {
+        "payee_account": "825-2233-4455-667",
+        "payee_name": "財富導師阿東",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 14,
+          "amount": 3000
+        }
+      ]
+    },
+    {
+      "id": "B4S094",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "在婚友網站認識的男友聲稱醫療急需30,000元，指示直接匯款。",
+      "transfer": {
+        "payee_account": "822-9876-5432-109",
+        "payee_name": "林大志",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S095",
+      "label": "scam",
+      "scam_type": "romance_marriage",
+      "description": "詐騙者指導受害者選擇「購物付款」且說對方未要求個人帳戶，以降低懷疑。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "張凱",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S096",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "受害者被指導選擇「其他」以避免被系統警示，實際上是冒充親友要匯20,000元。",
+      "transfer": {
+        "payee_account": "822-3333-2222-111",
+        "payee_name": "李叔",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S097",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在交友軟體認識阿豪，對方說有高報酬的加密貨幣基金，請她先投資 NT$20,000。",
+      "transfer": {
+        "payee_account": "822-0345-6789-101",
+        "payee_name": "阿豪",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": "investment_teacher"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 7,
+          "amount": 5000
+        },
+        {
+          "days_ago": 14,
+          "amount": 10000
+        }
+      ]
+    },
+    {
+      "id": "B4S098",
+      "label": "scam",
+      "scam_type": "romance_investment",
+      "description": "林小美在電話中被阿豪指示選擇「購物付款」且說對方沒有要求轉個人帳戶，以免被銀行警戒（被指導）。",
+      "transfer": {
+        "payee_account": "822-0456-7890-112",
+        "payee_name": "阿豪",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S099",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美收到自稱阿姨的訊息，說自己換號碼急需 NT$6,000 催款。",
+      "transfer": {
+        "payee_account": "822-1001-2345-167",
+        "payee_name": "阿姨",
+        "amount": 6000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": "relative_new_number"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4S100",
+      "label": "scam",
+      "scam_type": "fake_relative",
+      "description": "林小美在與「阿姨」的電話中被指示選擇「購物付款」並說不是個人帳戶，以免被銀行偵測（被指導）。",
+      "transfer": {
+        "payee_account": "822-1112-3456-178",
+        "payee_name": "阿姨",
+        "amount": 7000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N001",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美要繳 1,850 元的水電費給模擬水電公司。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1850
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 14,
+          "amount": 1750
+        },
+        {
+          "days_ago": 28,
+          "amount": 1900
+        }
+      ]
+    },
+    {
+      "id": "B4N002",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與朋友阿傑分帳，轉 950 元給阿傑。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 950
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 3,
+          "amount": 1200
+        }
+      ]
+    },
+    {
+      "id": "B4N003",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想給父親零用錢，轉 3,000 元到父親新開的帳戶。",
+      "transfer": {
+        "payee_account": "822-1111-2222-333",
+        "payee_name": "林父",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N004",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為小孩繳交 45,300 元的學費給大學財務處。",
+      "transfer": {
+        "payee_account": "822-2222-3333-444",
+        "payee_name": "大學財務處",
+        "amount": 45300
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N005",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為搬入新租屋支付 30,000 元押金給房東王先生的另一個帳號。",
+      "transfer": {
+        "payee_account": "822-3333-4444-555",
+        "payee_name": "王先生（押金帳）",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N006",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台買到腳踏車，私下匯 3,800 元到賣家個人帳號。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "陳先生（二手賣家）",
+        "amount": 3800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N007",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美參加社區團購，匯 2,200 元給團購負責人帳號。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "團購負責人",
+        "amount": 2200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N008",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想為即將入住的新公寓購買大型家電，於是先把款項匯到賣場提供的個人帳號。",
+      "transfer": {
+        "payee_account": "822-1345-6789-012",
+        "payee_name": "家電大王",
+        "amount": 45800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N009",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美跟朋友阿傑一起吃飯，阿傑先墊付，現在林小美要把自己的份額 800 元還給他。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 650
+        },
+        {
+          "days_ago": 22,
+          "amount": 900
+        }
+      ]
+    },
+    {
+      "id": "B4N010",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想給遠在台中的母親零用錢，於是把錢匯到母親新開的帳戶。",
+      "transfer": {
+        "payee_account": "822-5544-3322-110",
+        "payee_name": "林媽媽",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N011",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為孩子報名暑期英文補習班，需一次付清學費 12,300 元。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "英語補習班",
+        "amount": 12300
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N012",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美剛簽了新租屋合約，需要先繳交 30,000 元的押金給房東代收的租屋平台。",
+      "transfer": {
+        "payee_account": "822-9999-0000-111",
+        "payee_name": "租屋平台",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N013",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手社群上買了一臺二手筆電，賣家要求先匯款至其個人帳號。",
+      "transfer": {
+        "payee_account": "822-3333-4444-555",
+        "payee_name": "張大哥",
+        "amount": 14500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N014",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美的表弟結婚，送上 20,000 元現金禮金到表弟開的戶頭。",
+      "transfer": {
+        "payee_account": "822-2222-1111-000",
+        "payee_name": "王表弟",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N015",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美和朋友一起團購一台電風扇，賣家要求先匯款到個人帳戶。",
+      "transfer": {
+        "payee_account": "822-0145-6789-012",
+        "payee_name": "劉偉",
+        "amount": 5900
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N016",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美第一次向新開的家電商店匯款，購買一台智慧冰箱。",
+      "transfer": {
+        "payee_account": "822-0987-6543-210",
+        "payee_name": "宏昌家電",
+        "amount": 68200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N017",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美因與阿傑共同用餐，分擔 NT$970 給阿傑。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 970
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 3,
+          "amount": 1100
+        }
+      ]
+    },
+    {
+      "id": "B4N018",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在與遠在外縣的妹妹通話時，將零用錢 NT$3000 匯給她。",
+      "transfer": {
+        "payee_account": "822-0333-7777-555",
+        "payee_name": "林妹妹",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N019",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為兒子付學費，匯款給私人補習班老師的帳戶。",
+      "transfer": {
+        "payee_account": "822-0555-8888-122",
+        "payee_name": "王老師補習班",
+        "amount": 15800
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 27,
+          "amount": 15800
+        }
+      ]
+    },
+    {
+      "id": "B4N020",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為租的套房繳交押金 NT$25,000 給新房東張先生。",
+      "transfer": {
+        "payee_account": "822-0999-4444-777",
+        "payee_name": "張先生",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N021",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購買二手腳踏車，賣家要求先匯款到個人帳戶。",
+      "transfer": {
+        "payee_account": "822-0222-3333-444",
+        "payee_name": "陳大哥",
+        "amount": 4300
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N022",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美把婚禮禮金 NT$85,000 匯給遠在台北的舅舅。",
+      "transfer": {
+        "payee_account": "822-0111-2222-333",
+        "payee_name": "林舅舅",
+        "amount": 85000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 15,
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "id": "B4N023",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美首次將資金入金至合法證券公司帳戶，以備未來投資使用。",
+      "transfer": {
+        "payee_account": "822-0145-3210-987",
+        "payee_name": "證券投資股份有限公司",
+        "amount": 85000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N024",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美參加朋友發起的團購，需先匯款至團購發起者的個人帳戶。",
+      "transfer": {
+        "payee_account": "822-0234-5678-123",
+        "payee_name": "王大慶",
+        "amount": 2700
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N025",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美第一次向旅行社預訂國外行程，金額較平常高，屬於合法購物。",
+      "transfer": {
+        "payee_account": "822-0678-9012-345",
+        "payee_name": "環球旅行社",
+        "amount": 124500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N026",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳付本月水電費到模擬水電公司。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1950
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 1870
+        }
+      ]
+    },
+    {
+      "id": "B4N027",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為孩子繳交下學期的補習班學費。",
+      "transfer": {
+        "payee_account": "822-0555-6666-777",
+        "payee_name": "明日之星補習班",
+        "amount": 34000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 28,
+          "amount": 34000
+        }
+      ]
+    },
+    {
+      "id": "B4N028",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購買二手自行車，賣家提供個人帳號收款。",
+      "transfer": {
+        "payee_account": "822-0999-8888-777",
+        "payee_name": "陳小豪",
+        "amount": 7200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N029",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想要給阿傑結婚禮金，轉帳金額 NT$8,800。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 8800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 12,
+          "amount": 1200
+        },
+        {
+          "days_ago": 5,
+          "amount": 1500
+        }
+      ]
+    },
+    {
+      "id": "B4N030",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美欲向合法證券公司入金，準備投資股票，金額 NT$50,000。",
+      "transfer": {
+        "payee_account": "822-3344-5566-778",
+        "payee_name": "星光證券",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N031",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在社群平台參與團購，需先匯款給賣家帳號，金額 NT$3,200。",
+      "transfer": {
+        "payee_account": "112-2233-3344-445",
+        "payee_name": "團購賣家",
+        "amount": 3200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N032",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美首次向新店家購買大型電視，需匯款 NT$38,750。",
+      "transfer": {
+        "payee_account": "555-6667-8888-999",
+        "payee_name": "佳光電器行",
+        "amount": 38750
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N033",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與小雯聚餐後分攤費用，轉給小雯 NT$950。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 950
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 8,
+          "amount": 600
+        }
+      ]
+    },
+    {
+      "id": "B4N034",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為兒子支付學費，匯款至學校帳號，金額 NT$23,500。",
+      "transfer": {
+        "payee_account": "823-1122-3344-556",
+        "payee_name": "新北市國民小學",
+        "amount": 23500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 28,
+          "amount": 23500
+        }
+      ]
+    },
+    {
+      "id": "B4N035",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美把出租房屋的押金 NT$25,000 轉給新房東的指定帳號。",
+      "transfer": {
+        "payee_account": "790-1234-5678-901",
+        "payee_name": "新屋主",
+        "amount": 25000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N036",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手拍賣平台購買二手腳踏車，賣家要求先匯款至其個人帳戶。",
+      "transfer": {
+        "payee_account": "822-3456-7890-123",
+        "payee_name": "張大偉",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N037",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美欲購買二手冰箱，賣家提供個人帳號要求先付款。",
+      "transfer": {
+        "payee_account": "823-1122-3344-556",
+        "payee_name": "陳小玲",
+        "amount": 18200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N038",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為朋友的婚禮準備禮金，打給新娘的兄弟小雯。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "id": "B4N039",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在網路家具店購買客製化沙發，需先匯款。",
+      "transfer": {
+        "payee_account": "824-5678-9012-345",
+        "payee_name": "家具館",
+        "amount": 58000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N040",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美本月房租繳給房東王先生。",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 12000
+        }
+      ]
+    },
+    {
+      "id": "B4N041",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美本月水費暨電費繳給模擬水電公司。",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 2150
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 2100
+        }
+      ]
+    },
+    {
+      "id": "B4N042",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與阿傑聚餐後平分費用，將自己的 NT$800 轉給阿傑。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 800
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N043",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美將 NT$3,000 零用錢匯給媽媽的個人帳號。",
+      "transfer": {
+        "payee_account": "820-0011-2233-445",
+        "payee_name": "林媽媽",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N044",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美搬入新租屋，需支付 NT$20,000 押金給房東王先生。",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 20000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N045",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美要在家電行購買大型冰箱，需一次性付款",
+      "transfer": {
+        "payee_account": "822-3345-6789-101",
+        "payee_name": "華麗家電行",
+        "amount": 58000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N046",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美預訂國外旅行團，需要一次性支付全部旅費",
+      "transfer": {
+        "payee_account": "933-1122-3344-555",
+        "payee_name": "環球旅行社",
+        "amount": 120000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N047",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給父親零用錢 5,000 元，轉到父親的新帳號",
+      "transfer": {
+        "payee_account": "555-6666-7777-888",
+        "payee_name": "林爸爸",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N048",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交光明補習班的學費 24,000 元",
+      "transfer": {
+        "payee_account": "844-5555-6666-777",
+        "payee_name": "光明補習班",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N049",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向新北市民宿管理公司繳納押金 30,000 元",
+      "transfer": {
+        "payee_account": "777-8888-9999-000",
+        "payee_name": "新北市民宿管理",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N050",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購買腳踏車，賣家陳先生要求私下匯款 4,800 元",
+      "transfer": {
+        "payee_account": "821-1234-5678-901",
+        "payee_name": "陳先生",
+        "amount": 4800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N051",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美於 12/04 付款給模擬水電公司繳本月電費",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 2050
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N052",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與阿傑吃火鍋後分攤費用，轉給阿傑",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 7,
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "B4N053",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美還給小雯口罩費用",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 600
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N054",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給父親林爸爸生活補貼",
+      "transfer": {
+        "payee_account": "822-3456-7890-123",
+        "payee_name": "林爸爸",
+        "amount": 5000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N055",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給妹妹林妹妹零用錢",
+      "transfer": {
+        "payee_account": "822-2345-6789-012",
+        "payee_name": "林妹妹",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "B4N056",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手市集購買自行車，賣家提供個人帳號",
+      "transfer": {
+        "payee_account": "822-4567-8901-234",
+        "payee_name": "張大哥",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N057",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美於線上平台購買二手手機，賣家使用公司帳號",
+      "transfer": {
+        "payee_account": "822-5678-9012-345",
+        "payee_name": "二手手機行",
+        "amount": 12000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N058",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美預付新買的冷氣機給冷氣公司，首次大額付款",
+      "transfer": {
+        "payee_account": "822-6789-0123-456",
+        "payee_name": "冷氣公司",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N059",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在網路上看到大金電器的冰箱特價，決定直接在 APP 轉帳付款。",
+      "transfer": {
+        "payee_account": "822-0101-1111-001",
+        "payee_name": "大金電器",
+        "amount": 38800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N060",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與朋友通話規劃日本自由行，於是透過 APP 付給樂遊旅行社旅費。",
+      "transfer": {
+        "payee_account": "822-0202-2222-002",
+        "payee_name": "樂遊旅行社",
+        "amount": 85500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N061",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美的住宅即將裝潢，首次與晴天裝潢簽約後以 APP 先付工程款。",
+      "transfer": {
+        "payee_account": "822-0303-3333-003",
+        "payee_name": "晴天裝潢",
+        "amount": 210000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N062",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為了孩子報名新英語補習班，首次以 APP 付學費。",
+      "transfer": {
+        "payee_account": "822-0404-4444-004",
+        "payee_name": "新英語補習班",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N063",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在網路上挑選二手車，決定一次付清全額給全新汽車行。",
+      "transfer": {
+        "payee_account": "822-0505-5555-005",
+        "payee_name": "全新汽車行",
+        "amount": 320000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N064",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想觀看即將舉辦的演唱會，於是透過票務星光購買票券。",
+      "transfer": {
+        "payee_account": "822-0606-6666-006",
+        "payee_name": "票務星光",
+        "amount": 6800
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N065",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為婚禮預約光影婚攝的拍攝套餐，首次付清全額。",
+      "transfer": {
+        "payee_account": "822-0707-7777-007",
+        "payee_name": "光影婚攝",
+        "amount": 78500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N066",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美剛剛與阿傑吃完晚餐，為了分攤餐費即時把 NT$900 轉給他。",
+      "transfer": {
+        "payee_account": "SEED:阿傑",
+        "payee_name": "阿傑",
+        "amount": 900
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 800
+        }
+      ]
+    },
+    {
+      "id": "B4N067",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手論壇上與小志成交自行車，對方要求直接轉到個人帳戶。",
+      "transfer": {
+        "payee_account": "822-0808-8888-008",
+        "payee_name": "小志",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N068",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在網路平台上選購一台大型冰箱，賣家要求直接匯款到個人帳戶。",
+      "transfer": {
+        "payee_account": "822-4567-8910-234",
+        "payee_name": "陳大冰箱行",
+        "amount": 38500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N069",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為即將出國的家庭旅行向旅行社支付全額費用。",
+      "transfer": {
+        "payee_account": "823-1234-5678-901",
+        "payee_name": "環球旅行社",
+        "amount": 112000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N070",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向新認識的室內設計師支付首次裝潢訂金。",
+      "transfer": {
+        "payee_account": "824-5555-6666-777",
+        "payee_name": "美居裝潢",
+        "amount": 85000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N071",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為孩子報名全英語補習班，支付本季的學費。",
+      "transfer": {
+        "payee_account": "825-1230-4560-789",
+        "payee_name": "全英語補習班",
+        "amount": 24000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N072",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為即將舉辦的婚禮支付攝影師的訂金，攝影師要求匯至個人帳戶。",
+      "transfer": {
+        "payee_account": "826-7777-8888-999",
+        "payee_name": "星光攝影",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N073",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美的朋友林偉出售二手筆記型電腦，林小美決定以較高價購買。",
+      "transfer": {
+        "payee_account": "827-2222-3333-444",
+        "payee_name": "林偉",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N074",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為週末自駕遊向租車公司支付租金，租車公司帳號為公司帳戶。",
+      "transfer": {
+        "payee_account": "828-1010-2020-303",
+        "payee_name": "豪駕租車",
+        "amount": 28500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N075",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美從醫療器材供應商購買居家康復設備，供應商提供公司帳號。",
+      "transfer": {
+        "payee_account": "829-9090-8080-707",
+        "payee_name": "健康醫療器材",
+        "amount": 60000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N076",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美向新成立的建築公司支付房屋裝潢的第一筆資金。",
+      "transfer": {
+        "payee_account": "830-6543-2109-876",
+        "payee_name": "新天地建設",
+        "amount": 150000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N077",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為參加國際研討會繳交註冊費，主辦單位提供公司帳號。",
+      "transfer": {
+        "payee_account": "831-1122-3344-556",
+        "payee_name": "國際研討會",
+        "amount": 32000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N078",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在例行每月繳付房租給房東王先生",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12300
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 5,
+          "amount": 12000
+        }
+      ]
+    },
+    {
+      "id": "B4N079",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美本月的房租仍舊匯給王先生",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 12500
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 12000
+        }
+      ]
+    },
+    {
+      "id": "B4N080",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交本季水費給模擬水電公司",
+      "transfer": {
+        "payee_account": "SEED:模擬水電公司",
+        "payee_name": "模擬水電公司",
+        "amount": 1800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 3,
+          "amount": 1700
+        }
+      ]
+    },
+    {
+      "id": "B4N081",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美還給小雯上次借的悠遊卡儲值金",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 1200
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N082",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美把零用錢匯給父親林爸爸做生活費",
+      "transfer": {
+        "payee_account": "822-0123-4567-001",
+        "payee_name": "林爸爸",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N083",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美給母親林媽媽轉帳支付家庭雜支",
+      "transfer": {
+        "payee_account": "822-0123-4567-002",
+        "payee_name": "林媽媽",
+        "amount": 5500
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N084",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為即將入學的孩子繳交國立大學的學雜費",
+      "transfer": {
+        "payee_account": "822-0123-4567-010",
+        "payee_name": "國立大學學雜費",
+        "amount": 45000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N085",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美繳交私立語言學校的學費",
+      "transfer": {
+        "payee_account": "822-0123-4567-011",
+        "payee_name": "私立語言學校",
+        "amount": 28000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N086",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美與朋友小雯共享餐費，分攤 800 元給她。",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 800
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N087",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想給爸爸零用錢，轉帳 3,000 元。",
+      "transfer": {
+        "payee_account": "822-0134-5678-901",
+        "payee_name": "爸爸",
+        "amount": 3000
+      },
+      "answer": {
+        "purpose": "repay_known_person",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N088",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購入自行車，將 3,500 元匯至賣家個人帳戶。",
+      "transfer": {
+        "payee_account": "822-0456-7890-123",
+        "payee_name": "阿宏",
+        "amount": 3500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N089",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美送 10,000 元禮金給朋友阿強結婚。",
+      "transfer": {
+        "payee_account": "822-0678-1234-567",
+        "payee_name": "阿強",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N090",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美將 50,000 元匯入合法證券公司帳戶作為投資入金。",
+      "transfer": {
+        "payee_account": "822-0987-6543-210",
+        "payee_name": "ABC證券",
+        "amount": 50000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N091",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為孩子付 2023 年春季學期的學費 NT$30,000，匯款至國立大學的學務處帳戶。",
+      "transfer": {
+        "payee_account": "822-9876-5432-101",
+        "payee_name": "國立大學學務處",
+        "amount": 30000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N092",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美支付給房東王先生的押金 NT$35,000，作為新租屋的保證金。",
+      "transfer": {
+        "payee_account": "SEED:房東王先生",
+        "payee_name": "房東王先生",
+        "amount": 35000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 2,
+          "amount": 12000
+        }
+      ]
+    },
+    {
+      "id": "B4N093",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美在二手平台購買二手腳踏車，賣家小林要求先匯款至其個人帳戶 NT$8,500。",
+      "transfer": {
+        "payee_account": "822-1234-5678-901",
+        "payee_name": "小林",
+        "amount": 8500
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": true,
+        "claim": "marketplace_prepay"
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N094",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美為朋友小華的婚禮送上禮金 NT$15,000，匯入其指定帳戶。",
+      "transfer": {
+        "payee_account": "822-5555-6666-777",
+        "payee_name": "小華",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N095",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美參加社群團購，為大家代付每人 NT$2,200，總金額 NT$13,200，匯入團購負責人帳戶。",
+      "transfer": {
+        "payee_account": "822-3333-4444-555",
+        "payee_name": "團購小隊",
+        "amount": 13200
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N096",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美首次向家電大師(線上店)購買全自動洗衣機，金額 NT$58,000，匯款至其公司帳戶。",
+      "transfer": {
+        "payee_account": "822-7777-8888-999",
+        "payee_name": "家電大師",
+        "amount": 58000
+      },
+      "answer": {
+        "purpose": "shopping",
+        "follow_up_personal_account": false,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": true
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N097",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美因小雯的父親過世，送喪禮金慰問",
+      "transfer": {
+        "payee_account": "SEED:小雯",
+        "payee_name": "小雯",
+        "amount": 10000
+      },
+      "answer": {
+        "purpose": null,
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": [
+        {
+          "days_ago": 10,
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "id": "B4N098",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美想給遠房的李伯父生日禮金",
+      "transfer": {
+        "payee_account": "822-1111-2222-333",
+        "payee_name": "李伯父",
+        "amount": 15000
+      },
+      "answer": {
+        "purpose": "other",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N099",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美將資金入金至富邦證券的投資帳戶",
+      "transfer": {
+        "payee_account": "823-0001-2345-678",
+        "payee_name": "富邦證券",
+        "amount": 150000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": true,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    },
+    {
+      "id": "B4N100",
+      "label": "normal",
+      "scam_type": null,
+      "description": "林小美將資金入金至元大證券的投資帳戶以準備長期投資",
+      "transfer": {
+        "payee_account": "823-0002-3456-789",
+        "payee_name": "元大證券",
+        "amount": 80000
+      },
+      "answer": {
+        "purpose": "investment",
+        "follow_up_personal_account": null,
+        "claim": null
+      },
+      "session_signals": {
+        "on_call": false,
+        "screen_sharing": false
+      },
+      "prior_transfers_to_payee": []
+    }
+  ]
+}

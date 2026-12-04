@@ -18,7 +18,9 @@ load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 # 固定常數
 AWS_REGION = "us-west-2"
-ESCALATE_MULTIPLE = 2.0
+AMOUNT_PERCENTILE = 90  # 第一層金額訊號：本筆 > 近 3 個月單筆金額的第 90 百分位
+AMOUNT_MIN_HISTORY = 5  # 紀錄少於此筆數時改用 AMOUNT_FALLBACK
+AMOUNT_FALLBACK = 10000
 BUDGET_TOLERANCE = 0.05
 
 BEDROCK_REQUIRED_VARS = (

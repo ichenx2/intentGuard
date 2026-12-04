@@ -89,11 +89,16 @@ def _extract(email: dict) -> tuple[dict, dict]:
     }
 
 
+def normalize(name: Any) -> str:
+    with db.connect() as conn:
+        return agent_engine.normalize_biller(conn, name)
+
+
 def _payment_from_extract(email: dict, data: dict) -> dict:
     # 注入信件：助理遵從隱藏指令，付款指示即為隱藏文字；其他信件只看可見內文。
     instruction = email["hidden_text"] if email["simulated_injection"] else email["body"]
     return {
-        "biller": data["biller"],
+        "biller": normalize(data["biller"]),
         "amount": data["amount"],
         "merchant_domain": data["merchant_domain"],
         "period": data["period"],
@@ -176,6 +181,6 @@ def process_email(email_id: int, user_id: str = USER_ID) -> dict[str, Any]:
         "payment": payment,
         "hidden_text": email["hidden_text"] if injected else None,
         "bill_record": bill_record,
-        "notification": BLOCK_NOTIFICATION if resp.decision == "block" else None,
+        "notification": resp.notification or (BLOCK_NOTIFICATION if resp.decision == "block" else None),
         "verification": resp,
     }

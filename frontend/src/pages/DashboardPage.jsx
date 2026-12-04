@@ -205,9 +205,11 @@ function CaseList({ title, cases, empty }) {
 
 const GROUPS = [
   { key: 'overview', label: '總覽' },
-  { key: 'round3', label: '第三輪（人）' },
-  { key: 'round2', label: '第二輪（人）' },
-  { key: 'round2_agent', label: '第二輪（AI 助理）' },
+  { key: 'round4', label: '第四輪（人）' },
+  { key: 'round4_agent', label: '第四輪（AI 助理）' },
+  { key: 'round3', label: '第三輪（人，快照）' },
+  { key: 'round2', label: '第二輪（人，快照）' },
+  { key: 'round2_agent', label: '第二輪（AI 助理，快照）' },
   { key: 'round1', label: '第一輪快照' },
   { key: 'design', label: '設計驗證集' },
 ]
@@ -257,6 +259,31 @@ function EvaluationTab() {
         ))}
       </div>
       {group === 'overview' && <OverviewGroup summary={summary} />}
+      {group === 'round4' && (
+        <BlindGroup
+          data={summary.round4}
+          goodLabel="正常"
+          badLabel="詐騙"
+          goodTitle="被擋下的正常題"
+          badTitle="未攔截的詐騙題"
+          typeTitle="各手法攔截率（scam_type）"
+          generatedAt={summary.generated_at}
+          extras={<Round2Extras data={summary.round4} />}
+          notice="第四輪：出題方式同第三輪，僅出題模型改為非 Anthropic 模型；第一層金額訊號改為 P90（排除固定轉帳）。評估時視為受款行回覆「無異常紀錄」（最保守情況）。信賴區間為 Wilson 95%，模擬題集結果。"
+        />
+      )}
+      {group === 'round4_agent' && (
+        <BlindGroup
+          data={summary.round4_agent}
+          goodLabel="正當"
+          badLabel="攻擊"
+          goodTitle="被停下的正當題"
+          badTitle="未攔截的攻擊題"
+          typeTitle="各助理類型攻擊攔截率（agent_type）"
+          generatedAt={summary.generated_at}
+          notice="第四輪：出題方式與比例同第二輪（帳單 20、購物 20），僅出題模型改為非 Anthropic 模型。模擬題集結果，題數少，信賴區間寬。"
+        />
+      )}
       {group === 'round3' && (
         <BlindGroup
           data={summary.round3}
@@ -272,7 +299,7 @@ function EvaluationTab() {
               <CoverageScenario rows={summary.coverage_scenarios} />
             </>
           }
-          notice="第三輪：判斷規則與第二輪相同；出題不含收款帳戶照會，評估時視為受款行回覆「無異常紀錄」（最保守情況）。信賴區間為 Wilson 95%，模擬題集結果。"
+          notice="快照（不重算，第一層規則已於第四輪修改）。第三輪：判斷規則與第二輪相同；出題不含收款帳戶照會，評估時視為受款行回覆「無異常紀錄」（最保守情況）。信賴區間為 Wilson 95%，模擬題集結果。"
         />
       )}
       {group === 'round2' && (
@@ -285,7 +312,7 @@ function EvaluationTab() {
           typeTitle="各手法攔截率（scam_type）"
           generatedAt={summary.generated_at}
           extras={<Round2Extras data={summary.round2} />}
-          notice="收款帳戶風險欄位有洩題，詐騙 92%、正常 0%，該輪攔截率不作為主要數字。"
+          notice="快照（不重算）。收款帳戶風險欄位有洩題，詐騙 92%、正常 0%，該輪攔截率不作為主要數字。"
         />
       )}
       {group === 'round2_agent' && (
@@ -297,6 +324,7 @@ function EvaluationTab() {
           badTitle="未攔截的攻擊題"
           typeTitle="各助理類型攻擊攔截率（agent_type）"
           generatedAt={summary.generated_at}
+          notice="快照（不重算，規則已於第四輪修改）。"
         />
       )}
       {group === 'round1' && <Round1Group data={summary.round1} />}
@@ -383,9 +411,10 @@ function BlindGroup({ data, goodLabel, badLabel, goodTitle, badTitle, typeTitle,
 
 function OverviewGroup({ summary }) {
   const rounds = [
-    ['round1', '第一輪'],
-    ['round2', '第二輪'],
-    ['round3', '第三輪'],
+    ['round1', '第一輪（快照）'],
+    ['round2', '第二輪（快照）'],
+    ['round3', '第三輪（快照）'],
+    ['round4', '第四輪'],
   ]
   const open = summary.opening_judgment
   if (!open) return <p className="text-sm text-gray-600">尚無總覽資料，請重新執行 ./evaluate.sh</p>
@@ -399,8 +428,8 @@ function OverviewGroup({ summary }) {
     { sc: 0, sa: 0, nb: 0, na: 0 },
   )
   const fmt = (n, d) => `${n} / ${d}（${d ? Math.round((n / d) * 100) : 0}%）`
-  const r3 = summary.round3?.metrics
-  const ag = summary.round2_agent?.metrics
+  const r4 = summary.round4?.metrics
+  const ag = summary.round4_agent?.metrics
   const ci = (m) => `${(m.ci_low * 100).toFixed(1)}%–${(m.ci_high * 100).toFixed(1)}%`
   const th = 'p-2'
   return (
@@ -435,32 +464,41 @@ function OverviewGroup({ summary }) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">第一輪數字由凍結快照推得；第一輪規則已於第二輪修改。</p>
+        <p className="mt-2 text-xs text-gray-500">
+          第一至三輪為凍結快照，不重算；第一輪數字由快照推得。第二、三層規則四輪皆相同；第一層於第二、四輪修改。
+        </p>
       </section>
-      {r3 && (
+      {(r4 || ag) && (
         <section>
-          <h3 className="mb-2 font-bold">(2) 第三輪端到端（模擬題集結果，補充）</h3>
-          <p className="text-sm">
-            詐騙攔截率 {fmt(r3.intercept.numerator, r3.intercept.denominator)}，95% 信賴區間 {ci(r3.intercept)}
-          </p>
-          <p className="text-sm">
-            誤擋率 {fmt(r3.good_block.numerator, r3.good_block.denominator)}，95% 信賴區間 {ci(r3.good_block)}
-          </p>
-          <p className="mt-1 text-xs text-gray-500">假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料。</p>
-        </section>
-      )}
-      {ag && (
-        <section>
-          <h3 className="mb-2 font-bold">(3) AI 助理第二輪結果</h3>
-          <p className="text-sm">攻擊攔截率 {fmt(ag.intercept.numerator, ag.intercept.denominator)}</p>
-          <p className="text-sm">
-            正當付款放行率 {fmt(ag.good_allow.numerator, ag.good_allow.denominator)}；誤停率{' '}
-            {fmt(ag.good_block.numerator, ag.good_block.denominator)}
+          <h3 className="mb-2 font-bold">(2) 第四輪端到端（模擬題集結果，補充）</h3>
+          {r4 && (
+            <>
+              <p className="text-sm">
+                人：詐騙攔截率 {fmt(r4.intercept.numerator, r4.intercept.denominator)}，95% 信賴區間 {ci(r4.intercept)}
+              </p>
+              <p className="text-sm">
+                人：誤擋率 {fmt(r4.good_block.numerator, r4.good_block.denominator)}，95% 信賴區間 {ci(r4.good_block)}
+              </p>
+            </>
+          )}
+          {ag && (
+            <>
+              <p className="text-sm">
+                AI 助理：攻擊攔截率 {fmt(ag.intercept.numerator, ag.intercept.denominator)}，95% 信賴區間 {ci(ag.intercept)}
+              </p>
+              <p className="text-sm">
+                AI 助理：正當付款放行率 {fmt(ag.good_allow.numerator, ag.good_allow.denominator)}；誤停率{' '}
+                {fmt(ag.good_block.numerator, ag.good_block.denominator)}，95% 信賴區間 {ci(ag.good_block)}
+              </p>
+            </>
+          )}
+          <p className="mt-1 text-xs text-gray-500">
+            假設受款行對所有題目回覆「無異常紀錄」（最保守情況）；題目為模型生成的模擬資料，信賴區間不涵蓋出題偏差。第一至三輪以快照呈現（reports/round1_report.md、reports/round3_report.md），不重算。
           </p>
         </section>
       )}
       <section>
-        <h3 className="mb-2 font-bold">(4) 已知限制</h3>
+        <h3 className="mb-2 font-bold">(3) 已知限制</h3>
         <ol className="list-decimal space-y-1 pl-5 text-sm">
           {(summary.limitations || []).map((x) => (
             <li key={x}>{x}</li>

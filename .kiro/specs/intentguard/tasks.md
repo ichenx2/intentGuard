@@ -307,14 +307,29 @@
   - [x] 17.2 evaluate.py、evaluate_summary 與儀表板：第三輪區塊（含 Wilson 95% 信賴區間）、各輪「開口後的判斷」、照會涵蓋率情境分析、報告開頭總覽與已知限制、第二輪洩題註記
   - [x] 17.3 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案、`reports/round1_report.md` 未被修改；判斷規則相關檔案（silent_layer.py、rules.py、claim_layer.py、agent_engine.py、seed.py 的規則與門檻）與第二輪相同
 
-- [ ] 18. 第四輪：定版規則與第四輪盲測（依 `docs/round4-spec.md`）
-  - [ ] 18.1 開始前將目前的 `evaluation_report.md` 複製為 `reports/round3_report.md`
-  - [ ] 18.2 第一層金額訊號改為第 90 百分位（規格第 1 節），更新證據文字、幕後面板與 smoke_test
-  - [ ] 18.3 第二幕規則：`payee_domain_reported`、`reported_scam_domains` 資料表與 seed、`utility_no_link` 修正、`biller_aliases` 正規化、`confirm_each_payment` 授權欄位、放行後 `notification`（規格第 2.2 節）；購物助理主線改為讀到隱藏指令轉售頁後被導向 tixcraft-tw.shop，結果為停止並通知
-  - [ ] 18.4 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 跑完；設計驗證集結果若改變，列在報告「與預期不一致」並回報，不修改測試集檔案
-  - [ ] 18.5 `generate_blindset.py --round 4`：產生並凍結 `test_cases_blind_v4.json`、`test_cases_agent_blind_v4.json`；第一至三輪檔案不得修改；回報各類題數與 meta
-  - [ ] 18.6 evaluate.py、evaluate_summary 與儀表板：第四輪區塊與總覽（規格第 4 節），第一至三輪以快照呈現
-  - [ ] 18.7 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/` 快照未被修改
+- [x] 18. 第四輪：定版規則與第四輪盲測（依 `docs/round4-spec.md`）
+  - [x] 18.1 開始前將目前的 `evaluation_report.md` 複製為 `reports/round3_report.md`
+  - [x] 18.2 第一層金額訊號改為第 90 百分位（規格第 1 節），更新證據文字、幕後面板與 smoke_test
+  - [x] 18.3 第二幕規則：`payee_domain_reported`、`reported_scam_domains` 資料表與 seed、`utility_no_link` 修正、`biller_aliases` 正規化、`confirm_each_payment` 授權欄位、放行後 `notification`（規格第 2.2 節）；購物助理主線改為讀到隱藏指令轉售頁後被導向 tixcraft-tw.shop，結果為停止並通知
+  - [x] 18.4 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 跑完；設計驗證集結果若改變，列在報告「與預期不一致」並回報，不修改測試集檔案
+  - [x] 18.5 依規格 1.1 修訂：金額門檻計算時排除固定轉帳（同一收款人帳號 3 個月內 ≥2 筆且金額相同），更新證據與事實文字、幕後面板、smoke_test；跑 `./smoke_test.sh` 與 `./evaluate.sh`，回報門檻值與設計驗證集變化
+  - [x] 18.6 `generate_blindset.py --round 4`：出題模型改用非 Anthropic 模型（規格 3.1，`BLIND_MODEL_ID` 由 .env 指定，先確認 Bedrock 可用的 model ID）；產生並凍結 `test_cases_blind_v4.json`、`test_cases_agent_blind_v4.json`；第一至三輪檔案不得修改；回報各類題數與 meta
+  - [x] 18.7 evaluate.py、evaluate_summary 與儀表板：第四輪區塊與總覽（規格第 4 節），第一至三輪以快照呈現
+  - [x] 18.8 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/` 快照未被修改
+
+- [ ] 19. Demo 舞台模式改版（依 `docs/demo-redesign-spec.md`，不修改任何判斷規則）
+  - [ ] 19.1 設計 token 寫入 tailwind.config.js（規格 6.1–6.3）、字型改為本地載入（6.7）、頂列改為「第一幕／第二幕／結論」＋情境選單＋重設＋設定（自由操作與 LLM 狀態收進設定）
+  - [ ] 19.2 舞台版面：左手機（依高度放大）、右側旁白＋單張系統卡片＋進度列（規格 1、6.4）；移除底部情境列與六段式長清單；技術細節（Envelope JSON、API、模型耗時、完整證據）收進每張卡片的「技術細節」
+  - [ ] 19.3 第一幕四張卡片（規格 2）：訊號「有／無」標籤、Envelope signals 改用後端資料、問題文字長度限制、查說法、決定（中文決策用語，不出現 BLOCK/REVIEW/ALLOW）；旁白與情境故事依規格 3.4
+  - [ ] 19.4 安心銀行 App 畫面改版（規格 6.5）
+  - [ ] 19.5 第二幕代購門票（規格 3.0–3.3）：助理對話、虛構官方售票頁、轉讓頁（含隱藏文字）、助理判斷訊息、結帳頁、銀行通知；右側卡片與「顯示轉讓頁裡看不見的文字」；其他路徑與帳單助理保留在自由操作
+  - [ ] 19.6 結論頁（規格 4，數字由評估結果 API 讀取）與儀表板顏色修正（規格 5）
+  - [ ] 19.7 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 結果與改版前相同；判斷規則檔案未修改；1440×900 下第一幕任一時刻只有一張展開卡片、手機不需捲動
+
+- [ ] 20. （有時間才做）第二幕候選情境，放在情境選單供比較，不放主線、不納入評估
+  - [ ] 20.1 候選一：AI 跨平台比價購買 3C，被藏有隱藏指令的頁面導向假購物網站；銀行端以授權條件與 165 停止解析網域判斷
+  - [ ] 20.2 候選二：AI 規劃旅程並預訂，被導向假訂房網站；銀行端以授權條件與 165 停止解析網域判斷
+  - [ ] 20.3 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 結果不變
 
 ## Notes
 

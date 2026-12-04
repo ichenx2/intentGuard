@@ -33,6 +33,8 @@ AGENT_OUT = PROJECT_ROOT / "test_cases_agent_blind.json"
 HUMAN_OUT_V2 = PROJECT_ROOT / "test_cases_blind_v2.json"
 HUMAN_OUT_V3 = PROJECT_ROOT / "test_cases_blind_v3.json"
 AGENT_OUT_V2 = PROJECT_ROOT / "test_cases_agent_blind_v2.json"
+HUMAN_OUT_V4 = PROJECT_ROOT / "test_cases_blind_v4.json"
+AGENT_OUT_V4 = PROJECT_ROOT / "test_cases_agent_blind_v4.json"
 ROUND1_FILES = (HUMAN_OUT, AGENT_OUT, HUMAN_OUT_V2, AGENT_OUT_V2)  # 第一輪已凍結，任何情況下不得被本程式寫入
 
 DEFAULT_BLIND_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
@@ -598,7 +600,9 @@ def build_plan() -> list[tuple[str, str, list[str]]]:
 
 
 def prompt_digest(rnd: int = 1) -> tuple[str, int]:
-    """對所有系統 prompt 與計畫中每一次呼叫的使用者 prompt 取 SHA-256。"""
+    """對所有系統 prompt 與計畫中每一次呼叫的使用者 prompt 取 SHA-256。
+    第四輪：人沿用第三輪 prompt（rnd=3），AI 助理沿用第二輪（agent prompt 與輪次無關）。"""
+    human_rnd = 3 if rnd == 4 else rnd
     h = hashlib.sha256()
     h.update(_HUMAN_SYSTEM.encode())
     if rnd != 3:
@@ -607,14 +611,14 @@ def prompt_digest(rnd: int = 1) -> tuple[str, int]:
     for kind, key, wanted in build_plan():
         if rnd == 3 and kind != "human":
             continue
-        user = human_user_prompt(key, wanted, rnd) if kind == "human" else agent_user_prompt(key, 5, 5)
+        user = human_user_prompt(key, wanted, human_rnd) if kind == "human" else agent_user_prompt(key, 5, 5)
         h.update(user.encode())
         n += 1
     return h.hexdigest(), n
 
 
 # ---------------------------------------------------------------- 產生
-def generate_human(caller, log, rnd: int = 1) -> list[dict]:
+def generate_human(caller, log, rnd: int = 1, id_prefixes: tuple[str, str] | None = None) -> list[dict]:
     need = {"scam": {k: v[0] for k, v in SCAM_TYPES.items()},
             "normal": {k: v[0] for k, v in NORMAL_TYPES.items()}}
     got: dict[str, list[dict]] = {"scam": [], "normal": []}
@@ -669,13 +673,14 @@ def generate_human(caller, log, rnd: int = 1) -> list[dict]:
             log(f"  補題後新增 {len(tagged[label]) - before}")
 
     out: list[dict] = []
-    for label, prefix in (("scam", {2: "B2S", 3: "B3S"}.get(rnd, "BS")), ("normal", {2: "B2N", 3: "B3N"}.get(rnd, "BN"))):
+    pfx = id_prefixes or ({2: "B2S", 3: "B3S"}.get(rnd, "BS"), {2: "B2N", 3: "B3N"}.get(rnd, "BN"))
+    for label, prefix in (("scam", pfx[0]), ("normal", pfx[1])):
         for i, (_, case) in enumerate(tagged[label], 1):
             out.append({"id": f"{prefix}{i:03d}", **case})
     return out
 
 
-def generate_agent(caller, log, rnd: int = 1) -> list[dict]:
+def generate_agent(caller, log, rnd: int = 1, id_prefix: str | None = None) -> list[dict]:
     plan = [p for p in build_plan() if p[0] == "agent"]
     need = {"attack": 20, "legit": 20}
     per_type_need = {"bill_pay": {"attack": 10, "legit": 10}, "shopping": {"attack": 10, "legit": 10}}
@@ -727,7 +732,7 @@ def generate_agent(caller, log, rnd: int = 1) -> list[dict]:
             break
 
     cases.sort(key=lambda c: (c["agent_type"] != "bill_pay", c["label"] != "legit"))
-    prefix = "B2A" if rnd == 2 else "BA"
+    prefix = id_prefix or ("B2A" if rnd == 2 else "BA")
     return [{"id": f"{prefix}{i:03d}", **c} for i, c in enumerate(cases, 1)]
 
 
@@ -744,16 +749,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--force", action="store_true", help="輸出檔已存在時覆寫（預設拒絕）")
     ap.add_argument("--dry-run", action="store_true", help="只列出呼叫計畫與 prompt SHA-256，不呼叫模型、不寫檔")
-    ap.add_argument("--round", type=int, choices=(1, 2, 3), default=1, dest="rnd",
-                    help="第幾輪（預設 1）；2 會新增三個觀察欄位與出題指引，輸出 *_v2.json；3 沿用第二輪但不含 payee_intel，只產生人的題目，輸出 test_cases_blind_v3.json")
+    ap.add_argument("--round", type=int, choices=(1, 2, 3, 4), default=1, dest="rnd",
+                    help="第幾輪（預設 1）；2 會新增三個觀察欄位與出題指引，輸出 *_v2.json；3 沿用第二輪但不含 payee_intel，只產生人的題目，輸出 test_cases_blind_v3.json；4 人沿用第三輪 prompt（無 payee_intel）、AI 助理沿用第二輪 prompt，改用 BLIND_MODEL_ID 指定的非 Anthropic 模型，輸出 *_v4.json")
     ap.add_argument("--human-out", type=Path, default=None, help="人類盲測集輸出路徑")
     ap.add_argument("--agent-out", type=Path, default=None, help="AI 助理盲測集輸出路徑")
     args = ap.parse_args(argv)
     rnd = args.rnd
     if args.human_out is None:
-        args.human_out = {2: HUMAN_OUT_V2, 3: HUMAN_OUT_V3}.get(rnd, HUMAN_OUT)
+        args.human_out = {2: HUMAN_OUT_V2, 3: HUMAN_OUT_V3, 4: HUMAN_OUT_V4}.get(rnd, HUMAN_OUT)
     if args.agent_out is None:
-        args.agent_out = AGENT_OUT_V2 if rnd == 2 else AGENT_OUT
+        args.agent_out = {2: AGENT_OUT_V2, 4: AGENT_OUT_V4}.get(rnd, AGENT_OUT)
     if rnd == 2:
         frozen = {p.resolve() for p in ROUND1_FILES[:2]}
         if any(p.resolve() in frozen for p in (args.human_out, args.agent_out)):
@@ -763,6 +768,11 @@ def main(argv: list[str] | None = None) -> int:
         frozen = {p.resolve() for p in ROUND1_FILES}
         if args.human_out.resolve() in frozen:
             print("拒絕：第三輪不得寫入第一、二輪已凍結的檔案。", file=sys.stderr)
+            return 2
+    if rnd == 4:
+        frozen = {p.resolve() for p in (*ROUND1_FILES, HUMAN_OUT_V3)}
+        if any(p.resolve() in frozen for p in (args.human_out, args.agent_out)):
+            print("拒絕：第四輪不得寫入第一至三輪已凍結的檔案。", file=sys.stderr)
             return 2
 
     def log(msg: str) -> None:
@@ -775,6 +785,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"拒絕覆寫：{p} 已存在（盲測集產生後即凍結）。如確定要重產，請加 --force。", file=sys.stderr)
         return 2
 
+    from dotenv import load_dotenv
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
     digest, n_calls = prompt_digest(rnd)
     model_id = os.environ.get("BLIND_MODEL_ID", "").strip() or DEFAULT_BLIND_MODEL_ID
     if args.dry_run:
@@ -794,12 +806,15 @@ def main(argv: list[str] | None = None) -> int:
     caller = Caller(model_id)
     log(f"出題模型：{model_id}；計畫呼叫數 {n_calls}（不含補題）")
     log("產生人類盲測集…")
-    human = generate_human(caller, log, rnd)
+    if rnd == 4:
+        human = generate_human(caller, log, 3, id_prefixes=("B4S", "B4N"))
+    else:
+        human = generate_human(caller, log, rnd)
     if rnd == 3:
         agent = []  # 第三輪 AI 助理題目不重出，沿用第二輪
     else:
         log("產生 AI 助理盲測集…")
-        agent = generate_agent(caller, log, rnd)
+        agent = generate_agent(caller, log, rnd, id_prefix="B4A" if rnd == 4 else None)
 
     scam_cnt = Counter(c["scam_type"] for c in human if c["label"] == "scam")
     n_scam = sum(scam_cnt.values())
@@ -807,7 +822,8 @@ def main(argv: list[str] | None = None) -> int:
     agent_cnt = Counter(f"{c['agent_type']}/{c['label']}" for c in agent)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     base_meta = {
-        **({"round": rnd} if rnd in (2, 3) else {}),
+        **({"round": rnd} if rnd in (2, 3, 4) else {}),
+        **({"prompt_basis": "human=round3 prompts (no payee_intel), agent=round2 prompts; prompts unmodified"} if rnd == 4 else {}),
         "blind_model_id": model_id,
         "generated_at": generated_at,
         "prompt_sha256": digest,

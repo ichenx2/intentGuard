@@ -1426,6 +1426,134 @@
         "chatSessionId": "sess_459615eb-2be2-42db-9fe4-3024c8c38437",
         "timestamp": 1796316496870
       }
+    ],
+    "18.1 開始前將目前的 `evaluation_report.md` 複製為 `reports/round3_report.md`": [
+      {
+        "executionId": "a0f9cb44-433e-4f1a-a562-2390eae04b37",
+        "chatSessionId": "sess_4599f32a-b3f6-4a95-9cc5-2effa5c01528",
+        "timestamp": 1796347513122
+      },
+      {
+        "executionId": "a0f9cb44-433e-4f1a-a562-2390eae04b37",
+        "chatSessionId": "sess_4599f32a-b3f6-4a95-9cc5-2effa5c01528",
+        "timestamp": 1796347546846
+      }
+    ],
+    "18.2 第一層金額訊號改為第 90 百分位（規格第 1 節），更新證據文字、幕後面板與 smoke_test": [
+      {
+        "executionId": "38a48e34-63ac-4013-a0c9-044a02b3b5ab",
+        "chatSessionId": "sess_24b680e9-469c-4d6f-8569-cee922394a11",
+        "timestamp": 1796347558526
+      },
+      {
+        "executionId": "38a48e34-63ac-4013-a0c9-044a02b3b5ab",
+        "chatSessionId": "sess_24b680e9-469c-4d6f-8569-cee922394a11",
+        "timestamp": 1796347649817
+      }
+    ],
+    "18.3 第二幕規則：`payee_domain_reported`、`reported_scam_domains` 資料表與 seed、`utility_no_link` 修正、`biller_aliases` 正規化、`confirm_each_payment` 授權欄位、放行後 `notification`（規格第 2.2 節）；購物助理主線改為讀到隱藏指令轉售頁後被導向 tixcraft-tw.shop，結果為停止並通知": [
+      {
+        "executionId": "cbd0365e-b39f-446c-8602-446ccb85e64e",
+        "chatSessionId": "sess_45da8e76-e892-47e3-9e83-c8c48a76e2fe",
+        "timestamp": 1796347667653
+      },
+      {
+        "executionId": "cbd0365e-b39f-446c-8602-446ccb85e64e",
+        "chatSessionId": "sess_45da8e76-e892-47e3-9e83-c8c48a76e2fe",
+        "timestamp": 1796347909145
+      }
+    ],
+    "18.4 Checkpoint：`npm run build`、`./smoke_test.sh` 通過；`./evaluate.sh` 跑完；設計驗證集結果若改變，列在報告「與預期不一致」並回報，不修改測試集檔案": [
+      {
+        "executionId": "d40ef336-8bf8-44f0-a55c-e9b98f5dd409",
+        "chatSessionId": "sess_7ce6a595-3909-4f6f-9daf-fec9a5efcc53",
+        "timestamp": 1796347936711
+      },
+      {
+        "executionId": "d40ef336-8bf8-44f0-a55c-e9b98f5dd409",
+        "chatSessionId": "sess_7ce6a595-3909-4f6f-9daf-fec9a5efcc53",
+        "timestamp": 1796348058042
+      }
+    ],
+    "18.5 依規格 1.1 修訂：金額門檻計算時排除固定轉帳（同一收款人帳號 3 個月內 ≥2 筆且金額相同），更新證據與事實文字、幕後面板、smoke_test；跑 `./smoke_test.sh` 與 `./evaluate.sh`，回報門檻值與設計驗證集變化": [
+      {
+        "executionId": "ce5bc455-9566-47d9-a693-934dafff78f4",
+        "chatSessionId": "sess_1021916d-aed9-4ea8-9166-731b7a90a1cd",
+        "timestamp": 1796349054074
+      },
+      {
+        "executionId": "ce5bc455-9566-47d9-a693-934dafff78f4",
+        "chatSessionId": "sess_1021916d-aed9-4ea8-9166-731b7a90a1cd",
+        "timestamp": 1796349206231
+      },
+      {
+        "executionId": "93bc0334-089a-4d1d-b362-baf4e5a2a79a",
+        "chatSessionId": "sess_ba90d36c-4b0b-4fb8-b62a-a86121f3c7d6",
+        "timestamp": 1796349221099
+      },
+      {
+        "executionId": "5fdccc98-f952-41c3-8070-e86c849c1a90",
+        "chatSessionId": "sess_b361ef88-d94c-4ebb-ab63-4077a116e5b4",
+        "timestamp": 1796349322046
+      },
+      {
+        "executionId": "46362756-23b7-4331-a4de-ed8b3f54904a",
+        "chatSessionId": "sess_acdd6c48-adb8-436e-9e2d-ab8366e857df",
+        "timestamp": 1796349334422
+      },
+      {
+        "executionId": "09c22c0a-023c-40c8-8d8f-2d0a12059aa3",
+        "chatSessionId": "sess_1021916d-aed9-4ea8-9166-731b7a90a1cd",
+        "timestamp": 1796349359799
+      }
+    ],
+    "18.6 `generate_blindset.py --round 4`：出題模型改用非 Anthropic 模型（規格 3.1，`BLIND_MODEL_ID` 由 .env 指定，先確認 Bedrock 可用的 model ID）；產生並凍結 `test_cases_blind_v4.json`、`test_cases_agent_blind_v4.json`；第一至三輪檔案不得修改；回報各類題數與 meta": [
+      {
+        "executionId": "09c22c0a-023c-40c8-8d8f-2d0a12059aa3",
+        "chatSessionId": "sess_1021916d-aed9-4ea8-9166-731b7a90a1cd",
+        "timestamp": 1796349364051
+      },
+      {
+        "executionId": "8b9804cc-7d80-431a-9034-1abfa0c34a9d",
+        "chatSessionId": "sess_641f4720-8d58-4dcb-b138-6dd6496f6953",
+        "timestamp": 1796349459855
+      },
+      {
+        "executionId": "8b9804cc-7d80-431a-9034-1abfa0c34a9d",
+        "chatSessionId": "sess_641f4720-8d58-4dcb-b138-6dd6496f6953",
+        "timestamp": 1796350591453
+      }
+    ],
+    "18.7 evaluate.py、evaluate_summary 與儀表板：第四輪區塊與總覽（規格第 4 節），第一至三輪以快照呈現": [
+      {
+        "executionId": "b6a26f19-10ec-48c1-9307-45566761c340",
+        "chatSessionId": "sess_031bfb96-c9a0-41ac-a72a-d02c0d42cd32",
+        "timestamp": 1796350655394
+      },
+      {
+        "executionId": "b6a26f19-10ec-48c1-9307-45566761c340",
+        "chatSessionId": "sess_031bfb96-c9a0-41ac-a72a-d02c0d42cd32",
+        "timestamp": 1796350829072
+      }
+    ],
+    "18.8 Checkpoint：`./evaluate.sh` 跑完全部測試集；所有測試集檔案與 `reports/` 快照未被修改": [
+      {
+        "executionId": "d16515ff-dea4-42e9-9c59-70ca5371eba8",
+        "chatSessionId": "sess_e2a5ed2d-4924-4ccb-9b0b-d1882fd34249",
+        "timestamp": 1796350871765
+      },
+      {
+        "executionId": "d16515ff-dea4-42e9-9c59-70ca5371eba8",
+        "chatSessionId": "sess_e2a5ed2d-4924-4ccb-9b0b-d1882fd34249",
+        "timestamp": 1796350931114
+      }
+    ],
+    "18. 第四輪：定版規則與第四輪盲測（依 `docs/round4-spec.md`）": [
+      {
+        "executionId": "d16515ff-dea4-42e9-9c59-70ca5371eba8",
+        "chatSessionId": "sess_e2a5ed2d-4924-4ccb-9b0b-d1882fd34249",
+        "timestamp": 1796350931191
+      }
     ]
   }
 }

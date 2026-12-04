@@ -192,6 +192,7 @@ class VerificationResponse(BaseModel):
     next_step: Literal["done", "context_required"] = "done"
     conclusion: Optional[str] = None
     reauthorizable: Optional[bool] = None  # 僅 Agent 回應使用
+    notification: Optional[str] = None  # 僅 Agent 付款被放行時：手機通知文字
     trace: Optional[list[TraceStep]] = None  # Demo 幕後解說用，不影響決策
 
 

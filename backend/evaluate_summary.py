@@ -186,8 +186,20 @@ def build_summary(path: Path = RESULTS_PATH) -> dict:
         _round2_extras(data["round3"], round3)
         round3["metrics"]["intercept"] = _with_ci(round3["metrics"]["intercept"])
         round3["metrics"]["good_block"] = _with_ci(round3["metrics"]["good_block"])
+    round4 = _blind_summary(data.get("round4"), "scam", "normal", "scam_type")
+    if round4:
+        _round2_extras(data["round4"], round4)
+        round4["metrics"]["intercept"] = _with_ci(round4["metrics"]["intercept"])
+        round4["metrics"]["good_block"] = _with_ci(round4["metrics"]["good_block"])
+    round4_agent = _blind_summary(data.get("round4_agent"), "attack", "legit", "agent_type")
+    if round4_agent:
+        round4_agent["metrics"]["intercept"] = _with_ci(round4_agent["metrics"]["intercept"])
+        round4_agent["metrics"]["good_block"] = _with_ci(round4_agent["metrics"]["good_block"])
     return {
         "agent": _agent_summary(data.get("agent_cases")),
+        "round4": round4,
+        "round4_agent": round4_agent,
+        "snapshot_sources": ["reports/round1_report.md", "reports/round3_report.md", "reports/round3_results.json"],
         "round3": round3,
         "opening_judgment": data.get("opening_judgment"),
         "coverage_scenarios": data.get("coverage_scenarios"),

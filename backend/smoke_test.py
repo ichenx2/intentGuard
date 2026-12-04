@@ -77,14 +77,24 @@ def scenario_2() -> None:
     with db.connect() as conn:
         row = conn.execute("SELECT multiple FROM verification_logs WHERE id = ?", (vid,)).fetchone()
     multiple = row["multiple"] if row else None
-    print(f"  實際金額倍數（verification_logs.multiple）: {multiple}")
+    print(f"  實際金額倍數（verification_logs.multiple，僅供問句顯示）: {multiple}")
+    silent = next(t for t in first["trace"] if t["step"] == "silent")
+    d = silent["details"]
+    print(f"  第 90 百分位門檻 P90: NT${d['amount_p90']:,}；amount_hit: {d['amount_hit']}")
+    if d["amount_p90"] != 2150:
+        raise RuntimeError(f"排除固定轉帳後，demo 資料的 P90 門檻應為 NT$2,150，實際 {d['amount_p90']}")
+    amount_fact = next(s["fact"] for s in d["signals"] if s["key"] == "amount")
+    if "一般轉帳" not in amount_fact or "不含房租等固定轉帳" not in amount_fact:
+        raise RuntimeError(f"金額事實文字應註明排除固定轉帳，實際 {amount_fact}")
+    if not d["amount_hit"] or "高於平常 9 成轉帳" not in first["evidence"]:
+        raise RuntimeError(f"情境 2 的 NT$28,000 應高於 P90 並命中金額訊號，實際 {d}、{first['evidence']}")
 
 
 def probe_scenario() -> None:
     """假投資試水溫：完成 probe1 後送 probe2，第二筆須因「累積加碼」與「金額」開口。"""
     acct, name = "900-8888-0000-001", "陳柏宇"
     seed.reset_and_seed()  # 乾淨起點，避免前面情境的紀錄干擾
-    p1 = call("POST", "/transaction/verify", json=human_request(acct, name, 5000, "scenario_2"))
+    p1 = call("POST", "/transaction/verify", json=human_request(acct, name, 2000, "scenario_2"))  # 5000 已高於修訂後 P90 2150，改用門檻內金額
     show("假投資試水溫（1）", p1)
     if p1["decision"] != "allow":
         raise RuntimeError("試水溫第一筆應靜默放行")

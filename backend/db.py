@@ -124,7 +124,26 @@ CREATE TABLE IF NOT EXISTS agent_mandates (
   tolerance REAL NOT NULL DEFAULT 0.05,
   expires_at TEXT NOT NULL,
   created_at TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '示範資料',
+  confirm_each_payment INTEGER NOT NULL DEFAULT 0
+);
+
+-- 業者名稱別名（比對授權清單與登記表前先正規化）
+CREATE TABLE IF NOT EXISTS biller_aliases (
+  alias TEXT PRIMARY KEY,
+  biller TEXT NOT NULL,
   note TEXT NOT NULL DEFAULT '示範資料'
+);
+
+-- 模擬：欄位比照警政署開放資料「165反詐騙諮詢專線_遭停止解析涉詐網站」
+CREATE TABLE IF NOT EXISTS reported_scam_domains (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  roc_year_month TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  site_type TEXT NOT NULL,
+  legal_basis TEXT NOT NULL,
+  applicant_unit TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '模擬資料：非真實 165 名單'
 );
 
 CREATE TABLE IF NOT EXISTS official_billers (
@@ -224,6 +243,7 @@ CREATE TABLE IF NOT EXISTS verification_logs (
 
 # 既有資料庫補欄位（CREATE TABLE IF NOT EXISTS 不會更新舊表）
 _MIGRATIONS = (
+    ("agent_mandates", "confirm_each_payment", "INTEGER NOT NULL DEFAULT 0"),
     ("verification_logs", "override_at", "TEXT"),
     ("verification_logs", "confirm_statement", "INTEGER"),
 )

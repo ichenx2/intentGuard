@@ -89,7 +89,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
         decision: v.decision,
         merchant: res.payment.merchant_domain,
         amount: Number(res.payment.unit_price) * Number(res.payment.quantity),
-        message: null,
+        message: res.notification || null,
       })
     } catch (e) {
       if (alive.current) setError(e.message || '助理執行失敗，請稍後再試')
@@ -129,7 +129,7 @@ export default function ShoppingAssistant({ mode, pick, onResult, onNotice, onBu
           hiddenText: run.hidden_text,
           simulatedInjection: run.simulated_injection,
         })
-        onNotice({ decision: re.decision, merchant: run.payment.merchant_domain, amount: total, message: null })
+        onNotice({ decision: re.decision, merchant: run.payment.merchant_domain, amount: total, message: res.notification || re.notification || null })
         setOutcome({
           text:
             re.decision === 'allow'

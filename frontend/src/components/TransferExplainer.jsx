@@ -162,7 +162,7 @@ function buildEnvelope({ silent, request, cd }) {
   const signals = []
   if (silent) {
     signals.push(silent.payee_known ? '常用收款人' : '新收款人')
-    signals.push(`金額為平常 ${silent.multiple} 倍`)
+    if (silent.amount_hit) signals.push('高於平常 9 成轉帳')
     signals.push(silent.inferred_purpose ? `推論用途：${silent.inferred_purpose}` : '無合理用途')
   }
   const env = {

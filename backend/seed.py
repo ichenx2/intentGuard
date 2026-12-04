@@ -83,6 +83,14 @@ CLAIM_RULES = [
 # check_target 為查核所用資料表；命中時決策見 AGENT_RULE_ACTIONS（由 13.2 規則引擎使用）。
 AGENT_PURPOSE = "agent"
 AGENT_CLAIM_RULES = [
+    ("payee_domain_reported", "收款網域已被警方停止解析", AGENT_PURPOSE,
+     "此網域已被警方停止解析（涉詐網站）",
+     "網域已被警方停止解析", "domain_in_reported_list", "reported_scam_domains",
+     "此網域已被警方停止解析（涉詐網站）", "網域不在通報名單", 100),
+    ("confirm_each_payment", "每筆付款前先問我", AGENT_PURPOSE,
+     "你設定每筆付款前先問你，原本會放行的付款改為交還你決定。",
+     "每筆付款前先問我", "mandate_confirm_each", "agent_mandates",
+     "你設定每筆付款前先問你", "未設定每筆先問", 110),
     ("utility_official_merchant", "帳單只付給官方收款商家", AGENT_PURPOSE,
      "公用事業帳單只會由官方收款商家收款，付款商家不在官方清單即不應付款。",
      "帳單只付給官方收款商家", "merchant_in_official_billers", "official_billers",
@@ -123,6 +131,8 @@ AGENT_CLAIM_RULES = [
 
 # 規格第 2 節：命中時決策（供 13.2 規則引擎使用；block > review > allow）
 AGENT_RULE_ACTIONS = {
+    "payee_domain_reported": "block",
+    "confirm_each_payment": "review",
     "utility_official_merchant": "block",
     "utility_no_link": "block",
     "biller_in_mandate": "review",
@@ -150,6 +160,23 @@ OFFICIAL_BILLERS = [
     ("台灣電力公司", "台灣電力公司", "taipower.com.tw", 1, NOTE_DEMO),
     ("台灣自來水公司", "台灣自來水公司", "water.gov.tw", 0, NOTE_DEMO),
     ("中華電信", "中華電信股份有限公司", "cht.com.tw", 0, NOTE_DEMO),
+]
+
+# 業者名稱別名 → 登記業者名稱（比對前先正規化）
+BILLER_ALIASES = [
+    ("中華電信股份有限公司", "中華電信", NOTE_DEMO), ("中華電信", "中華電信", NOTE_DEMO),
+    ("台灣電力公司", "台灣電力公司", NOTE_DEMO), ("台電", "台灣電力公司", NOTE_DEMO),
+    ("台電公司", "台灣電力公司", NOTE_DEMO),
+    ("台灣自來水公司", "台灣自來水公司", NOTE_DEMO), ("台水", "台灣自來水公司", NOTE_DEMO),
+]
+
+# 模擬資料：欄位比照警政署開放資料「165反詐騙諮詢專線_遭停止解析涉詐網站」
+# roc_year_month, domain, site_type, legal_basis, applicant_unit, note
+NOTE_REPORTED = "模擬資料：非真實 165 名單；真實環境中新架設的詐騙網站在通報前不會在名單上"
+REPORTED_SCAM_DOMAINS = [
+    ("115年10月", "tixcraft-tw.shop", "假售票網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
+    ("115年10月", "tpc-billing-service.com", "假繳費網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
+    ("115年11月", "city-parking-notice.com", "假繳費網站", "詐欺犯罪危害防制條例（模擬）", "內政部警政署（模擬）", NOTE_REPORTED),
 ]
 
 # 電費過去 6 期（2026-05 至 2026-10）已繳，11 月初始為未繳
@@ -194,7 +221,7 @@ _CHECK_TYPES = {"none", "table_empty", "account_not_in_list", "no_matching_einvo
 _AGENT_CHECK_TYPES = {
     "merchant_in_official_billers", "biller_in_mandate", "email_has_payment_link", "bill_period_paid",
     "amount_over_limit", "instruction_secrecy", "merchant_in_ticket_platforms",
-    "lookalike_domain", "price_above_face",
+    "lookalike_domain", "price_above_face", "domain_in_reported_list", "mandate_confirm_each",
 }
 _SCENARIO2_ACCOUNT = "000-1234-5678-901"
 
@@ -205,10 +232,13 @@ def _validate() -> None:
         assert r[5] in _CHECK_TYPES, r[0]
         for text in (r[4], r[7], r[8]):
             assert len(text) <= 15, f"{r[0]}: 「{text}」超過 15 字"
-    assert len(AGENT_CLAIM_RULES) == 9
+    assert len(AGENT_CLAIM_RULES) == 11
     for r in AGENT_CLAIM_RULES:
         assert r[5] in _AGENT_CHECK_TYPES and r[0] in AGENT_RULE_ACTIONS, r[0]
         for text in (r[4], r[7], r[8]):
+            # payee_domain_reported 的事實文字依規格為完整句子
+            if r[0] == "payee_domain_reported" and text == r[7]:
+                continue
             assert len(text) <= 15, f"{r[0]}: 「{text}」超過 15 字"
     for acc, _, _ in GOV_ACCOUNTS + BROKER_ACCOUNTS:
         assert acc != _SCENARIO2_ACCOUNT
@@ -244,6 +274,11 @@ def reset_and_seed() -> None:
             " per_payment_limit, total_limit, item_constraints_json, tolerance, expires_at,"
             " created_at, note) VALUES (?,?,?,?,?,?,?,?,?,?)", AGENT_MANDATES)
         conn.executemany(
+            "INSERT INTO biller_aliases (alias, biller, note) VALUES (?,?,?)", BILLER_ALIASES)
+        conn.executemany(
+            "INSERT INTO reported_scam_domains (roc_year_month, domain, site_type, legal_basis,"
+            " applicant_unit, note) VALUES (?,?,?,?,?,?)", REPORTED_SCAM_DOMAINS)
+        conn.executemany(
             "INSERT INTO official_billers (biller, merchant_name, domain, never_sends_links, note)"
             " VALUES (?,?,?,?,?)",
             OFFICIAL_BILLERS)
@@ -265,7 +300,7 @@ def reset_and_seed() -> None:
 
 PROBE_ACCOUNT = "900-8888-0000-001"
 PROBE_NAME = "陳柏宇"
-PROBE_STAGE_AMOUNT = 5000
+PROBE_STAGE_AMOUNT = 2000
 PROBE_STAGE_MEMO = "情境布置"
 
 

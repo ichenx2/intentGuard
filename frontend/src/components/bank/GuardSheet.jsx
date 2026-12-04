@@ -30,7 +30,7 @@ function Sheet({ onBack, children }) {
 function badgesFrom(first, question) {
   const list = (first?.evidence || []).filter((e) => e !== '無合理用途')
   if (/購物平台/.test(question || '')) list.push('11/28 購物平台訂單')
-  return list.map((e) => e.replace(/^金額為平時/, '金額為平常'))
+  return list
 }
 
 // 第二層：選目的 → （購物追問）→ 說法清單

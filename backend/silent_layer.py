@@ -1,5 +1,6 @@
 """第一層：Silent_Inference_Layer。純規則，不呼叫 LLM。"""
 import calendar
+import math
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 import json
@@ -28,9 +29,12 @@ PATTERN_TEXT = {
 class SilentResult:
     new_payee: bool
     typical_amount: float
-    multiple: float  # 判斷用未四捨五入值；顯示四捨五入至 1 位小數
+    multiple: float  # 僅供第二層問句顯示：本筆金額 / 平時平均，不參與判斷
     inferred_purpose: Optional[str]
     escalate: bool
+    amount_p90: float = 0.0  # 金額訊號門檻（P90，或紀錄不足時的保守預設值）
+    amount_hit: bool = False
+    amount_fallback: bool = False  # True 表示紀錄不足，門檻為保守預設值
     evidence: list[str] = field(default_factory=list)
     signals: list[dict] = field(default_factory=list)
     escalate_reasons: list[str] = field(default_factory=list)  # 讓系統開口的訊號 key
@@ -61,6 +65,24 @@ def typical_amount_and_multiple(conn, user_id: str, amount: float) -> tuple[floa
         return 0.0, 0.0
     typical = float(row["avg_amount"])
     return typical, (amount / typical if typical > 0 else 0.0)
+
+
+def amount_threshold(conn, user_id: str) -> tuple[float, bool]:
+    """回傳 (門檻, 是否為保守預設值)。nearest-rank 法 P90；紀錄不足 5 筆用預設值。"""
+    today = date.fromisoformat(config.DEMO_TODAY)
+    start, end = _window(today)
+    # 規格 1.1：排除固定轉帳（同收款人帳號、同金額、窗口內 >= 2 筆），以一般轉帳計算
+    rows = conn.execute(
+        "SELECT t.amount FROM transfers t WHERE t.user_id=? AND t.transfer_date >= ? AND t.transfer_date < ? "
+        "AND (SELECT COUNT(*) FROM transfers u WHERE u.user_id=t.user_id AND u.payee_account=t.payee_account "
+        "AND u.amount=t.amount AND u.transfer_date >= ? AND u.transfer_date < ?) < 2 "
+        "ORDER BY t.amount",
+        (user_id, start, end, start, end),
+    ).fetchall()
+    if len(rows) < config.AMOUNT_MIN_HISTORY:
+        return float(config.AMOUNT_FALLBACK), True
+    rank = math.ceil(config.AMOUNT_PERCENTILE / 100 * len(rows))
+    return float(rows[rank - 1]["amount"]), False
 
 
 def _fixed_transfer_purpose(conn, user_id: str, payee, amount: float, today: date):
@@ -128,6 +150,7 @@ def infer(
         patterns = _payee_intel(conn, payee_account)
         acc_hit, acc_fact = _accumulation(conn, user_id, payee_account, amount, today)
         typical, multiple = typical_amount_and_multiple(conn, user_id, amount)
+        p90, p90_fallback = amount_threshold(conn, user_id)
 
         inferred = None
         evidence: list[str] = []
@@ -140,12 +163,16 @@ def infer(
                 inferred = payee["purpose_label"] or "朋友轉帳"
                 evidence = ["朋友小額轉帳", f"推論用途：{inferred}"]
 
-    amount_hit = multiple >= config.ESCALATE_MULTIPLE
+    amount_hit = amount > p90
     signals = [
         {
             "key": "amount", "name": "金額", "hit": amount_hit,
-            "fact": f"金額為平時 {multiple:.1f} 倍（門檻 {config.ESCALATE_MULTIPLE:g} 倍）",
-            "evidence": f"金額為平時 {multiple:.1f} 倍",
+            "fact": (
+                f"近 3 個月一般轉帳紀錄不足，以保守門檻 NT${p90:,.0f} 判斷"
+                if p90_fallback
+                else f"平常 9 成一般轉帳在 NT${p90:,.0f} 以下（不含房租等固定轉帳）"
+            ),
+            "evidence": "高於平常 9 成轉帳",
         },
         {
             "key": "payee_risk", "name": "收款帳戶風險", "hit": bool(patterns),
@@ -176,8 +203,8 @@ def infer(
 
     if inferred is None:
         if new_payee:
-            evidence = ["新收款人", f"金額為平時 {multiple:.1f} 倍"]
-            evidence += [x["evidence"] for x in signals if x["hit"] and x["key"] != "amount"]
+            evidence = ["新收款人"]
+            evidence += [x["evidence"] for x in signals if x["hit"]]
             evidence.append("無合理用途")
         else:
             evidence = ["已知收款人"]
@@ -187,6 +214,9 @@ def infer(
         new_payee=new_payee,
         typical_amount=typical,
         multiple=multiple,
+        amount_p90=p90,
+        amount_hit=amount_hit,
+        amount_fallback=p90_fallback,
         inferred_purpose=inferred,
         escalate=escalate,
         evidence=evidence,
