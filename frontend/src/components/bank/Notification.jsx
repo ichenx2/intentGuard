@@ -1,7 +1,7 @@
 import { MessageSquare, MessageCircle, Mail } from 'lucide-react'
 
 const ICONS = { 簡訊: MessageSquare, LINE: MessageCircle, 私訊: Mail }
-const COLORS = { 簡訊: 'bg-accent', LINE: 'bg-accent', 私訊: 'bg-agent' }
+const COLORS = { 簡訊: 'bg-accent', LINE: 'bg-[#06C755]', 私訊: 'bg-agent' }
 
 // 手機頂部的推播通知（可點擊；展開行為由 onOpen 決定）
 export default function Notification({ notice, onOpen, expanded = false, copied = false, onCopy, onClose }) {
@@ -15,7 +15,7 @@ export default function Notification({ notice, onOpen, expanded = false, copied 
           </span>
           <span>{notice.app}・{notice.sender}</span>
         </div>
-        <p className="mt-2 text-base leading-relaxed text-bank-navy">{notice.text}</p>
+        <p className="mt-2 text-base leading-relaxed text-ink-900">{notice.text}</p>
         <div className="mt-3 flex gap-2">
           <button type="button" data-testid="copy-account" onClick={onCopy} className="flex-1 rounded-btn bg-bank-teal py-3 text-base font-medium text-white">
             {copied ? '已複製' : '複製帳號'}
@@ -42,7 +42,7 @@ export default function Notification({ notice, onOpen, expanded = false, copied 
           <span>{notice.app}・{notice.sender}</span>
           <span>現在</span>
         </span>
-        <span className="mt-0.5 block text-base leading-snug text-bank-navy">{notice.text}</span>
+        <span className="mt-0.5 block text-base leading-snug text-ink-900">{notice.text}</span>
       </span>
     </button>
   )
